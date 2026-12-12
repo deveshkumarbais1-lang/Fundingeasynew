@@ -10,8 +10,8 @@ const {
     verifySameOriginRequest,
     readJsonBody,
     sendJson
-} = require('../_lib/crypto');
-const { getStore, saveStore, checkRateLimit, appendAuditLog } = require('../_lib/store');
+} = require('../../_lib/crypto');
+const { getStore, saveStore, checkRateLimit, appendAuditLog } = require('../../_lib/store');
 
 module.exports = async function handler(req, res) {
     if (req.method !== 'POST') {

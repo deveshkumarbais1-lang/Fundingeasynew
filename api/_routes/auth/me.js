@@ -1,5 +1,5 @@
-const { getSessionFromRequest, sendJson } = require('../_lib/crypto');
-const { getStore } = require('../_lib/store');
+const { getSessionFromRequest, sendJson } = require('../../_lib/crypto');
+const { getStore } = require('../../_lib/store');
 
 module.exports = async function handler(req, res) {
     if (req.method !== 'GET') {

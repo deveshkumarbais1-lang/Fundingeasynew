@@ -1,5 +1,5 @@
-const { sendJson } = require('./_lib/crypto');
-const { getStore } = require('./_lib/store');
+const { sendJson } = require('../_lib/crypto');
+const { getStore } = require('../_lib/store');
 
 module.exports = async function handler(req, res) {
     const store = getStore();

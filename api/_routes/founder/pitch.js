@@ -1,5 +1,5 @@
-const { getSessionFromRequest, verifySameOriginRequest, readJsonBody, sendJson } = require('../_lib/crypto');
-const { getStore, saveStore, validatePitchUpload, appendAuditLog } = require('../_lib/store');
+const { getSessionFromRequest, verifySameOriginRequest, readJsonBody, sendJson } = require('../../_lib/crypto');
+const { getStore, saveStore, validatePitchUpload, appendAuditLog } = require('../../_lib/store');
 
 module.exports = async function handler(req, res) {
     const session = getSessionFromRequest(req);
