@@ -72,7 +72,7 @@ export default class extends AbstractView {
             documents: [
                 { id: 'doc-1', name: 'Q1_Financials_Draft.pdf', category: 'Financials', type: 'Mandatory', status: 'Approved', size: '1.2MB', date: 'May 20, 2026', sharedWith: [] },
                 { id: 'doc-2', name: 'Articles_of_Incorporation.pdf', category: 'Governance', type: 'Mandatory', status: 'Approved', size: '2.4MB', date: 'May 18, 2026', sharedWith: [] },
-                { id: 'doc-3', name: 'Acme_Cap_Table_Seed.xlsx', category: 'Governance', type: 'Mandatory', status: 'Pending', size: '650KB', date: 'June 1, 2026', sharedWith: ['Climate Capital'] }
+                { id: 'doc-3', name: 'Acme_Cap_Table_Seed.xlsx', category: 'Governance', type: 'Optional', status: 'Pending', size: '650KB', date: 'June 1, 2026', sharedWith: ['Climate Capital'] }
             ],
             
             pipeline: [
@@ -177,6 +177,77 @@ export default class extends AbstractView {
             selectedMeetingId: null,
             previewMode: false
         };
+
+        this.storageKey = 'fe_entrepreneur_state_v1';
+        this.loadPersistedState();
+    }
+
+    loadPersistedState() {
+        try {
+            const raw = localStorage.getItem(this.storageKey);
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            if (!saved || typeof saved !== 'object') return;
+            if (saved.company) {
+                this.state.company = { ...this.state.company, ...saved.company };
+                if (Array.isArray(saved.company.team)) this.state.company.team = saved.company.team;
+            }
+            if (saved.financials) this.state.financials = { ...this.state.financials, ...saved.financials };
+            if (saved.raise) this.state.raise = { ...this.state.raise, ...saved.raise };
+            if (saved.pitch) this.state.pitch = { ...this.state.pitch, ...saved.pitch };
+            if (Array.isArray(saved.documents)) this.state.documents = saved.documents;
+            if (Array.isArray(saved.pipeline)) this.state.pipeline = saved.pipeline;
+            if (Array.isArray(saved.meetings)) this.state.meetings = saved.meetings;
+            if (Array.isArray(saved.alerts)) this.state.alerts = saved.alerts;
+            ['kycVerified', 'published', 'settingsPlan', 'creditsIntros', 'creditsVaults', 'identityMasking', 'requireNDA', 'emailNotifs', 'smsNotifs', 'matchNotifs'].forEach(k => {
+                if (saved[k] !== undefined) this.state[k] = saved[k];
+            });
+        } catch (err) {
+            console.warn('Unable to load persisted dashboard state:', err);
+        }
+    }
+
+    persistState() {
+        try {
+            const snapshot = {
+                kycVerified: this.state.kycVerified,
+                published: this.state.published,
+                company: this.state.company,
+                financials: this.state.financials,
+                raise: this.state.raise,
+                pitch: this.state.pitch,
+                documents: this.state.documents,
+                pipeline: this.state.pipeline,
+                meetings: this.state.meetings,
+                alerts: this.state.alerts,
+                settingsPlan: this.state.settingsPlan,
+                creditsIntros: this.state.creditsIntros,
+                creditsVaults: this.state.creditsVaults,
+                identityMasking: this.state.identityMasking,
+                requireNDA: this.state.requireNDA,
+                emailNotifs: this.state.emailNotifs,
+                smsNotifs: this.state.smsNotifs,
+                matchNotifs: this.state.matchNotifs
+            };
+            localStorage.setItem(this.storageKey, JSON.stringify(snapshot));
+        } catch (err) {
+            console.warn('Unable to persist dashboard state:', err);
+        }
+    }
+
+    escapeAttr(val) {
+        return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    escapeHtml(val) {
+        return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
     }
 
     isProfileComplete() {
@@ -198,9 +269,16 @@ export default class extends AbstractView {
         return !!this.state.pitch.videoFile;
     }
 
+    getMandatoryDocStats() {
+        const mandatory = this.state.documents.filter(d => d.type === 'Mandatory');
+        const approved = mandatory.filter(d => d.status === 'Approved');
+        const percent = mandatory.length > 0 ? Math.round((approved.length / mandatory.length) * 100) : 0;
+        return { total: mandatory.length, approved: approved.length, percent };
+    }
+
     isDocsComplete() {
-        const mandatory = this.state.documents.filter(d => d.type === 'Mandatory' && d.status === 'Approved');
-        return mandatory.length >= 2;
+        const stats = this.getMandatoryDocStats();
+        return stats.total > 0 && stats.approved === stats.total;
     }
 
     getReadinessScore() {
@@ -414,12 +492,118 @@ export default class extends AbstractView {
 
                 /* Button styles scoped to dashboard */
                 .btn-primary {
-                    background: var(--accent);
+                    background: var(--accent, #C8A45D);
                     color: #111827;
                     border: none;
+                    font-weight: 600;
                 }
                 .btn-primary:hover {
-                    background: var(--accent-hover);
+                    background: var(--accent-hover, #B68F43);
+                    color: #111827;
+                }
+                .btn-primary:disabled {
+                    opacity: 0.55;
+                    cursor: not-allowed;
+                }
+                .founder-mobile-topbar {
+                    display: none;
+                }
+                .founder-sidebar-backdrop {
+                    display: none;
+                }
+                .founder-overview-grid {
+                    display: grid;
+                    grid-template-columns: 1fr 340px;
+                    gap: 32px;
+                }
+                .founder-readiness-summary {
+                    display: grid;
+                    grid-template-columns: 1.5fr 1fr;
+                    gap: 32px;
+                }
+                .founder-readiness-donut {
+                    border-left: 1px solid var(--divider);
+                    padding-left: 32px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    align-items: center;
+                }
+                .founder-profile-grid {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 24px;
+                    margin-bottom: 32px;
+                }
+                .founder-span-2 {
+                    grid-column: span 2;
+                }
+                .founder-team-row {
+                    display: grid;
+                    grid-template-columns: 1fr 1.5fr 2fr auto;
+                    gap: 16px;
+                    align-items: center;
+                }
+                .founder-pitch-grid {
+                    display: grid;
+                    grid-template-columns: 1.2fr 0.8fr;
+                    gap: 32px;
+                }
+                .founder-pitch-preview-pane {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    border-left: 1px solid var(--divider);
+                    padding-left: 32px;
+                }
+                .founder-pitch-uploaded-grid {
+                    display: grid;
+                    grid-template-columns: 1fr 1.5fr;
+                    gap: 32px;
+                    margin-bottom: 32px;
+                }
+                .founder-insights-grid {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 24px;
+                    margin-bottom: 24px;
+                }
+                .founder-meeting-grid {
+                    display: grid;
+                    grid-template-columns: 1.5fr 1fr;
+                    gap: 40px;
+                }
+                .founder-meeting-deliverables {
+                    border-left: 1px solid var(--divider);
+                    padding-left: 32px;
+                }
+                .founder-header-row {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: flex-start;
+                    margin-bottom: 40px;
+                    padding-bottom: 24px;
+                    gap: 24px;
+                    flex-wrap: wrap;
+                    width: 100%;
+                }
+                .founder-header-title {
+                    flex: 1;
+                    min-width: 280px;
+                }
+                .founder-header-actions {
+                    display: flex;
+                    gap: 12px;
+                    align-items: center;
+                    margin-top: 8px;
+                    flex-wrap: wrap;
+                    flex-shrink: 0;
+                    min-height: 40px;
+                }
+                .founder-table-wrap {
+                    width: 100%;
+                    overflow-x: auto;
                 }
                 /* Ghost / secondary button */
                 .btn-ghost {
@@ -678,12 +862,155 @@ export default class extends AbstractView {
                     font-weight: 600;
                     font-size: 0.75rem;
                 }
+                @media (max-width: 960px) {
+                    .founder-layout {
+                        flex-direction: column;
+                        height: auto;
+                        min-height: 100vh;
+                        overflow: visible;
+                        overflow-x: hidden;
+                    }
+                    .founder-mobile-topbar {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        padding: 12px 16px;
+                        background: var(--bg-sidebar);
+                        border-bottom: 1px solid var(--border-subtle);
+                        position: sticky;
+                        top: 0;
+                        z-index: 900;
+                        width: 100%;
+                    }
+                    .founder-mobile-nav-btn {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 40px;
+                        height: 40px;
+                        border-radius: 8px;
+                        border: 1px solid var(--border-subtle);
+                        background: var(--surface-2, #1d2330);
+                        color: var(--text-primary);
+                        cursor: pointer;
+                    }
+                    .founder-sidebar {
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        bottom: 0;
+                        width: 260px;
+                        max-width: 82vw;
+                        height: 100vh;
+                        transform: translateX(-100%);
+                        transition: transform 0.25s ease;
+                        z-index: 1001;
+                        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+                    }
+                    .founder-sidebar.mobile-open {
+                        transform: translateX(0);
+                    }
+                    .founder-sidebar-backdrop.active {
+                        display: block;
+                        position: fixed;
+                        inset: 0;
+                        background: rgba(0, 0, 0, 0.65);
+                        z-index: 1000;
+                    }
+                    .founder-main {
+                        width: 100%;
+                        padding: 20px 16px 88px 16px;
+                        height: auto;
+                        overflow-y: visible;
+                    }
+                    .founder-overview-grid,
+                    .founder-pitch-grid,
+                    .founder-pitch-uploaded-grid,
+                    .founder-meeting-grid {
+                        grid-template-columns: 1fr !important;
+                        gap: 20px !important;
+                    }
+                    .founder-pitch-preview-pane,
+                    .founder-meeting-deliverables {
+                        border-left: none !important;
+                        padding-left: 0 !important;
+                        border-top: 1px solid var(--divider);
+                        padding-top: 24px;
+                    }
+                }
+                @media (max-width: 768px) {
+                    .founder-header-row {
+                        margin-bottom: 24px;
+                        gap: 16px;
+                    }
+                    .founder-header-title {
+                        min-width: 0;
+                        width: 100%;
+                    }
+                    .founder-header-actions {
+                        width: 100%;
+                    }
+                    .readiness-row,
+                    .founder-readiness-summary,
+                    .founder-profile-grid,
+                    .founder-team-row,
+                    .founder-insights-grid,
+                    .action-task-row {
+                        grid-template-columns: 1fr !important;
+                        gap: 12px !important;
+                    }
+                    .founder-span-2 {
+                        grid-column: span 1 !important;
+                    }
+                    .founder-readiness-donut {
+                        border-left: none !important;
+                        padding-left: 0 !important;
+                        border-top: 1px solid var(--divider);
+                        padding-top: 24px;
+                    }
+                    .readiness-row > div:last-child {
+                        text-align: left !important;
+                    }
+                    .founder-card,
+                    #profileForm {
+                        padding: 20px !important;
+                    }
+                    .kanban-col {
+                        min-width: 280px !important;
+                    }
+                    .modal-content {
+                        padding: 20px !important;
+                        margin: 12px;
+                    }
+                    .fab-support {
+                        bottom: 16px;
+                        right: 16px;
+                        width: 48px;
+                        height: 48px;
+                    }
+                }
             </style>
 
-            <div class="founder-layout">
+            <div class="founder-layout founder-dashboard">
+                <div class="founder-mobile-topbar">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <svg class="logo-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color: var(--brand-secondary);">
+                            <path d="M6 4V20H8V13H11C13.21 13 15 11.21 15 9C15 6.79 13.21 5 11 5H6Z" fill="currentColor"/>
+                            <path d="M14 12L17 15L22 9" stroke="#48c78e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div>
+                            <a href="/" style="color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 1rem; display:block; line-height:1.1;">Funding Easy</a>
+                            <div style="font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-weight:700;">Founder OS</div>
+                        </div>
+                    </div>
+                    <button type="button" id="founderMobileNavBtn" class="founder-mobile-nav-btn" aria-label="Open navigation" aria-expanded="false" aria-controls="founderSidebar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </button>
+                </div>
+                <div class="founder-sidebar-backdrop" id="founderSidebarBackdrop"></div>
                 
                 <!-- FounderSidebar Component -->
-                <aside class="founder-sidebar">
+                <aside class="founder-sidebar" id="founderSidebar">
                     <div style="padding: 32px 24px; border-bottom: 1px solid var(--border-subtle); display:flex; align-items:center; gap:12px; margin-bottom: 16px;">
                         <svg class="logo-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Funding Easy logo" style="color: var(--brand-secondary);">
                             <path d="M6 4V20H8V13H11C13.21 13 15 11.21 15 9C15 6.79 13.21 5 11 5H6Z" fill="currentColor"/>
@@ -722,7 +1049,7 @@ export default class extends AbstractView {
                                 <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Acme Corp • Founder</div>
                             </div>
                         </div>
-                        <a href="/login" data-link style="color: var(--danger); text-decoration: none; font-size: 0.8rem; font-weight: 600; display:inline-flex; align-items:center; gap:8px;">${ICONS.lock} Sign Out</a>
+                        <a href="/login" id="founderSignOutBtn" data-signout style="color: var(--danger); text-decoration: none; font-size: 0.8rem; font-weight: 600; display:inline-flex; align-items:center; gap:8px;">${ICONS.lock} Sign Out</a>
                     </div>
                 </aside>
 
@@ -736,9 +1063,9 @@ export default class extends AbstractView {
                 </main>
 
                 <!-- Support FAB -->
-                <div class="fab-support" id="supportFab" title="Support Chat">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                </div>
+                <button type="button" class="fab-support" id="supportFab" title="Support Chat" aria-label="Support Chat" style="border:none;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </button>
 
                 <div class="modal-overlay" id="previewModal"></div>
                 <div class="modal-overlay" id="detailsModal"></div>
@@ -766,19 +1093,19 @@ export default class extends AbstractView {
             (this.state.published ? 'Operational overview for your live fundraising workflow.' : 'Complete your profile, manage diligence, and prepare for investor engagement.');
 
         return `
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; padding-bottom: 24px; gap: 24px; flex-wrap: wrap; width: 100%;">
-                <div style="flex: 1; min-width: 280px;">
+            <div class="founder-header-row">
+                <div class="founder-header-title">
                     ${breadcrumbHtml}
                     <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 8px; flex-wrap: wrap;">
                         <h1 style="font-size: 1.85rem; font-weight: 600; color:var(--text-primary); margin:0; letter-spacing: -0.02em;">${pageTitle}</h1>
-                        <div style="display: flex; gap: 10px;">
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                             ${kycState}
                             <span class="status-${state.type}" style="padding:4px 12px; font-size: 0.75rem;">${state.text}</span>
                         </div>
                     </div>
                     <p style="color: var(--text-muted); font-size: 0.9rem; margin:0; padding-top: 4px;">${helperText}</p>
                 </div>
-                <div style="display: flex; gap: 12px; align-items: center; margin-top: 8px; flex-wrap: nowrap; flex-shrink: 0; min-height: 40px;">
+                <div class="founder-header-actions">
                     ${this.getHeaderActionButtonHtml()}
                 </div>
             </div>
@@ -819,7 +1146,8 @@ export default class extends AbstractView {
         }
         // Publish / Go live when no pitch blocker
         if (!this.state.published) {
-            return `<button id="headerPublishGoLiveBtn" class="btn btn-primary" ${this.getOpenBlockers().length > 0 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''} style="font-size:0.875rem; min-height: 38px;">Publish &amp; Go Live</button>`;
+            const hasBlockers = this.getOpenBlockers().length > 0;
+            return `<button id="headerPublishGoLiveBtn" class="btn btn-primary" ${hasBlockers ? 'disabled' : ''} style="font-size:0.875rem; min-height: 38px;${hasBlockers ? ' opacity:0.5; cursor:not-allowed;' : ''}">Publish &amp; Go Live</button>`;
         }
         // Live state
         return `<span style="background:var(--brand-secondary-soft); border:1px solid var(--brand-secondary); color:#6fd0d4; padding:8px 16px; border-radius:4px; font-size:0.875rem; font-weight:600;">System Live &amp; Matching</span>`;
@@ -850,7 +1178,7 @@ export default class extends AbstractView {
         return `
             ${this.getGlobalBannerHtml()}
             
-            <div style="display: grid; grid-template-columns: 1fr 340px; gap: 32px;">
+            <div class="founder-overview-grid">
                 <div>
                     <div class="founder-card" style="margin-bottom: 0;">
                         <h3 style="font-size: 1.15rem; font-weight: 500; margin-bottom: 20px; color:var(--text-primary); font-family: 'Lora', serif;">Priority Tasks</h3>
@@ -947,10 +1275,11 @@ export default class extends AbstractView {
             `<span class="status-warning">Missing Pitch</span>`;
         const rowPitchPercent = this.isPitchComplete() ? '100%' : '0%';
 
+        const docStats = this.getMandatoryDocStats();
         const rowDocStyle = this.isDocsComplete() ?
             `<span class="status-success">Approved</span>` :
             `<span class="status-warning">Requires Docs</span>`;
-        const rowDocPercent = this.isDocsComplete() ? '100%' : '30%';
+        const rowDocPercent = `${docStats.percent}%`;
 
         const blockersListHtml = blockers.map(b => `<li style="margin-bottom:8px; display:inline-flex; align-items:center; gap:8px;">${ICONS.alert} ${b}</li>`).join('');
 
@@ -1010,8 +1339,7 @@ export default class extends AbstractView {
                     <div>
                         <h4 style="font-weight: 600; font-size: 1rem; margin-bottom: 4px; color:var(--text-primary);">6. Diligence Documents Vault</h4>
                         <p style="font-size: 0.875rem; color: var(--text-secondary); margin:0;">Incorporation papers, Cap table, and verified Financial models.</p>
-<p style="font-size:0.875rem; color: var(--danger); margin-top:8px;">Your profile is blocked from publishing until a founder pitch video is uploaded.</p>
-<p style="font-size:0.875rem; color: var(--text-primary); margin-top:8px;">3 of 4 mandatory diligence requirements complete</p>
+                        <p style="font-size:0.875rem; color: var(--text-primary); margin-top:8px; margin-bottom:0;">${docStats.approved} of ${docStats.total} mandatory diligence documents approved</p>
                     </div>
                     <div>${rowDocStyle}</div>
                     <div style="font-size: 0.875rem; color: var(--text-muted);">${rowDocPercent}</div>
@@ -1019,7 +1347,7 @@ export default class extends AbstractView {
                 </div>
             </div>
 
-            <div id="readinessBlockersSection" style="background:var(--bg-surface); padding:32px; border-radius:12px; border:1px solid var(--border-subtle); display:grid; grid-template-columns:1.5fr 1fr; gap:32px; transition: all 0.5s ease;">
+            <div id="readinessBlockersSection" class="founder-readiness-summary" style="background:var(--bg-surface); padding:32px; border-radius:12px; border:1px solid var(--border-subtle); transition: all 0.5s ease;">
                 <div>
                     <h3 style="font-size:1.25rem; font-weight:500; color:var(--text-primary); margin-bottom:12px; font-family: 'Lora', serif;">Publish Checklist Verification</h3>
                     <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:16px;">Review the following parameters before taking your startup live to matching algorithms:</p>
@@ -1027,10 +1355,10 @@ export default class extends AbstractView {
                         ${blockersListHtml || '<li style="display:inline-flex; align-items:center; gap:8px;"><span>✓</span> All parameters approved. Ready to go live!</li>'}
                     </ul>
                 </div>
-                <div style="border-left:1px solid var(--divider); padding-left:32px; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                <div class="founder-readiness-donut">
                     <div style="font-size:0.875rem; color:var(--text-muted); margin-bottom:8px;">Readiness Score</div>
                     ${new DonutChart({percentage: score, size: 150, strokeWidth: 12, colorVar: '--brand-secondary'}).render()}
-                    <button id="publishGoLiveActionBtn" class="btn btn-primary" ${blockers.length > 0 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''} style="width:100%; padding:12px; font-weight:600; margin-top: 16px;">
+                    <button id="publishGoLiveActionBtn" class="btn btn-primary" ${blockers.length > 0 ? 'disabled' : ''} style="width:100%; padding:12px; font-weight:600; margin-top: 16px;${blockers.length > 0 ? ' opacity:0.5; cursor:not-allowed;' : ''}">
                         ${this.state.published ? 'Published & Live' : 'Go Live to VCs'}
                     </button>
                 </div>
@@ -1040,16 +1368,16 @@ export default class extends AbstractView {
 
     getProfileTabHtml() {
         const teamRowsHtml = this.state.company.team.map((t, idx) => `
-            <div style="display:grid; grid-template-columns:1fr 1.5fr 2fr auto; gap:16px; align-items:center; background:var(--bg-surface-2); padding:16px; border-radius:6px; margin-bottom:12px;">
-                <div style="font-size:0.875rem; font-weight:600; color:var(--text-primary);">${t.name}</div>
-                <div style="font-size:0.875rem; color:var(--text-secondary);">${t.role}</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">${t.bio}</div>
-                <button type="button" class="remove-team-btn" data-index="${idx}" style="background:transparent; border:none; color:var(--danger); font-size:1.15rem; cursor:pointer;">✕</button>
+            <div class="founder-team-row" style="background:var(--bg-surface-2); padding:16px; border-radius:6px; margin-bottom:12px;">
+                <div style="font-size:0.875rem; font-weight:600; color:var(--text-primary);">${this.escapeHtml(t.name)}</div>
+                <div style="font-size:0.875rem; color:var(--text-secondary);">${this.escapeHtml(t.role)}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${this.escapeHtml(t.bio)}</div>
+                <button type="button" class="remove-team-btn" data-index="${idx}" aria-label="Remove ${this.escapeAttr(t.name)}" style="background:transparent; border:none; color:var(--danger); font-size:1.15rem; cursor:pointer;">✕</button>
             </div>
         `).join('');
 
         return `
-            <div style="display: flex; gap: 24px; margin-bottom: 32px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px;">
+            <div style="display: flex; gap: 24px; margin-bottom: 32px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; flex-wrap: wrap;">
                 <span class="subtab-trigger active" data-subtab="basic">Basic Info</span>
                 <span class="subtab-trigger" data-subtab="team">Founders & Team</span>
                 <span class="subtab-trigger" data-subtab="financials">Financials & Traction</span>
@@ -1060,42 +1388,42 @@ export default class extends AbstractView {
                 
                 <div id="subtab-basic" class="profile-subtab active">
                     <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 24px; color:var(--text-primary);">Basic Startup Metrics</h3>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+                    <div class="founder-profile-grid">
                         <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Startup Legal Name</label>
-                            <input type="text" id="profName" value="${this.state.company.name}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profName" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Startup Legal Name</label>
+                            <input type="text" id="profName" value="${this.escapeAttr(this.state.company.name)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">HQ Location</label>
-                            <input type="text" id="profHq" value="${this.state.company.hq}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profHq" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">HQ Location</label>
+                            <input type="text" id="profHq" value="${this.escapeAttr(this.state.company.hq)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
-                        <div style="grid-column: span 2;">
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Product One-Line Tagline</label>
-                            <input type="text" id="profTagline" value="${this.state.company.tagline}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
-                        </div>
-                        <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Target Sector</label>
-                            <input type="text" id="profSector" value="${this.state.company.sector}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                        <div class="founder-span-2">
+                            <label for="profTagline" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Product One-Line Tagline</label>
+                            <input type="text" id="profTagline" value="${this.escapeAttr(this.state.company.tagline)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Company Round Stage</label>
+                            <label for="profSector" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Target Sector</label>
+                            <input type="text" id="profSector" value="${this.escapeAttr(this.state.company.sector)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                        </div>
+                        <div>
+                            <label for="profStage" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Company Round Stage</label>
                             <select id="profStage" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                 <option ${this.state.company.stage === 'Pre-Seed' ? 'selected' : ''}>Pre-Seed</option>
                                 <option ${this.state.company.stage === 'Seed' ? 'selected' : ''}>Seed</option>
                                 <option ${this.state.company.stage === 'Series A' ? 'selected' : ''}>Series A</option>
                             </select>
                         </div>
-                        <div style="grid-column: span 2;">
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Unique Value Proposition (USP)</label>
-                            <input type="text" id="profUsp" value="${this.state.company.usp}" placeholder="What makes you 10x better than others?" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                        <div class="founder-span-2">
+                            <label for="profUsp" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Unique Value Proposition (USP)</label>
+                            <input type="text" id="profUsp" value="${this.escapeAttr(this.state.company.usp)}" placeholder="What makes you 10x better than others?" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
-                        <div style="grid-column: span 2;">
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Competitors & Substitutes</label>
-                            <input type="text" id="profCompetition" value="${this.state.company.competition}" placeholder="Who are your primary competitors?" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                        <div class="founder-span-2">
+                            <label for="profCompetition" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Competitors & Substitutes</label>
+                            <input type="text" id="profCompetition" value="${this.escapeAttr(this.state.company.competition)}" placeholder="Who are your primary competitors?" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
-                        <div style="grid-column: span 2;">
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Go-To-Market (GTM) Strategy</label>
-                            <textarea id="profGtm" style="width: 100%; height: 80px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize:none;">${this.state.company.gtm}</textarea>
+                        <div class="founder-span-2">
+                            <label for="profGtm" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Go-To-Market (GTM) Strategy</label>
+                            <textarea id="profGtm" style="width: 100%; height: 80px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize:none;">${this.escapeHtml(this.state.company.gtm)}</textarea>
                         </div>
                     </div>
                 </div>
@@ -1105,8 +1433,8 @@ export default class extends AbstractView {
                     <p style="font-size: 0.875rem; color:var(--text-secondary); margin-bottom:24px;">Highlight your background, drive, and co-founders.</p>
                     
                     <div style="margin-bottom: 32px;">
-                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">The Founder Story & Origin</label>
-                        <textarea id="profStory" style="width: 100%; height: 120px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.state.company.story}</textarea>
+                        <label for="profStory" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">The Founder Story & Origin</label>
+                        <textarea id="profStory" style="width: 100%; height: 120px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.company.story)}</textarea>
                     </div>
 
                     <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:12px;">Active Team Members</h4>
@@ -1116,18 +1444,18 @@ export default class extends AbstractView {
 
                     <div style="background:var(--bg-surface-2); padding:24px; border-radius:8px; border:1px solid var(--border-subtle); margin-top:20px;">
                         <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:16px; font-size:0.875rem;">+ Add Team Member</h4>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+                        <div class="founder-profile-grid" style="gap:16px; margin-bottom:16px;">
                             <div>
-                                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px;">Full Name</label>
+                                <label for="addTeamName" style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px;">Full Name</label>
                                 <input type="text" id="addTeamName" style="width: 100%; padding: 8px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size:0.875rem;">
                             </div>
                             <div>
-                                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px;">Role / Title</label>
+                                <label for="addTeamRole" style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px;">Role / Title</label>
                                 <input type="text" id="addTeamRole" style="width: 100%; padding: 8px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size:0.875rem;">
                             </div>
                         </div>
                         <div style="margin-bottom:16px;">
-                            <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px;">Short Bio / Pedigree</label>
+                            <label for="addTeamBio" style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px;">Short Bio / Pedigree</label>
                             <input type="text" id="addTeamBio" placeholder="e.g. Ex-Google, Stanford CS, 2x founder" style="width: 100%; padding: 8px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size:0.875rem;">
                         </div>
                         <button type="button" id="addTeamActionBtn" class="btn btn-secondary" style="font-size:0.875rem;">Add Co-founder / Executive</button>
@@ -1136,9 +1464,9 @@ export default class extends AbstractView {
 
                 <div id="subtab-financials" class="profile-subtab">
                     <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 24px; color:var(--text-primary);">Financial metrics & Traction</h3>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+                    <div class="founder-profile-grid">
                         <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Revenue Status <span style="color: var(--danger);">*</span></label>
+                            <label for="profRevStatus" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Revenue Status <span style="color: var(--danger);">*</span></label>
                             <select id="profRevStatus" required style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                 <option value="">Select Status...</option>
                                 <option value="Pre-revenue" ${this.state.financials.status === 'Pre-revenue' ? 'selected' : ''}>Pre-revenue</option>
@@ -1148,33 +1476,33 @@ export default class extends AbstractView {
                             </select>
                         </div>
                         <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Monthly Recurring Revenue (MRR) <span style="color: var(--danger);">*</span></label>
-                            <input id="profMrr" required type="text" value="${this.state.financials.mrr}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profMrr" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Monthly Recurring Revenue (MRR) <span style="color: var(--danger);">*</span></label>
+                            <input id="profMrr" required type="text" value="${this.escapeAttr(this.state.financials.mrr)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Monthly Burn Rate <span style="color: var(--danger);">*</span></label>
-                            <input id="profBurn" required type="text" value="${this.state.financials.burn}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profBurn" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Monthly Burn Rate <span style="color: var(--danger);">*</span></label>
+                            <input id="profBurn" required type="text" value="${this.escapeAttr(this.state.financials.burn)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Runway Estimate (Months)</label>
-                            <input id="profRunway" type="number" value="${this.state.financials.runway}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profRunway" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Runway Estimate (Months)</label>
+                            <input id="profRunway" type="number" value="${this.escapeAttr(this.state.financials.runway)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
-                        <div style="grid-column: span 2;">
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Traction Proof & Customer Growth Metrics</label>
-                            <textarea id="profTraction" style="width: 100%; height: 100px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.state.financials.traction}</textarea>
+                        <div class="founder-span-2">
+                            <label for="profTraction" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Traction Proof & Customer Growth Metrics</label>
+                            <textarea id="profTraction" style="width: 100%; height: 100px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.financials.traction)}</textarea>
                         </div>
                     </div>
                 </div>
 
                 <div id="subtab-raise" class="profile-subtab">
                     <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 24px; color:var(--text-primary);">Raise Details & Growth Roadmap</h3>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+                    <div class="founder-profile-grid">
                         <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Target Round Amount <span style="color: var(--danger);">*</span></label>
-                            <input id="profRaiseTarget" required type="text" value="${this.state.raise.target}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profRaiseTarget" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Target Round Amount <span style="color: var(--danger);">*</span></label>
+                            <input id="profRaiseTarget" required type="text" value="${this.escapeAttr(this.state.raise.target)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Round Structuring</label>
+                            <label for="profRaiseType" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Round Structuring</label>
                             <select id="profRaiseType" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                 <option ${this.state.raise.roundType === 'Pre-Seed' ? 'selected' : ''}>Pre-Seed</option>
                                 <option ${this.state.raise.roundType === 'Seed' ? 'selected' : ''}>Seed</option>
@@ -1182,25 +1510,25 @@ export default class extends AbstractView {
                             </select>
                         </div>
                         <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Pre-money Valuation Range</label>
-                            <input id="profValuation" type="text" value="${this.state.raise.valuation}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profValuation" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Pre-money Valuation Range</label>
+                            <input id="profValuation" type="text" value="${this.escapeAttr(this.state.raise.valuation)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Equity Offered</label>
-                            <input id="profEquity" type="text" value="${this.state.raise.equity}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profEquity" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Equity Offered</label>
+                            <input id="profEquity" type="text" value="${this.escapeAttr(this.state.raise.equity)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
-                        <div style="grid-column: span 2;">
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Detailed Use of Funds</label>
-                            <textarea id="profUseOfFunds" style="width: 100%; height: 80px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.state.raise.useOfFunds}</textarea>
+                        <div class="founder-span-2">
+                            <label for="profUseOfFunds" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Detailed Use of Funds</label>
+                            <textarea id="profUseOfFunds" style="width: 100%; height: 80px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.raise.useOfFunds)}</textarea>
                         </div>
-                        <div style="grid-column: span 2;">
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Milestone Growth Narrative</label>
-                            <textarea id="profRaiseNarrative" placeholder="What milestones will this raise unlock over the next 18 months?" style="width: 100%; height: 100px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.state.raise.narrative}</textarea>
+                        <div class="founder-span-2">
+                            <label for="profRaiseNarrative" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Milestone Growth Narrative</label>
+                            <textarea id="profRaiseNarrative" placeholder="What milestones will this raise unlock over the next 18 months?" style="width: 100%; height: 100px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.raise.narrative)}</textarea>
                         </div>
                     </div>
                 </div>
 
-                <div style="display: flex; justify-content: flex-end; gap: 16px; border-top:1px solid var(--divider); padding-top:24px; margin-top:24px;">
+                <div style="display: flex; justify-content: flex-end; gap: 16px; border-top:1px solid var(--divider); padding-top:24px; margin-top:24px; flex-wrap: wrap;">
                     <button type="button" id="saveDraftProfileBtn" class="btn btn-secondary" style="padding: 10px 24px; min-height: 40px;">Save Draft</button>
                     <button type="submit" class="btn btn-primary" style="padding: 10px 24px; min-height: 40px;">Save & Validate Details</button>
                 </div>
@@ -1212,26 +1540,27 @@ export default class extends AbstractView {
         const hasPitch = !!this.state.pitch.videoFile;
 
         const uploadStateView = !hasPitch ? `
-            <div class="founder-card" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; padding: 32px; margin-bottom: 32px;">
+            <div class="founder-card founder-pitch-grid" style="padding: 32px; margin-bottom: 32px;">
                 <div>
                     <h3 style="font-size: 1.3rem; font-weight: 600; margin-bottom: 8px; color: var(--text-primary); font-family: 'Lora', serif;">Upload Pitch Video</h3>
-                    <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 24px; line-height: 1.5;">Enhance your profile with an optional elevator pitch. This video is <strong>only</strong> visible to matched investors who have passed the double opt-in phase.</p>
+                    <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 24px; line-height: 1.5;">Upload a required 9:16 founder elevator pitch video to publish your profile for investor discovery. This video is <strong>only</strong> visible to matched investors who have passed the double opt-in phase.</p>
                     
                     <div id="pitchUploadCard" style="border: 2px dashed var(--border-subtle); background: var(--bg-base); padding: 32px; border-radius: 12px; text-align: center; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--brand-secondary)'" onmouseout="this.style.borderColor='var(--border-subtle)'">
-                        <input type="file" id="pitchVideoUploader" style="display: none;" accept="video/*">
+                        <input type="file" id="pitchVideoUploader" style="display: none;" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" aria-label="Upload founder pitch video">
                         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--brand-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 12px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                         <h4 style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin: 0 0 4px 0;">Drag & drop video here</h4>
                         <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0 0 16px 0;">or click to browse local files</p>
                         <button id="browseVideoBtn" type="button" class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 14px; min-height: 32px;">Browse Files</button>
                     </div>
+                    <div id="pitchUploadError" role="alert" style="display: none; margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: var(--danger-soft); border: 1px solid var(--danger); color: #f5b5b5; font-size: 0.82rem; font-weight: 500;"></div>
                     
-                    <div style="display: flex; gap: 24px; margin-top: 20px; font-size: 0.75rem; color: var(--text-muted);">
-                        <div><strong>Formats:</strong> MP4, MOV (9:16 vertical)</div>
+                    <div style="display: flex; gap: 24px; margin-top: 20px; font-size: 0.75rem; color: var(--text-muted); flex-wrap: wrap;">
+                        <div><strong>Formats:</strong> MP4, MOV, WebM (9:16 vertical)</div>
                         <div><strong>Duration:</strong> &lt; 3 mins</div>
                         <div><strong>Max Size:</strong> 500MB</div>
                     </div>
                 </div>
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-left: 1px solid var(--divider); padding-left: 32px;">
+                <div class="founder-pitch-preview-pane">
                     <div style="width: 130px; height: 210px; background: rgba(0, 0, 0, 0.4); border: 2px dashed var(--border-subtle); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: inset 0 0 20px rgba(0,0,0,0.6);">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-disabled)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
                         <span style="font-size: 0.65rem; font-weight: 600; color: var(--text-disabled); text-transform: uppercase; letter-spacing: 0.05em;">Preview</span>
@@ -1240,7 +1569,7 @@ export default class extends AbstractView {
                 </div>
             </div>
         ` : `
-            <div style="display:grid; grid-template-columns:1fr 1.5fr; gap:32px; margin-bottom:32px;">
+            <div class="founder-pitch-uploaded-grid">
                 <div class="founder-card" style="padding:24px; display:flex; flex-direction:column; align-items:center; margin-bottom: 0;">
                     <div style="position:relative; width:100%; max-width:280px; aspect-ratio:9/16; background:#000; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; border:2px solid var(--brand-secondary); box-shadow:var(--shadow-glow);">
                         <div id="mockVideoPlayBtn" style="width:64px; height:64px; border-radius:50%; background:rgba(15,107,111,0.9); display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#000; cursor:pointer; z-index:10; border:2px solid #fff;">▶</div>
@@ -1273,8 +1602,8 @@ export default class extends AbstractView {
                     </div>
 
                     <div class="founder-card" style="padding:24px; flex:1; display:flex; flex-direction:column; margin-bottom: 0;">
-                        <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:12px;">Auto-generated Audio Transcript</h4>
-                        <textarea id="profTranscript" style="width: 100%; flex:1; min-height: 120px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none; font-size:0.875rem; font-family:inherit; line-height:1.5;">${this.state.pitch.transcript}</textarea>
+                        <label for="profTranscript" style="font-weight:600; color:var(--text-primary); margin-bottom:12px; display:block;">Auto-generated Audio Transcript</label>
+                        <textarea id="profTranscript" style="width: 100%; flex:1; min-height: 120px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none; font-size:0.875rem; font-family:inherit; line-height:1.5;">${this.escapeHtml(this.state.pitch.transcript)}</textarea>
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
                             <span style="font-size:0.75rem; color:var(--text-muted);">Verify and edit transcript for automated search queries.</span>
                             <button id="saveTranscriptBtn" class="btn btn-secondary" style="font-size:0.75rem; padding:6px 12px; min-height: 32px;">Update Transcript</button>
@@ -1291,7 +1620,7 @@ export default class extends AbstractView {
             ${this.getGlobalBannerHtml()}
             ${uploadStateView}
 
-            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: start; margin-top: 32px;">
+            <div class="founder-pitch-grid" style="align-items: start; margin-top: 32px;">
                 <div class="founder-card" style="margin-bottom: 0; padding: 32px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <h3 style="font-size: 1.15rem; font-weight: 600; color: var(--text-primary); font-family: 'Lora', serif; margin: 0;">Pitch Checklist & Validation</h3>
@@ -1415,12 +1744,12 @@ export default class extends AbstractView {
                 </div>
                 <h4 style="font-size:1.15rem; font-weight:600; color:var(--text-primary); margin:0;">Upload Diligence Files to Vault</h4>
                 <p style="font-size:0.875rem; color:var(--text-secondary); margin:0; max-width: 480px; line-height: 1.5;">Drag & drop your files here, or click to browse. Supported formats: PDF, XLSX, CSV, ZIP. Max file size 100MB.</p>
-                <input type="file" id="vaultDocUploader" style="display:none;" accept=".pdf,.xlsx,.csv,.zip">
+                <input type="file" id="vaultDocUploader" style="display:none;" accept=".pdf,.xlsx,.csv,.zip" aria-label="Upload diligence vault document">
                 <button type="button" id="browseVaultBtn" class="btn btn-secondary" style="min-height: 40px; margin-top: 8px;">Select Files</button>
             </div>
 
-            <div style="background: var(--bg-surface); border-radius: 12px; border: 1px solid var(--border-subtle); overflow: hidden;">
-                <table style="width: 100%; text-align: left; border-collapse: collapse;">
+            <div class="founder-table-wrap" style="background: var(--bg-surface); border-radius: 12px; border: 1px solid var(--border-subtle);">
+                <table style="width: 100%; min-width: 640px; text-align: left; border-collapse: collapse;">
                     <thead>
                         <tr style="border-bottom: 1px solid var(--border-subtle); background: var(--bg-hover);">
                             <th style="padding: 16px 24px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Document Name</th>
@@ -1586,22 +1915,22 @@ export default class extends AbstractView {
             `).join('');
 
             return `
-                <div style="background:var(--bg-surface); border:1px solid rgba(255, 255, 255, 0.08); border-radius:18px; padding:32px; margin-bottom:32px; display:grid; grid-template-columns:1.5fr 1fr; gap:40px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);">
+                <div class="founder-meeting-grid" style="background:var(--bg-surface); border:1px solid rgba(255, 255, 255, 0.08); border-radius:18px; padding:32px; margin-bottom:32px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);">
                     <div>
-                        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap;">
                             <span class="badge badge-success">${m.status}</span>
                             <span style="font-size:0.875rem; color:var(--text-muted);">${m.date}</span>
                         </div>
                         <h3 style="font-size:1.25rem; font-weight:600; color:var(--text-primary); margin-bottom:8px;">${m.title}</h3>
                         <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:20px;">${m.notes || 'No notes prep logged yet.'}</p>
                         
-                        <div style="display:flex; gap:16px;">
-                            <a href="${m.zoomUrl}" target="_blank" class="btn btn-primary" style="font-size:0.875rem; padding:10px 20px; min-height: 40px;">Join Zoom Meeting</a>
+                        <div style="display:flex; gap:16px; flex-wrap:wrap;">
+                            <a href="${m.zoomUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="font-size:0.875rem; padding:10px 20px; min-height: 40px;">Join Zoom Meeting</a>
                             <button class="edit-meeting-notes-btn btn btn-secondary" data-meet-id="${m.id}" style="font-size:0.875rem; padding:10px 20px; min-height: 40px;">Edit Prep Notes & Outcome</button>
                         </div>
                     </div>
                     
-                    <div style="border-left:1px solid var(--divider); padding-left:32px;">
+                    <div class="founder-meeting-deliverables">
                         <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:16px; font-size:0.95rem; letter-spacing: -0.01em;">Meeting Deliverables Checklist</h4>
                         ${checklistHtml}
                     </div>
@@ -1626,7 +1955,7 @@ export default class extends AbstractView {
     getInsightsTabHtml() {
         return `
             ${this.getGlobalBannerHtml()}
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px;">
+            <div class="founder-insights-grid">
                 <!-- Card 1 -->
                 <div class="founder-card metric-click-trigger" data-metric="profile-views" style="cursor:pointer; margin-bottom: 0;">
                     <h4 style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin-bottom:12px;">Profile Discovery Impressions</h4>
@@ -1778,7 +2107,7 @@ export default class extends AbstractView {
                         <span class="badge badge-success" style="padding:6px 12px; font-weight:600;">ACTIVE PLAN</span>
                     </div>
 
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:32px;">
+                    <div class="founder-insights-grid" style="margin-bottom:32px;">
                         <div style="background:var(--bg-surface-2); padding:16px; border-radius:6px; border:1px solid var(--divider);">
                             <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px; text-transform:uppercase; font-weight:600;">Matchmaking Intro Credits</div>
                             <div style="font-size:1.5rem; font-weight:700; color:var(--text-primary);">${this.state.creditsIntros} remaining</div>
@@ -1816,10 +2145,10 @@ export default class extends AbstractView {
                         <h2 style="font-size:1.5rem; font-weight:600; color:var(--text-primary); margin:0;">VC Portfolio View: ${this.state.company.name}</h2>
                         <span style="font-size:0.75rem; color:var(--text-muted);">How matched VCs inspect your round on the swiping timeline feed</span>
                     </div>
-                    <button id="closePreviewBtn" style="background:transparent; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer;">✕</button>
+                    <button id="closePreviewBtn" type="button" aria-label="Close preview modal" style="background:transparent; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer;">✕</button>
                 </div>
 
-                <div style="display:grid; grid-template-columns:1fr 1.5fr; gap:32px;">
+                <div class="founder-pitch-uploaded-grid" style="margin-bottom:0;">
                     <div style="background:#000; border-radius:12px; border:2px solid var(--brand-secondary); aspect-ratio:9/16; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center;">
                         <span style="font-size:1.5rem; color:#fff; font-weight:700; z-index:2; text-align:center;">Elevator Pitch<br><span style="font-size:0.8rem; font-weight:500; color:var(--brand-secondary);">${this.state.pitch.videoFile ? 'Video Ready <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline; vertical-align:middle; margin-left:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg>' : 'Video Missing <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline; vertical-align:middle; margin-left:4px;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'}</span></span>
                         <div style="position:absolute; bottom:16px; left:16px; right:16px; z-index:5; background:rgba(0,0,0,0.7); padding:10px; border-radius:8px; font-size:0.75rem; border:1px solid rgba(255,255,255,0.1);">
@@ -1909,7 +2238,7 @@ export default class extends AbstractView {
                         <h2 style="font-size:1.5rem; font-weight:600; color:var(--text-primary); margin:0;">Match details: ${deal.investor}</h2>
                         <span style="font-size:0.75rem; color:var(--text-muted);">${deal.firmType}</span>
                     </div>
-                    <button id="closeDetailsBtn" style="background:transparent; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer;">✕</button>
+                    <button id="closeDetailsBtn" type="button" aria-label="Close match details modal" style="background:transparent; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer;">✕</button>
                 </div>
 
                 <div style="background:var(--bg-base); padding:20px; border-radius:6px; border:1px solid var(--border-subtle); margin-bottom:24px;">
@@ -1973,7 +2302,7 @@ export default class extends AbstractView {
                         <h2 style="font-size:1.5rem; font-weight:600; color:var(--text-primary); margin:0;">Intro Log: ${meet.title}</h2>
                         <span style="font-size:0.75rem; color:var(--text-muted);">${meet.date}</span>
                     </div>
-                    <button id="closeMeetingBtn" style="background:transparent; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer;">✕</button>
+                    <button id="closeMeetingBtn" type="button" aria-label="Close meeting modal" style="background:transparent; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer;">✕</button>
                 </div>
 
                 <div style="margin-bottom:20px;">
@@ -1984,13 +2313,13 @@ export default class extends AbstractView {
                 </div>
 
                 <div style="margin-bottom:20px;">
-                    <label style="display:block; font-weight:600; color:var(--text-primary); margin-bottom:8px; font-size:0.875rem;">Founder prep / meeting Notes</label>
-                    <textarea id="meetNotesText" placeholder="Write key outcomes or VC feedback here..." style="width:100%; height:120px; padding:12px; background:var(--bg-base); border:1px solid var(--border-subtle); border-radius:4px; color:var(--text-primary); resize:none; font-size:0.875rem; font-family:inherit;">${meet.notes}</textarea>
+                    <label for="meetNotesText" style="display:block; font-weight:600; color:var(--text-primary); margin-bottom:8px; font-size:0.875rem;">Founder prep / meeting Notes</label>
+                    <textarea id="meetNotesText" placeholder="Write key outcomes or VC feedback here..." style="width:100%; height:120px; padding:12px; background:var(--bg-base); border:1px solid var(--border-subtle); border-radius:4px; color:var(--text-primary); resize:none; font-size:0.875rem; font-family:inherit;">${this.escapeHtml(meet.notes)}</textarea>
                 </div>
 
                 <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:20px; margin-bottom:24px; border-top:1px solid var(--divider); padding-top:20px;">
                     <div>
-                        <label style="display:block; font-size:0.875rem; font-weight:600; color:var(--text-primary); margin-bottom:8px;">Meeting outcome status</label>
+                        <label for="meetOutcomeSelect" style="display:block; font-size:0.875rem; font-weight:600; color:var(--text-primary); margin-bottom:8px;">Meeting outcome status</label>
                         <select id="meetOutcomeSelect" style="width:100%; padding:8px 12px; background:var(--bg-base); border:1px solid var(--border-subtle); border-radius:4px; color:var(--text-primary); font-size:0.875rem; cursor:pointer;">
                             <option value="">Choose Outcome...</option>
                             ${outcomeOptions.map(o => `<option value="${o}">${o}</option>`).join('')}
@@ -2222,7 +2551,7 @@ export default class extends AbstractView {
                         <h2 style="font-size:1.5rem; font-weight:600; color:var(--text-primary); margin:0;">${title}</h2>
                         <span style="font-size:0.75rem; color:var(--text-muted);">${subtitle}</span>
                     </div>
-                    <button id="closeMetricBtn" style="background:transparent; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer;">✕</button>
+                    <button id="closeMetricBtn" type="button" aria-label="Close metric modal" style="background:transparent; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer;">✕</button>
                 </div>
                 ${bodyHtml}
             </div>
@@ -2353,18 +2682,75 @@ export default class extends AbstractView {
     }
 
     renderAll() {
+        this.persistState();
         this.renderHeader();
         this.renderContent();
     }
 
+    syncProfileFormToState() {
+        const readVal = (id) => {
+            const el = document.getElementById(id);
+            return el ? el.value : null;
+        };
+
+        const name = readVal('profName'); if (name !== null) this.state.company.name = name;
+        const hq = readVal('profHq'); if (hq !== null) this.state.company.hq = hq;
+        const tagline = readVal('profTagline'); if (tagline !== null) this.state.company.tagline = tagline;
+        const sector = readVal('profSector'); if (sector !== null) this.state.company.sector = sector;
+        const stage = readVal('profStage'); if (stage !== null) this.state.company.stage = stage;
+        const usp = readVal('profUsp'); if (usp !== null) this.state.company.usp = usp;
+        const competition = readVal('profCompetition'); if (competition !== null) this.state.company.competition = competition;
+        const gtm = readVal('profGtm'); if (gtm !== null) this.state.company.gtm = gtm;
+        const story = readVal('profStory'); if (story !== null) this.state.company.story = story;
+
+        const revStatus = readVal('profRevStatus'); if (revStatus !== null) this.state.financials.status = revStatus;
+        const mrr = readVal('profMrr'); if (mrr !== null) this.state.financials.mrr = mrr;
+        const burn = readVal('profBurn'); if (burn !== null) this.state.financials.burn = burn;
+        const runway = readVal('profRunway'); if (runway !== null) this.state.financials.runway = parseInt(runway, 10) || 0;
+        const traction = readVal('profTraction'); if (traction !== null) this.state.financials.traction = traction;
+
+        const raiseTarget = readVal('profRaiseTarget'); if (raiseTarget !== null) this.state.raise.target = raiseTarget;
+        const raiseType = readVal('profRaiseType'); if (raiseType !== null) this.state.raise.roundType = raiseType;
+        const valuation = readVal('profValuation'); if (valuation !== null) this.state.raise.valuation = valuation;
+        const equity = readVal('profEquity'); if (equity !== null) this.state.raise.equity = equity;
+        const useOfFunds = readVal('profUseOfFunds'); if (useOfFunds !== null) this.state.raise.useOfFunds = useOfFunds;
+        const narrative = readVal('profRaiseNarrative'); if (narrative !== null) this.state.raise.narrative = narrative;
+
+        if (this.isFinancialsComplete()) {
+            this.state.alerts = this.state.alerts.filter(a => a.id !== 'a-2');
+        }
+
+        this.persistState();
+    }
+
     attachHeaderListeners() {
-        const previewBtn = document.getElementById('previewProfileBtn');
+        const previewBtn = document.getElementById('headerPreviewProfileBtn') || document.getElementById('previewProfileBtn');
         const previewModal = document.getElementById('previewModal');
         if (previewBtn && previewModal) {
             previewBtn.addEventListener('click', () => {
                 previewModal.innerHTML = this.getPreviewModalHtml();
                 previewModal.style.display = 'flex';
                 this.attachPreviewListeners();
+            });
+        }
+
+        const headerUploadPitchBtn = document.getElementById('headerUploadPitchBtn');
+        if (headerUploadPitchBtn) {
+            headerUploadPitchBtn.addEventListener('click', () => {
+                this.state.activeTab = 'pitch';
+                document.querySelectorAll('.founder-nav-btn').forEach(b => b.classList.remove('active'));
+                const pitchNavBtn = document.querySelector('.founder-nav-btn[data-tab="pitch"]');
+                if (pitchNavBtn) pitchNavBtn.classList.add('active');
+                this.renderAll();
+            });
+        }
+
+        const headerSaveProfileBtn = document.getElementById('headerSaveProfileBtn');
+        if (headerSaveProfileBtn) {
+            headerSaveProfileBtn.addEventListener('click', () => {
+                this.syncProfileFormToState();
+                this.showToast("Startup details saved.");
+                this.renderHeader();
             });
         }
 
@@ -2498,36 +2884,7 @@ export default class extends AbstractView {
         if (profileForm) {
             profileForm.addEventListener('submit', (e) => {
                 e.preventDefault();
-                
-                this.state.company.name = document.getElementById('profName').value;
-                this.state.company.hq = document.getElementById('profHq').value;
-                this.state.company.tagline = document.getElementById('profTagline').value;
-                this.state.company.sector = document.getElementById('profSector').value;
-                this.state.company.stage = document.getElementById('profStage').value;
-                this.state.company.usp = document.getElementById('profUsp').value;
-                this.state.company.competition = document.getElementById('profCompetition').value;
-                this.state.company.gtm = document.getElementById('profGtm').value;
-                
-                const story = document.getElementById('profStory');
-                if(story) this.state.company.story = story.value;
-
-                this.state.financials.status = document.getElementById('profRevStatus').value;
-                this.state.financials.mrr = document.getElementById('profMrr').value;
-                this.state.financials.burn = document.getElementById('profBurn').value;
-                this.state.financials.runway = parseInt(document.getElementById('profRunway').value) || 0;
-                this.state.financials.traction = document.getElementById('profTraction').value;
-
-                this.state.raise.target = document.getElementById('profRaiseTarget').value;
-                this.state.raise.roundType = document.getElementById('profRaiseType').value;
-                this.state.raise.valuation = document.getElementById('profValuation').value;
-                this.state.raise.equity = document.getElementById('profEquity').value;
-                this.state.raise.useOfFunds = document.getElementById('profUseOfFunds').value;
-                this.state.raise.narrative = document.getElementById('profRaiseNarrative').value;
-
-                if(this.isFinancialsComplete()) {
-                    this.state.alerts = this.state.alerts.filter(a => a.id !== 'a-2');
-                }
-
+                this.syncProfileFormToState();
                 this.showToast("Startup details validated and saved to secure database.");
                 this.renderAll();
             });
@@ -2536,7 +2893,13 @@ export default class extends AbstractView {
         const draftBtn = document.getElementById('saveDraftProfileBtn');
         if (draftBtn) {
             draftBtn.addEventListener('click', () => {
+                const activeSubtabTrigger = document.querySelector('.subtab-trigger.active');
+                const activeSubtab = activeSubtabTrigger ? activeSubtabTrigger.dataset.subtab : 'basic';
+                this.syncProfileFormToState();
                 this.showToast("Draft details saved successfully.");
+                this.renderAll();
+                const targetTrigger = document.querySelector(`.subtab-trigger[data-subtab="${activeSubtab}"]`);
+                if (targetTrigger) targetTrigger.click();
             });
         }
 
@@ -2573,23 +2936,70 @@ export default class extends AbstractView {
 
         const pitchVideoUploader = document.getElementById('pitchVideoUploader');
         const browseVideoBtn = document.getElementById('browseVideoBtn');
+        const pitchUploadCard = document.getElementById('pitchUploadCard');
+        const pitchUploadError = document.getElementById('pitchUploadError');
+
+        const handlePitchFile = (file, inputEl) => {
+            if (!file) return;
+            const allowedExts = ['mp4', 'mov', 'webm', 'm4v'];
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            const mime = (file.type || '').toLowerCase();
+            const isVideoMime = mime.startsWith('video/');
+            const isValidExt = allowedExts.includes(ext);
+            const maxBytes = 500 * 1024 * 1024;
+
+            if (!isValidExt || (mime && !isVideoMime) || file.size <= 0 || file.size > maxBytes) {
+                if (inputEl) inputEl.value = '';
+                const reason = file.size > maxBytes
+                    ? 'Video exceeds the 500MB maximum size limit.'
+                    : 'Unsupported file format. Please upload a valid MP4, MOV, or WebM video file.';
+                if (pitchUploadError) {
+                    pitchUploadError.textContent = reason;
+                    pitchUploadError.style.display = 'block';
+                }
+                this.showToast(`Upload rejected: ${reason}`);
+                return;
+            }
+
+            if (pitchUploadError) {
+                pitchUploadError.style.display = 'none';
+                pitchUploadError.textContent = '';
+            }
+            this.state.pitch.videoFile = {
+                name: file.name,
+                size: (file.size / (1024 * 1024)).toFixed(1) + 'MB',
+                date: 'Just now'
+            };
+            this.showToast("Pitch video uploaded. System is generating script transcript overlays...");
+            this.renderAll();
+        };
         
         if (browseVideoBtn && pitchVideoUploader) {
-            browseVideoBtn.addEventListener('click', () => {
+            browseVideoBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
                 pitchVideoUploader.click();
+            });
+        }
+        if (pitchUploadCard && pitchVideoUploader) {
+            pitchUploadCard.addEventListener('click', (e) => {
+                if (e.target.closest('#browseVideoBtn')) return;
+                pitchVideoUploader.click();
+            });
+            pitchUploadCard.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                pitchUploadCard.style.borderColor = 'var(--brand-secondary)';
+            });
+            pitchUploadCard.addEventListener('drop', (e) => {
+                e.preventDefault();
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    handlePitchFile(e.dataTransfer.files[0], pitchVideoUploader);
+                }
             });
         }
         if (pitchVideoUploader) {
             pitchVideoUploader.addEventListener('change', (e) => {
-                if(e.target.files.length > 0) {
-                    const file = e.target.files[0];
-                    this.state.pitch.videoFile = {
-                        name: file.name,
-                        size: (file.size / (1024 * 1024)).toFixed(1) + 'MB',
-                        date: 'Just now'
-                    };
-                    this.showToast("Pitch video uploaded. System is generating script transcript overlays...");
-                    this.renderAll();
+                if (e.target.files.length > 0) {
+                    handlePitchFile(e.target.files[0], pitchVideoUploader);
                 }
             });
         }
@@ -2615,6 +3025,7 @@ export default class extends AbstractView {
         if (saveTranscriptBtn) {
             saveTranscriptBtn.addEventListener('click', () => {
                 this.state.pitch.transcript = document.getElementById('profTranscript').value;
+                this.persistState();
                 this.showToast("Pitch transcript overlays updated successfully.");
             });
         }
@@ -2624,6 +3035,7 @@ export default class extends AbstractView {
             opt.addEventListener('click', (e) => {
                 const target = opt.dataset.thumb;
                 this.state.pitch.thumbnail = target;
+                this.persistState();
                 thumbOpts.forEach(o => o.style.borderColor = 'transparent');
                 opt.style.borderColor = 'var(--brand-secondary)';
                 this.showToast(`Active thumbnail set: ${target}`);
@@ -2647,8 +3059,13 @@ export default class extends AbstractView {
                         'csv': 'Financials',
                         'zip': 'Legal'
                     };
-                    const ext = file.name.split('.').pop().toLowerCase();
-                    const category = categoryMap[ext] || 'General';
+                    const ext = (file.name.split('.').pop() || '').toLowerCase();
+                    if (!categoryMap[ext] || file.size <= 0 || file.size > 100 * 1024 * 1024) {
+                        e.target.value = '';
+                        this.showToast("Unsupported document: Please upload a PDF, XLSX, CSV, or ZIP file under 100MB.");
+                        return;
+                    }
+                    const category = categoryMap[ext];
 
                     this.state.documents.push({
                         id: 'doc-' + Date.now(),
@@ -2743,6 +3160,7 @@ export default class extends AbstractView {
         if(maskToggle) {
             maskToggle.addEventListener('change', () => {
                 this.state.identityMasking = maskToggle.checked;
+                this.persistState();
                 this.showToast(`Privacy Settings: Startup masking set to ${maskToggle.checked ? 'Active' : 'Disabled'}.`);
             });
         }
@@ -2750,6 +3168,7 @@ export default class extends AbstractView {
         if(ndaToggle) {
             ndaToggle.addEventListener('change', () => {
                 this.state.requireNDA = ndaToggle.checked;
+                this.persistState();
                 this.showToast(`Security Settings: NDA enforcement set to ${ndaToggle.checked ? 'Enforced' : 'Suspended'}.`);
             });
         }
@@ -2884,6 +3303,26 @@ export default class extends AbstractView {
     init() {
         this.renderAll();
 
+        const mobileNavBtn = document.getElementById('founderMobileNavBtn');
+        const sidebarEl = document.getElementById('founderSidebar');
+        const backdropEl = document.getElementById('founderSidebarBackdrop');
+        const closeMobileNav = () => {
+            if (sidebarEl) sidebarEl.classList.remove('mobile-open');
+            if (backdropEl) backdropEl.classList.remove('active');
+            if (mobileNavBtn) mobileNavBtn.setAttribute('aria-expanded', 'false');
+        };
+        if (mobileNavBtn && sidebarEl) {
+            mobileNavBtn.addEventListener('click', () => {
+                const opening = !sidebarEl.classList.contains('mobile-open');
+                sidebarEl.classList.toggle('mobile-open', opening);
+                if (backdropEl) backdropEl.classList.toggle('active', opening);
+                mobileNavBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            });
+        }
+        if (backdropEl) {
+            backdropEl.addEventListener('click', closeMobileNav);
+        }
+
         const sidebarLinks = document.querySelectorAll('.founder-nav-btn');
         sidebarLinks.forEach(link => {
             link.addEventListener('click', (e) => {
@@ -2895,6 +3334,7 @@ export default class extends AbstractView {
 
                 this.state.activeTab = tabId;
                 this.renderAll();
+                closeMobileNav();
             });
         });
 

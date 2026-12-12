@@ -83,6 +83,15 @@ class App {
                 }
             }
 
+            if (e.target.closest('[data-signout]')) {
+                e.preventDefault();
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('kycStatus');
+                this.destroySessionTimer();
+                this.navigateTo('/login');
+                return;
+            }
+
             if (e.target.matches('[data-link]')) {
                 e.preventDefault();
                 this.navigateTo(e.target.getAttribute('href'));
@@ -217,11 +226,26 @@ class App {
     }
 
     async route() {
-        // Run checkSessionTimer before matching routes
+        // Find matching route and enforce client-side route guards
+        let path = location.pathname;
+        const requiresAuth = path.startsWith('/dashboard') || path === '/onboarding';
+        const currentRole = localStorage.getItem('userRole');
+
+        if (requiresAuth && !currentRole) {
+            history.replaceState(null, null, '/login');
+            path = '/login';
+        } else if (path.startsWith('/dashboard/') && currentRole && currentRole !== 'admin') {
+            const targetRole = path.split('/')[2];
+            if (targetRole && targetRole !== currentRole) {
+                const redirectPath = `/dashboard/${currentRole}`;
+                history.replaceState(null, null, redirectPath);
+                path = redirectPath;
+            }
+        }
+
+        // Run checkSessionTimer after resolving the target route
         this.checkSessionTimer();
 
-        // Find matching route
-        let path = location.pathname;
         let ViewClass = routes[path];
         
         // Default to 404 if not found

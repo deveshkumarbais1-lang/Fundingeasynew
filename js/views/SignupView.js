@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import { registerDemoUser } from '../utils/auth.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -382,10 +383,15 @@ export default class extends AbstractView {
             validateSignupForm();
         });
 
-        signupForm.addEventListener('submit', (e) => {
+        signupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const role = roleInput.value;
-            // Mock authentication, store state
+            await registerDemoUser({
+                name: nameInput.value.trim(),
+                email: emailInput.value.trim(),
+                password: passwordInput.value,
+                role
+            });
             localStorage.setItem('userRole', role);
             localStorage.setItem('kycStatus', 'pending');
             window.navigateTo('/onboarding');
