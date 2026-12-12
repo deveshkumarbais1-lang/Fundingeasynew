@@ -1288,7 +1288,7 @@ export default class extends AbstractView {
         const checklistCountText = hasPitch ? '5/5 checklist tasks complete' : '4/5 checklist tasks complete';
 
         return `
-            ${this.getDependencyBannerHtml()}
+            ${this.getGlobalBannerHtml()}
             ${uploadStateView}
 
             <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: start; margin-top: 32px;">
@@ -1408,7 +1408,7 @@ export default class extends AbstractView {
         }).join('');
 
         return `
-            ${this.getDependencyBannerHtml()}
+            ${this.getGlobalBannerHtml()}
             <div class="file-upload-card" id="docDropZone" style="background: linear-gradient(135deg, var(--bg-surface) 0%, rgba(15, 107, 111, 0.04) 100%); border: 1px dashed rgba(15, 107, 111, 0.3); padding: 48px; border-radius: 16px; text-align: center; margin-bottom: 32px; transition: border-color 0.2s, background 0.2s; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);" onmouseover="this.style.borderColor='var(--brand-secondary)'; this.style.background='linear-gradient(135deg, var(--bg-surface) 0%, rgba(15, 107, 111, 0.08) 100%)';" onmouseout="this.style.borderColor='rgba(15, 107, 111, 0.3)'; this.style.background='linear-gradient(135deg, var(--bg-surface) 0%, rgba(15, 107, 111, 0.04) 100%)';">
                 <div style="width: 48px; height: 48px; border-radius: 12px; background: var(--brand-secondary-soft); display: flex; align-items: center; justify-content: center; color: var(--brand-secondary); border: 1px solid rgba(15, 107, 111, 0.2); margin-bottom: 4px;">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
@@ -1610,7 +1610,7 @@ export default class extends AbstractView {
         }).join('');
 
         return `
-            ${this.getDependencyBannerHtml()}
+            ${this.getGlobalBannerHtml()}
             <div style="background:var(--bg-surface); padding:24px; border-radius:12px; border:1px solid var(--border-subtle); margin-bottom:24px; display:flex; justify-content:space-between; align-items:center;">
                 <div>
                     <h3 style="font-size:1rem; font-weight:600; color:var(--text-primary); margin:0 0 4px 0;">Zoom & Calendar Integrations</h3>
@@ -1625,7 +1625,7 @@ export default class extends AbstractView {
 
     getInsightsTabHtml() {
         return `
-            ${this.getDependencyBannerHtml()}
+            ${this.getGlobalBannerHtml()}
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px;">
                 <!-- Card 1 -->
                 <div class="founder-card metric-click-trigger" data-metric="profile-views" style="cursor:pointer; margin-bottom: 0;">
@@ -2910,4 +2910,5 @@ export default class extends AbstractView {
         document.body.classList.remove('founder-override');
     }
 }
+
 
