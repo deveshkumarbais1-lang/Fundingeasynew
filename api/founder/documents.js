@@ -1,6 +1,6 @@
 const crypto = require('crypto');
-const { getSessionFromRequest, readJsonBody, sendJson } = require('../_lib/crypto');
-const { getStore, saveStore, validateDocumentUpload, findDocumentById, appendAuditLog } = require('../_lib/store');
+const { getSessionFromRequest, verifySameOriginRequest, readJsonBody, sendJson } = require('../_lib/crypto');
+const { getStore, saveStore, sanitizeText, validateDocumentUpload, findDocumentById, appendAuditLog } = require('../_lib/store');
 
 module.exports = async function handler(req, res) {
     const session = getSessionFromRequest(req);
@@ -51,6 +51,11 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 403, { ok: false, error: 'Forbidden: Founder role required to modify documents.' });
     }
 
+    const originCheck = verifySameOriginRequest(req);
+    if (!originCheck.ok) {
+        return sendJson(res, 403, { ok: false, error: originCheck.error });
+    }
+
     const tenant = store.tenants[session.tenantId];
     if (!tenant) {
         return sendJson(res, 404, { ok: false, error: 'Founder workspace not found.' });
@@ -73,7 +78,7 @@ module.exports = async function handler(req, res) {
         const doc = {
             id: `doc-${crypto.randomBytes(4).toString('hex')}`,
             tenantId: session.tenantId,
-            name: String(body.name).trim(),
+            name: check.safeName,
             category: categoryMap[check.ext] || 'General',
             type: 'Optional',
             status: 'Pending',
@@ -89,7 +94,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'PATCH') {
-        const docId = String(body.docId || '');
+        const docId = sanitizeText(body.docId, 80);
         const found = findDocumentById(docId);
         if (!found) {
             return sendJson(res, 404, { ok: false, error: 'Document not found.' });
@@ -99,7 +104,10 @@ module.exports = async function handler(req, res) {
             return sendJson(res, 403, { ok: false, error: 'Forbidden: Cannot modify another tenant document.' });
         }
         if (Array.isArray(body.sharedWith)) {
-            found.doc.sharedWith = body.sharedWith.map(s => String(s));
+            found.doc.sharedWith = body.sharedWith
+                .slice(0, 20)
+                .map(s => sanitizeText(s, 100))
+                .filter(Boolean);
         }
         saveStore();
         appendAuditLog('DOCUMENT_ACL_UPDATED', session.email, docId, 'allowed');

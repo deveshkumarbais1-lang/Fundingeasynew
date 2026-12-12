@@ -1,10 +1,20 @@
 const crypto = require('crypto');
-const { readJsonBody, sendJson } = require('../_lib/crypto');
-const { getStore, saveStore, appendAuditLog } = require('../_lib/store');
+const { getClientIp, verifySameOriginRequest, readJsonBody, sendJson } = require('../_lib/crypto');
+const { getStore, saveStore, checkRateLimit, appendAuditLog } = require('../_lib/store');
 
 module.exports = async function handler(req, res) {
     if (req.method !== 'POST') {
         return sendJson(res, 405, { ok: false, error: 'Method not allowed' });
+    }
+
+    const originCheck = verifySameOriginRequest(req);
+    if (!originCheck.ok) {
+        return sendJson(res, 403, { ok: false, error: originCheck.error });
+    }
+
+    const ipLimit = checkRateLimit('forgot_ip', getClientIp(req), 15, 15 * 60 * 1000);
+    if (!ipLimit.allowed) {
+        return sendJson(res, 429, { ok: false, error: 'Too many reset requests. Please wait before trying again.' });
     }
 
     let body;
@@ -51,7 +61,6 @@ module.exports = async function handler(req, res) {
     saveStore();
     appendAuditLog('SEC_EVENT_PASSWORD_RESET_REQUESTED', email, 'password_reset', 'neutral_ok');
 
-    // Neutral response regardless of account existence
     return sendJson(res, 200, {
         ok: true,
         message: "If an account exists for this email, you'll receive reset instructions shortly."

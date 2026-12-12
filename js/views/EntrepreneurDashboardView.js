@@ -432,7 +432,7 @@ export default class extends AbstractView {
                 <div style="background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: 12px; margin-bottom: 32px; overflow: hidden;">
                     <div style="padding: 12px 24px; background: rgba(0,0,0,0.1); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                         <div style="font-size: 0.85rem; color: var(--text-secondary); display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                            <span style="color: var(--text-primary); font-weight: 600;">${this.state.company.name || 'Your Startup'}</span>
+                            <span style="color: var(--text-primary); font-weight: 600;">${this.escapeHtml(this.state.company.name || 'Your Startup')}</span>
                             <span style="color: var(--border-subtle);">·</span>
                             <span style="color: ${kycColor};">${kycText}</span>
                             <span style="color: var(--border-subtle);">·</span>
@@ -1648,8 +1648,8 @@ export default class extends AbstractView {
                         </div>
                     </div>
                     <div style="margin-top:16px; text-align:center;">
-                        <div style="font-weight:600; font-size:0.875rem; color:var(--text-primary);">${this.state.pitch.videoFile.name}</div>
-                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">${this.state.pitch.videoFile.size} • Uploaded ${this.state.pitch.videoFile.date}</div>
+                        <div style="font-weight:600; font-size:0.875rem; color:var(--text-primary);">${this.escapeHtml(this.state.pitch.videoFile.name)}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">${this.escapeHtml(this.state.pitch.videoFile.size)} • Uploaded ${this.escapeHtml(this.state.pitch.videoFile.date)}</div>
                         <button id="deletePitchBtn" class="btn btn-secondary" style="margin-top:16px; color:var(--danger); border-color:var(--danger-soft); font-size:0.75rem; padding:6px 12px; min-height: 32px;">Delete Pitch</button>
                     </div>
                 </div>
@@ -1788,9 +1788,9 @@ export default class extends AbstractView {
 
             return `
                 <tr style="border-bottom: 1px solid var(--border-subtle);">
-                    <td style="padding: 16px 24px; font-size: 0.875rem; font-weight: 500; color:var(--text-primary);">📄 ${d.name} <span style="font-size:0.75rem; color:var(--text-muted); margin-left:4px;">(${d.size})</span></td>
-                    <td style="padding: 16px 24px; font-size: 0.875rem; color: var(--text-secondary);">${d.category}</td>
-                    <td style="padding: 16px 24px; font-size: 0.875rem; color: var(--text-secondary);">${d.type}</td>
+                    <td style="padding: 16px 24px; font-size: 0.875rem; font-weight: 500; color:var(--text-primary);">📄 ${this.escapeHtml(d.name)} <span style="font-size:0.75rem; color:var(--text-muted); margin-left:4px;">(${this.escapeHtml(d.size)})</span></td>
+                    <td style="padding: 16px 24px; font-size: 0.875rem; color: var(--text-secondary);">${this.escapeHtml(d.category)}</td>
+                    <td style="padding: 16px 24px; font-size: 0.875rem; color: var(--text-secondary);">${this.escapeHtml(d.type)}</td>
                     <td style="padding: 16px 24px;">${statusBadge}</td>
                     <td style="padding: 16px 24px;">
                         ${dropdownMatrixHtml}
@@ -2205,7 +2205,7 @@ export default class extends AbstractView {
             <div class="modal-content" style="max-width:800px; padding:32px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:1px solid var(--border-subtle); padding-bottom:16px;">
                     <div>
-                        <h2 style="font-size:1.5rem; font-weight:600; color:var(--text-primary); margin:0;">VC Portfolio View: ${this.state.company.name}</h2>
+                        <h2 style="font-size:1.5rem; font-weight:600; color:var(--text-primary); margin:0;">VC Portfolio View: ${this.escapeHtml(this.state.company.name)}</h2>
                         <span style="font-size:0.75rem; color:var(--text-muted);">How matched VCs inspect your round on the swiping timeline feed</span>
                     </div>
                     <button id="closePreviewBtn" type="button" aria-label="Close preview modal" style="background:transparent; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer;">✕</button>
@@ -2215,8 +2215,8 @@ export default class extends AbstractView {
                     <div style="background:#000; border-radius:12px; border:2px solid var(--brand-secondary); aspect-ratio:9/16; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center;">
                         <span style="font-size:1.5rem; color:#fff; font-weight:700; z-index:2; text-align:center;">Elevator Pitch<br><span style="font-size:0.8rem; font-weight:500; color:var(--brand-secondary);">${this.state.pitch.videoFile ? 'Video Ready <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline; vertical-align:middle; margin-left:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg>' : 'Video Missing <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline; vertical-align:middle; margin-left:4px;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'}</span></span>
                         <div style="position:absolute; bottom:16px; left:16px; right:16px; z-index:5; background:rgba(0,0,0,0.7); padding:10px; border-radius:8px; font-size:0.75rem; border:1px solid rgba(255,255,255,0.1);">
-                            <div style="font-weight:600; color:#fff;">${this.state.company.name}</div>
-                            <div style="color:#aaa; font-size:0.65rem; margin-top:2px;">${this.state.company.tagline}</div>
+                            <div style="font-weight:600; color:#fff;">${this.escapeHtml(this.state.company.name)}</div>
+                            <div style="color:#aaa; font-size:0.65rem; margin-top:2px;">${this.escapeHtml(this.state.company.tagline)}</div>
                         </div>
                     </div>
 
@@ -2224,8 +2224,8 @@ export default class extends AbstractView {
                         <div style="background:var(--bg-surface-2); padding:16px; border-radius:6px; border:1px solid var(--border-subtle);">
                             <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:8px; font-size:0.9rem;">Start-up Credentials</h4>
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:0.8rem; color:var(--text-secondary);">
-                                <div><strong>HQ Location:</strong> ${this.state.company.hq}</div>
-                                <div><strong>Stage / Sector:</strong> ${this.state.company.stage} • ${this.state.company.sector}</div>
+                                <div><strong>HQ Location:</strong> ${this.escapeHtml(this.state.company.hq)}</div>
+                                <div><strong>Stage / Sector:</strong> ${this.escapeHtml(this.state.company.stage)} • ${this.escapeHtml(this.state.company.sector)}</div>
                                 <div><strong>KYC Status:</strong> ${kycBadge}</div>
                                 <div><strong>Pitch Status:</strong> ${pitchText}</div>
                             </div>
@@ -2234,20 +2234,20 @@ export default class extends AbstractView {
                         <div style="background:var(--bg-surface-2); padding:16px; border-radius:6px; border:1px solid var(--border-subtle);">
                             <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:8px; font-size:0.9rem;">Financial Metrics</h4>
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:0.8rem; color:var(--text-secondary);">
-                                <div><strong>Revenue status:</strong> ${this.state.financials.status}</div>
-                                <div><strong>MRR / Burn:</strong> ${this.state.financials.mrr} / ${this.state.financials.burn}</div>
-                                <div><strong>Runway (months):</strong> ${this.state.financials.runway}</div>
-                                <div style="grid-column:span 2; margin-top:6px;"><strong>Traction Proof:</strong> ${this.state.financials.traction}</div>
+                                <div><strong>Revenue status:</strong> ${this.escapeHtml(this.state.financials.status)}</div>
+                                <div><strong>MRR / Burn:</strong> ${this.escapeHtml(this.state.financials.mrr)} / ${this.escapeHtml(this.state.financials.burn)}</div>
+                                <div><strong>Runway (months):</strong> ${this.escapeHtml(this.state.financials.runway)}</div>
+                                <div style="grid-column:span 2; margin-top:6px;"><strong>Traction Proof:</strong> ${this.escapeHtml(this.state.financials.traction)}</div>
                             </div>
                         </div>
 
                         <div style="background:var(--bg-surface-2); padding:16px; border-radius:6px; border:1px solid var(--border-subtle);">
                             <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:8px; font-size:0.9rem;">Target Round Details</h4>
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:0.8rem; color:var(--text-secondary);">
-                                <div><strong>Target Raising:</strong> ${this.state.raise.target}</div>
-                                <div><strong>Equity offered:</strong> ${this.state.raise.equity}</div>
-                                <div style="grid-column:span 2;"><strong>Valuation:</strong> ${this.state.raise.valuation}</div>
-                                <div style="grid-column:span 2; margin-top:6px;"><strong>Funds breakdown:</strong> ${this.state.raise.useOfFunds}</div>
+                                <div><strong>Target Raising:</strong> ${this.escapeHtml(this.state.raise.target)}</div>
+                                <div><strong>Equity offered:</strong> ${this.escapeHtml(this.state.raise.equity)}</div>
+                                <div style="grid-column:span 2;"><strong>Valuation:</strong> ${this.escapeHtml(this.state.raise.valuation)}</div>
+                                <div style="grid-column:span 2; margin-top:6px;"><strong>Funds breakdown:</strong> ${this.escapeHtml(this.state.raise.useOfFunds)}</div>
                             </div>
                         </div>
                     </div>
@@ -2288,8 +2288,8 @@ export default class extends AbstractView {
             const isShared = d.sharedWith.includes(deal.investor);
             return `
                 <label style="display:flex; align-items:center; gap:8px; font-size:0.875rem; color:var(--text-primary); margin-bottom:8px; cursor:pointer;">
-                    <input type="checkbox" class="deal-share-toggle" data-doc-id="${d.id}" data-investor="${deal.investor}" ${isShared ? 'checked' : ''}>
-                    <span>${d.name} <span style="font-size:0.75rem; color:var(--text-muted);">(${d.category})</span></span>
+                    <input type="checkbox" class="deal-share-toggle" data-doc-id="${this.escapeAttr(d.id)}" data-investor="${this.escapeAttr(deal.investor)}" ${isShared ? 'checked' : ''}>
+                    <span>${this.escapeHtml(d.name)} <span style="font-size:0.75rem; color:var(--text-muted);">(${this.escapeHtml(d.category)})</span></span>
                 </label>
             `;
         }).join('');
@@ -2298,8 +2298,8 @@ export default class extends AbstractView {
             <div class="modal-content" style="max-width:700px; padding:32px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:1px solid var(--border-subtle); padding-bottom:16px;">
                     <div>
-                        <h2 style="font-size:1.5rem; font-weight:600; color:var(--text-primary); margin:0;">Match details: ${deal.investor}</h2>
-                        <span style="font-size:0.75rem; color:var(--text-muted);">${deal.firmType}</span>
+                        <h2 style="font-size:1.5rem; font-weight:600; color:var(--text-primary); margin:0;">Match details: ${this.escapeHtml(deal.investor)}</h2>
+                        <span style="font-size:0.75rem; color:var(--text-muted);">${this.escapeHtml(deal.firmType)}</span>
                     </div>
                     <button id="closeDetailsBtn" type="button" aria-label="Close match details modal" style="background:transparent; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer;">✕</button>
                 </div>
@@ -2714,10 +2714,13 @@ export default class extends AbstractView {
 
         const toast = document.createElement('div');
         toast.className = 'toast-alert';
-        toast.innerHTML = `
-            <span>✨</span>
-            <span style="font-size:0.875rem; font-weight:600; color:var(--text-primary);">${message}</span>
-        `;
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = '✨';
+        const textSpan = document.createElement('span');
+        textSpan.style.cssText = 'font-size:0.875rem; font-weight:600; color:var(--text-primary);';
+        textSpan.textContent = String(message ?? '');
+        toast.appendChild(iconSpan);
+        toast.appendChild(textSpan);
         container.appendChild(toast);
 
         setTimeout(() => {

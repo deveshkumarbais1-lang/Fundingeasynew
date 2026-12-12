@@ -10,12 +10,20 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css?v=2">
     <script>
-        window.addEventListener('error', function(e) {
-            document.body.innerHTML += '<div style="color:red;font-size:20px;padding:20px;background:white;z-index:9999;position:absolute;top:0;left:0;">ERROR: ' + e.message + ' at ' + e.filename + ':' + e.lineno + '</div>';
-        });
-        window.addEventListener('unhandledrejection', function(e) {
-            document.body.innerHTML += '<div style="color:red;font-size:20px;padding:20px;background:white;z-index:9999;position:absolute;top:0;left:0;">PROMISE ERROR: ' + e.reason + '</div>';
-        });
+        (function () {
+            function showFatalBanner(prefix, text) {
+                var el = document.createElement('div');
+                el.style.cssText = 'color:#991b1b;font-size:16px;padding:16px 20px;background:#fef2f2;border-bottom:2px solid #dc2626;z-index:9999;position:fixed;top:0;left:0;right:0;';
+                el.textContent = prefix + String(text || 'Unknown error');
+                if (document.body) document.body.appendChild(el);
+            }
+            window.addEventListener('error', function(e) {
+                showFatalBanner('ERROR: ', (e && e.message) + (e && e.filename ? ' at ' + e.filename + ':' + e.lineno : ''));
+            });
+            window.addEventListener('unhandledrejection', function(e) {
+                showFatalBanner('PROMISE ERROR: ', e && e.reason);
+            });
+        })();
     </script>
 </head>
 <body>

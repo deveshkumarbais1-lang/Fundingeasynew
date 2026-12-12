@@ -3,15 +3,30 @@ const {
     verifyPasswordScrypt,
     signToken,
     verifyToken,
+    revokeJti,
+    recordChallengeFailure,
     setSessionCookie,
+    getClientIp,
+    verifySameOriginRequest,
     readJsonBody,
     sendJson
 } = require('../_lib/crypto');
-const { getStore, saveStore, appendAuditLog } = require('../_lib/store');
+const { getStore, saveStore, checkRateLimit, appendAuditLog } = require('../_lib/store');
 
 module.exports = async function handler(req, res) {
     if (req.method !== 'POST') {
         return sendJson(res, 405, { ok: false, error: 'Method not allowed' });
+    }
+
+    const originCheck = verifySameOriginRequest(req);
+    if (!originCheck.ok) {
+        return sendJson(res, 403, { ok: false, error: originCheck.error });
+    }
+
+    const clientIp = getClientIp(req);
+    const ipLimit = checkRateLimit('login_ip', clientIp, 30, 5 * 60 * 1000);
+    if (!ipLimit.allowed) {
+        return sendJson(res, 429, { ok: false, error: 'Too many authentication attempts. Please wait before retrying.' });
     }
 
     let body;
@@ -72,7 +87,6 @@ module.exports = async function handler(req, res) {
             });
         }
 
-        // Credentials verified; clear lockout and issue signed step-up challenge token
         delete store.lockouts[email];
         saveStore();
         appendAuditLog('SEC_EVENT_CREDENTIALS_VERIFIED', email, 'auth', 'allowed');
@@ -103,10 +117,15 @@ module.exports = async function handler(req, res) {
         const code = String(body.code || '').trim().toUpperCase();
         const expectedCode = process.env.SANDBOX_DEVICE_CODE || 'FE8899';
         if (code !== expectedCode) {
+            const failState = recordChallengeFailure(challenge.jti, challenge.exp, 5);
             appendAuditLog('SEC_EVENT_DEVICE_VERIFICATION_FAILED', challenge.email, 'auth', 'denied');
+            if (failState.revoked) {
+                return sendJson(res, 429, { ok: false, error: 'Too many invalid verification attempts. Please sign in again.' });
+            }
             return sendJson(res, 401, { ok: false, error: 'Invalid verification code. Please check your email or resend code.' });
         }
 
+        revokeJti(challenge.jti, challenge.exp);
         appendAuditLog('SEC_EVENT_DEVICE_APPROVED', challenge.email, 'auth', 'allowed');
         const nextChallenge = signToken({
             type: 'mfa_pending',
@@ -133,10 +152,15 @@ module.exports = async function handler(req, res) {
         const code = String(body.code || '').trim();
         const expectedMfa = process.env.SANDBOX_TOTP_CODE || '123456';
         if (code !== expectedMfa) {
+            const failState = recordChallengeFailure(challenge.jti, challenge.exp, 5);
             appendAuditLog('SEC_EVENT_MFA_FAILED', challenge.email, 'auth', 'denied');
+            if (failState.revoked) {
+                return sendJson(res, 429, { ok: false, error: 'Too many invalid MFA attempts. Please sign in again.' });
+            }
             return sendJson(res, 401, { ok: false, error: 'Invalid authenticator code. Please check your authenticator application.' });
         }
 
+        revokeJti(challenge.jti, challenge.exp);
         const sessionToken = signToken({
             type: 'session',
             sub: challenge.sub,

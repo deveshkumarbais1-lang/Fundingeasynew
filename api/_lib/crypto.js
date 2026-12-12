@@ -1,13 +1,44 @@
 const crypto = require('crypto');
+const fs = require('fs');
 
 const SESSION_COOKIE = 'fe_session';
 const SESSION_TTL_SECONDS = 60 * 60 * 2; // 2 hours
 const CHALLENGE_TTL_SECONDS = 60 * 5; // 5 minutes
-const SECRET = process.env.SESSION_SECRET || 'fe_dev_hmac_secret_change_in_production_2026';
+const EPHEMERAL_SECRET_PATH = '/tmp/.fe_hmac_key';
 
-// In-memory JTI revocation list for warm serverless containers (use Vercel KV/Redis for global persistence)
+function resolveSigningSecret() {
+    if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16) {
+        return process.env.SESSION_SECRET;
+    }
+    if (globalThis.__feRuntimeHmacSecret) {
+        return globalThis.__feRuntimeHmacSecret;
+    }
+    try {
+        if (fs.existsSync(EPHEMERAL_SECRET_PATH)) {
+            const existing = fs.readFileSync(EPHEMERAL_SECRET_PATH, 'utf8').trim();
+            if (existing.length >= 32) {
+                globalThis.__feRuntimeHmacSecret = existing;
+                return existing;
+            }
+        }
+    } catch {
+        // Ignore read error and generate new ephemeral secret
+    }
+    const generated = crypto.randomBytes(32).toString('hex');
+    globalThis.__feRuntimeHmacSecret = generated;
+    try {
+        fs.writeFileSync(EPHEMERAL_SECRET_PATH, generated, { encoding: 'utf8', mode: 0o600 });
+    } catch {
+        // Ignore non-writable filesystem edge cases
+    }
+    return generated;
+}
+
 if (!globalThis.__feRevokedJtis) {
     globalThis.__feRevokedJtis = new Map();
+}
+if (!globalThis.__feChallengeFailures) {
+    globalThis.__feChallengeFailures = new Map();
 }
 
 function base64UrlEncode(input) {
@@ -31,6 +62,7 @@ function verifyPasswordScrypt(password, salt, expectedHex) {
 }
 
 function signToken(payload, ttlSeconds = SESSION_TTL_SECONDS) {
+    const secret = resolveSigningSecret();
     const now = Math.floor(Date.now() / 1000);
     const fullPayload = {
         ...payload,
@@ -39,7 +71,7 @@ function signToken(payload, ttlSeconds = SESSION_TTL_SECONDS) {
         exp: now + ttlSeconds
     };
     const body = base64UrlEncode(JSON.stringify(fullPayload));
-    const sig = crypto.createHmac('sha256', SECRET).update(body).digest('base64url');
+    const sig = crypto.createHmac('sha256', secret).update(body).digest('base64url');
     return `${body}.${sig}`;
 }
 
@@ -48,7 +80,8 @@ function verifyToken(token) {
     const parts = token.split('.');
     if (parts.length !== 2) return null;
     const [body, sig] = parts;
-    const expectedSig = crypto.createHmac('sha256', SECRET).update(body).digest('base64url');
+    const secret = resolveSigningSecret();
+    const expectedSig = crypto.createHmac('sha256', secret).update(body).digest('base64url');
     const sigBuf = Buffer.from(sig);
     const expBuf = Buffer.from(expectedSig);
     if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
@@ -82,6 +115,23 @@ function isJtiRevoked(jti) {
         return false;
     }
     return true;
+}
+
+function recordChallengeFailure(jti, exp, maxAttempts = 5) {
+    if (!jti) return { revoked: true, attempts: maxAttempts };
+    const now = Math.floor(Date.now() / 1000);
+    for (const [k, v] of globalThis.__feChallengeFailures.entries()) {
+        if (v.exp < now) globalThis.__feChallengeFailures.delete(k);
+    }
+    const entry = globalThis.__feChallengeFailures.get(jti) || { count: 0, exp: exp || now + CHALLENGE_TTL_SECONDS };
+    entry.count += 1;
+    globalThis.__feChallengeFailures.set(jti, entry);
+    if (entry.count >= maxAttempts) {
+        revokeJti(jti, entry.exp);
+        globalThis.__feChallengeFailures.delete(jti);
+        return { revoked: true, attempts: entry.count };
+    }
+    return { revoked: false, attempts: entry.count };
 }
 
 function parseCookies(req) {
@@ -130,6 +180,47 @@ function getSessionFromRequest(req) {
     return session;
 }
 
+function getClientIp(req) {
+    const xff = req.headers && req.headers['x-forwarded-for'];
+    if (xff) return String(xff).split(',')[0].trim();
+    return (req.socket && req.socket.remoteAddress) || 'unknown';
+}
+
+function verifySameOriginRequest(req) {
+    const headers = req.headers || {};
+    const origin = headers.origin;
+    const referer = headers.referer;
+    const host = String(headers.host || '').toLowerCase();
+    const allowedHosts = new Set(['www.fundingeasy.in', 'fundingeasy.in', 'localhost:8083', '127.0.0.1:8083']);
+    if (host) allowedHosts.add(host);
+
+    if (origin) {
+        try {
+            const parsed = new URL(origin);
+            if (!allowedHosts.has(parsed.host.toLowerCase())) {
+                return { ok: false, error: 'Forbidden: Cross-origin request blocked.' };
+            }
+        } catch {
+            return { ok: false, error: 'Forbidden: Malformed Origin header.' };
+        }
+        // Require custom header on browser cross-check to mitigate simple CORS form CSRF
+        const xrw = String(headers['x-requested-with'] || '');
+        if (xrw !== 'FundingEasy-SPA') {
+            return { ok: false, error: 'Forbidden: Missing anti-CSRF request header.' };
+        }
+    } else if (referer) {
+        try {
+            const parsed = new URL(referer);
+            if (!allowedHosts.has(parsed.host.toLowerCase())) {
+                return { ok: false, error: 'Forbidden: Cross-origin referer blocked.' };
+            }
+        } catch {
+            return { ok: false, error: 'Forbidden: Malformed Referer header.' };
+        }
+    }
+    return { ok: true };
+}
+
 async function readJsonBody(req) {
     if (req.body && typeof req.body === 'object') return req.body;
     return new Promise((resolve, reject) => {
@@ -137,7 +228,7 @@ async function readJsonBody(req) {
         let bytes = 0;
         req.on('data', chunk => {
             bytes += chunk.length;
-            if (bytes > 2 * 1024 * 1024) {
+            if (bytes > 256 * 1024) {
                 reject(new Error('PAYLOAD_TOO_LARGE'));
                 return;
             }
@@ -158,7 +249,9 @@ async function readJsonBody(req) {
 function sendJson(res, statusCode, data) {
     res.statusCode = statusCode;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.end(JSON.stringify(data));
 }
 
@@ -172,9 +265,12 @@ module.exports = {
     verifyToken,
     revokeJti,
     isJtiRevoked,
+    recordChallengeFailure,
     setSessionCookie,
     clearSessionCookie,
     getSessionFromRequest,
+    getClientIp,
+    verifySameOriginRequest,
     readJsonBody,
     sendJson
 };

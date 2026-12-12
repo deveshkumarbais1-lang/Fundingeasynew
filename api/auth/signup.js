@@ -3,14 +3,26 @@ const {
     hashPasswordScrypt,
     signToken,
     setSessionCookie,
+    getClientIp,
+    verifySameOriginRequest,
     readJsonBody,
     sendJson
 } = require('../_lib/crypto');
-const { getStore, saveStore, createBlankTenantForUser, appendAuditLog } = require('../_lib/store');
+const { getStore, saveStore, sanitizeText, checkRateLimit, createBlankTenantForUser, appendAuditLog } = require('../_lib/store');
 
 module.exports = async function handler(req, res) {
     if (req.method !== 'POST') {
         return sendJson(res, 405, { ok: false, error: 'Method not allowed' });
+    }
+
+    const originCheck = verifySameOriginRequest(req);
+    if (!originCheck.ok) {
+        return sendJson(res, 403, { ok: false, error: originCheck.error });
+    }
+
+    const ipLimit = checkRateLimit('signup_ip', getClientIp(req), 10, 15 * 60 * 1000);
+    if (!ipLimit.allowed) {
+        return sendJson(res, 429, { ok: false, error: 'Too many signup attempts. Please try again later.' });
     }
 
     let body;
@@ -20,17 +32,17 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 400, { ok: false, error: err.message });
     }
 
-    const email = String(body.email || '').toLowerCase().trim();
+    const email = sanitizeText(body.email, 160).toLowerCase();
     const password = String(body.password || '');
-    const name = String(body.name || '').trim();
-    const company = String(body.company || '').trim();
+    const name = sanitizeText(body.name, 100);
+    const company = sanitizeText(body.company, 120);
     const requestedRole = body.role === 'investor' ? 'investor' : 'entrepreneur';
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return sendJson(res, 400, { ok: false, error: 'Valid email address is required.' });
     }
-    if (password.length < 12) {
-        return sendJson(res, 400, { ok: false, error: 'Password must be at least 12 characters.' });
+    if (password.length < 12 || password.length > 256) {
+        return sendJson(res, 400, { ok: false, error: 'Password must be between 12 and 256 characters.' });
     }
 
     const store = getStore();

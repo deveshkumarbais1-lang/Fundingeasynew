@@ -10,6 +10,7 @@ export async function apiRequest(path, options = {}) {
         credentials: 'same-origin',
         headers: {
             'Content-Type': 'application/json',
+            'X-Requested-With': 'FundingEasy-SPA',
             ...(options.headers || {})
         }
     };

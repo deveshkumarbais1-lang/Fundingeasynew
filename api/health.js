@@ -6,6 +6,7 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 200, {
         ok: true,
         runtime: 'vercel-serverless',
+        secretConfigured: Boolean(process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16),
         tenantsProvisioned: Object.keys(store.tenants)
     });
 };

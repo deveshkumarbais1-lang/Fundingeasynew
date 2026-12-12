@@ -44,6 +44,14 @@ export default class InvestorDashboardView extends AbstractView {
         return InvestorDashboardView.ICONS[name] || '';
     }
 
+    escapeHtml(val) {
+        return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
     // Central Telemetry Utility for dashboard observability
     logTelemetry(event, data = {}) {
         const logEntry = {
@@ -1663,7 +1671,7 @@ export default class InvestorDashboardView extends AbstractView {
             const filtered = items.filter(it => it.title.toLowerCase().includes(query) || it.sub.toLowerCase().includes(query));
 
             if (filtered.length === 0) {
-                cmdResults.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--inv-text-secondary); font-size: 0.875rem;">No results found for "${query}"</div>`;
+                cmdResults.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--inv-text-secondary); font-size: 0.875rem;">No results found for "${this.escapeHtml(query)}"</div>`;
             } else {
                 cmdResults.innerHTML = filtered.map((it, idx) => `
                     <div class="cmd-res-item ${idx === 0 ? 'selected' : ''}" data-tab="${it.tab}" data-id="${it.id || ''}" style="display: flex; align-items: center; gap: 16px; padding: 12px 24px; cursor: pointer; transition: background 0.2s;">
@@ -3534,7 +3542,8 @@ export default class InvestorDashboardView extends AbstractView {
                     </div>
                 `;
             } else {
-                ctaButtonHtml = `<a href="${m.platformUrl}" target="_blank" class="btn btn-primary" style="background: var(--inv-accent); color:#fff; font-weight:700; border-radius: 6px;">Join Zoom Call</a>`;
+                const safeUrl = /^https:\/\//i.test(String(m.platformUrl || '')) ? m.platformUrl : 'https://zoom.us/';
+                ctaButtonHtml = `<a href="${this.escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background: var(--inv-accent); color:#fff; font-weight:700; border-radius: 6px;">Join Zoom Call</a>`;
             }
 
             workspaceHtml = `
@@ -4326,7 +4335,12 @@ export default class InvestorDashboardView extends AbstractView {
         toast.style.display = 'flex';
         toast.style.alignItems = 'center';
         toast.style.gap = '8px';
-        toast.innerHTML = `<span>${type === 'success' ? '✓' : 'ℹ'}</span> ${message}`;
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = type === 'success' ? '✓' : 'ℹ';
+        const textSpan = document.createElement('span');
+        textSpan.textContent = String(message ?? '');
+        toast.appendChild(iconSpan);
+        toast.appendChild(textSpan);
         document.body.appendChild(toast);
         setTimeout(() => {
             toast.style.opacity = '0';

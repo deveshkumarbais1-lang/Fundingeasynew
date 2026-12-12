@@ -233,6 +233,7 @@ function createInitialStore() {
             'tenant-synthos': createInitialTenantSynthOS()
         },
         lockouts: {},
+        ipRateLimits: {},
         resetTokens: {},
         resetRateLimits: {},
         contactTickets: [],
@@ -263,11 +264,100 @@ function getStore() {
 function saveStore() {
     try {
         if (globalThis.__feBackendStore) {
-            fs.writeFileSync(STORE_FILE, JSON.stringify(globalThis.__feBackendStore), 'utf8');
+            fs.writeFileSync(STORE_FILE, JSON.stringify(globalThis.__feBackendStore), { encoding: 'utf8', mode: 0o600 });
         }
     } catch {
         // Ignore read-only filesystem edge cases
     }
+}
+
+function sanitizeText(val, maxLen = 500) {
+    if (val === null || val === undefined) return '';
+    return String(val).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+}
+
+function sanitizeFilename(name) {
+    const base = sanitizeText(name, 160).replace(/^.*[\\/]/, '');
+    return base.replace(/[^a-zA-Z0-9._\- ()]/g, '_').slice(0, 120);
+}
+
+function sanitizeHttpsUrl(val) {
+    const str = sanitizeText(val, 500);
+    if (!str) return '';
+    try {
+        const parsed = new URL(str);
+        return parsed.protocol === 'https:' ? parsed.toString() : '';
+    } catch {
+        return '';
+    }
+}
+
+function pickAllowedCompany(input, current) {
+    const out = { ...current };
+    const limits = {
+        name: 120, hq: 120, tagline: 240, sector: 80, stage: 60,
+        story: 3000, usp: 400, competition: 400, gtm: 1000
+    };
+    for (const [k, maxLen] of Object.entries(limits)) {
+        if (Object.prototype.hasOwnProperty.call(input, k) && input[k] !== undefined) {
+            out[k] = sanitizeText(input[k], maxLen);
+        }
+    }
+    if (Array.isArray(input.team)) {
+        out.team = input.team.slice(0, 25).map(m => ({
+            name: sanitizeText(m && m.name, 100),
+            role: sanitizeText(m && m.role, 100),
+            bio: sanitizeText(m && m.bio, 300)
+        })).filter(m => m.name && m.role);
+    }
+    return out;
+}
+
+function pickAllowedFinancials(input, current) {
+    const out = { ...current };
+    ['status', 'mrr', 'burn'].forEach(k => {
+        if (Object.prototype.hasOwnProperty.call(input, k) && input[k] !== undefined) {
+            out[k] = sanitizeText(input[k], 80);
+        }
+    });
+    if (Object.prototype.hasOwnProperty.call(input, 'runway') && input.runway !== undefined) {
+        const n = parseInt(input.runway, 10);
+        out.runway = Number.isFinite(n) ? Math.max(0, Math.min(240, n)) : current.runway;
+    }
+    if (Object.prototype.hasOwnProperty.call(input, 'traction') && input.traction !== undefined) {
+        out.traction = sanitizeText(input.traction, 1000);
+    }
+    return out;
+}
+
+function pickAllowedRaise(input, current) {
+    const out = { ...current };
+    const limits = {
+        target: 80, roundType: 60, valuation: 80, equity: 40,
+        useOfFunds: 1000, narrative: 1500
+    };
+    for (const [k, maxLen] of Object.entries(limits)) {
+        if (Object.prototype.hasOwnProperty.call(input, k) && input[k] !== undefined) {
+            out[k] = sanitizeText(input[k], maxLen);
+        }
+    }
+    return out;
+}
+
+function checkRateLimit(bucket, key, limit, windowMs) {
+    const store = getStore();
+    if (!store.ipRateLimits) store.ipRateLimits = {};
+    const bKey = `${bucket}:${key}`;
+    const now = Date.now();
+    const rec = store.ipRateLimits[bKey] || { count: 0, windowStart: now };
+    if (now - rec.windowStart > windowMs) {
+        rec.count = 0;
+        rec.windowStart = now;
+    }
+    rec.count += 1;
+    store.ipRateLimits[bKey] = rec;
+    saveStore();
+    return { allowed: rec.count <= limit, retryAfterSec: Math.ceil((rec.windowStart + windowMs - now) / 1000) };
 }
 
 function appendAuditLog(action, actorEmail, target, outcome = 'allowed') {
@@ -323,17 +413,18 @@ function isTenantReadyToPublish(tenant) {
 
 function validatePitchUpload({ name, type, size, headerBase64 }) {
     const allowedExts = ['mp4', 'mov', 'webm', 'm4v'];
-    const fileName = String(name || '').trim();
-    const ext = (fileName.split('.').pop() || '').toLowerCase();
-    const mime = String(type || '').toLowerCase();
+    const allowedMimes = ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-m4v'];
+    const safeName = sanitizeFilename(name);
+    const ext = (safeName.split('.').pop() || '').toLowerCase();
+    const mime = String(type || '').toLowerCase().trim();
     const byteSize = Number(size || 0);
     const maxBytes = 500 * 1024 * 1024;
 
-    if (!fileName || !allowedExts.includes(ext)) {
+    if (!safeName || !allowedExts.includes(ext)) {
         return { ok: false, error: 'Unsupported file format. Please upload a valid MP4, MOV, or WebM video file.' };
     }
-    if (mime && !mime.startsWith('video/')) {
-        return { ok: false, error: 'Invalid MIME type. Only video/* payloads are accepted.' };
+    if (mime && !allowedMimes.includes(mime)) {
+        return { ok: false, error: 'Invalid MIME type. Only MP4, MOV, and WebM video payloads are accepted.' };
     }
     if (!Number.isFinite(byteSize) || byteSize <= 0 || byteSize > maxBytes) {
         return { ok: false, error: 'Invalid file size. Video must be between 1 byte and 500MB.' };
@@ -356,28 +447,35 @@ function validatePitchUpload({ name, type, size, headerBase64 }) {
         }
     }
 
-    return { ok: true };
+    return { ok: true, safeName };
 }
 
 function validateDocumentUpload({ name, size }) {
     const allowedExts = ['pdf', 'xlsx', 'csv', 'zip'];
-    const fileName = String(name || '').trim();
-    const ext = (fileName.split('.').pop() || '').toLowerCase();
+    const safeName = sanitizeFilename(name);
+    const ext = (safeName.split('.').pop() || '').toLowerCase();
     const byteSize = Number(size || 0);
     const maxBytes = 100 * 1024 * 1024;
 
-    if (!fileName || !allowedExts.includes(ext)) {
+    if (!safeName || !allowedExts.includes(ext)) {
         return { ok: false, error: 'Unsupported document format. Allowed: PDF, XLSX, CSV, ZIP.' };
     }
     if (!Number.isFinite(byteSize) || byteSize <= 0 || byteSize > maxBytes) {
         return { ok: false, error: 'Invalid document size. Must be under 100MB.' };
     }
-    return { ok: true, ext };
+    return { ok: true, ext, safeName };
 }
 
 module.exports = {
     getStore,
     saveStore,
+    sanitizeText,
+    sanitizeFilename,
+    sanitizeHttpsUrl,
+    pickAllowedCompany,
+    pickAllowedFinancials,
+    pickAllowedRaise,
+    checkRateLimit,
     appendAuditLog,
     createBlankTenantForUser,
     findDocumentById,

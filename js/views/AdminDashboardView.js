@@ -707,7 +707,12 @@ export default class extends AbstractView {
             min-width: 250px;
             margin-top: 8px;
         `;
-        toast.innerHTML = `<span>${config.icon}</span> <span>${message}</span>`;
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = config.icon;
+        const textSpan = document.createElement('span');
+        textSpan.textContent = String(message ?? '');
+        toast.appendChild(iconSpan);
+        toast.appendChild(textSpan);
         container.appendChild(toast);
 
         setTimeout(() => {

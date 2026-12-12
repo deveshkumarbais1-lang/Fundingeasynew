@@ -816,13 +816,9 @@ export default class extends AbstractView {
                     </div>
 
                     <div class="form-actions" style="margin-top: 32px;">
-                        <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; text-align: center; margin-bottom: 24px;">
-                            You may verify your identity via security email link to unlock immediately, or wait for the lockout timer to expire.
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; text-align: center; margin-bottom: 16px;">
+                            Please wait for the security cooldown timer to expire before retrying sign-in.
                         </div>
-                        
-                        <button type="button" id="verifyEmailUnlockBtn" class="login-btn" style="background: #3A7563; color: #0f1117;">
-                            Verify Email to Unlock Immediately
-                        </button>
                         
                         <p class="support-path" style="margin-top: 16px;">
                             Need help? <a href="/contact" data-link>Contact Security Operations</a>
@@ -853,17 +849,6 @@ export default class extends AbstractView {
                 };
 
                 startCountdown();
-
-                document.getElementById('verifyEmailUnlockBtn').addEventListener('click', () => {
-                    clearInterval(countdownTimer);
-                    countdownTimer = null;
-                    failedAttempts = 0;
-                    localStorage.removeItem('failedLoginAttempts');
-                    localStorage.removeItem('lockoutEnd');
-                    console.log(`[AUDIT] SEC_EVENT_LOCKOUT_BYPASS: Account unlocked via verified email recovery link.`);
-                    currentState = 'CREDENTIALS';
-                    renderState();
-                });
             }
         };
 

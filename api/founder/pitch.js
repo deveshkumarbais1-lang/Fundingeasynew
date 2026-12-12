@@ -1,4 +1,4 @@
-const { getSessionFromRequest, readJsonBody, sendJson } = require('../_lib/crypto');
+const { getSessionFromRequest, verifySameOriginRequest, readJsonBody, sendJson } = require('../_lib/crypto');
 const { getStore, saveStore, validatePitchUpload, appendAuditLog } = require('../_lib/store');
 
 module.exports = async function handler(req, res) {
@@ -8,6 +8,11 @@ module.exports = async function handler(req, res) {
     }
     if (session.role !== 'entrepreneur' && session.role !== 'admin') {
         return sendJson(res, 403, { ok: false, error: 'Forbidden: Founder role required.' });
+    }
+
+    const originCheck = verifySameOriginRequest(req);
+    if (!originCheck.ok) {
+        return sendJson(res, 403, { ok: false, error: originCheck.error });
     }
 
     const store = getStore();
@@ -26,13 +31,13 @@ module.exports = async function handler(req, res) {
 
         const check = validatePitchUpload(body);
         if (!check.ok) {
-            appendAuditLog('PITCH_UPLOAD_REJECTED', session.email, `${body.name || 'unknown'} (${check.error})`, 'denied');
+            appendAuditLog('PITCH_UPLOAD_REJECTED', session.email, `${String(body.name || 'unknown').slice(0, 80)} (${check.error})`, 'denied');
             return sendJson(res, 400, { ok: false, error: check.error });
         }
 
         const sizeMb = (Number(body.size) / (1024 * 1024)).toFixed(1) + 'MB';
         tenant.pitch.videoFile = {
-            name: String(body.name).trim(),
+            name: check.safeName,
             type: String(body.type || 'video/mp4'),
             size: sizeMb,
             date: 'Just now'

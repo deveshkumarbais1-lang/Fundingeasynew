@@ -241,10 +241,10 @@ export default class extends AbstractView {
                 alert.className = 'state-alert success';
                 alert.style = '';
                 alert.style.display = 'flex';
-                alert.innerHTML = `
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top: 2px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                    <div>${apiRes.data?.message || "If an account exists for this email, you'll receive reset instructions shortly."}</div>
-                `;
+                alert.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top: 2px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+                const msgDiv = document.createElement('div');
+                msgDiv.textContent = apiRes.data?.message || "If an account exists for this email, you'll receive reset instructions shortly.";
+                alert.appendChild(msgDiv);
                 return;
             }
 
