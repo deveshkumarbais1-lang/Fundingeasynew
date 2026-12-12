@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import { apiRequest } from '../utils/api.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -208,7 +209,7 @@ export default class extends AbstractView {
 
         
 
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = emailInput.value.trim();
             if (!email) return;
@@ -218,8 +219,38 @@ export default class extends AbstractView {
             btnText.textContent = 'Sending...';
             alert.style.display = 'none';
 
-            // Simulate server-side reset token flow (neutral confirmation)
+            const apiRes = await apiRequest('/api/auth/forgot-password', {
+                method: 'POST',
+                body: { email }
+            });
+
+            if (!apiRes.fallbackToLocal) {
+                submitBtn.disabled = false;
+                spinner.style.display = 'none';
+                btnText.textContent = 'Reset Password';
+                if (!apiRes.ok) {
+                    alert.className = 'state-alert error';
+                    alert.style.display = 'flex';
+                    alert.style.background = 'rgba(183, 80, 80, 0.1)';
+                    alert.style.border = '1px solid rgba(183, 80, 80, 0.25)';
+                    alert.style.color = '#e08b8b';
+                    alert.textContent = apiRes.data?.error || 'Unable to process reset request.';
+                    return;
+                }
+                emailInput.value = '';
+                alert.className = 'state-alert success';
+                alert.style = '';
+                alert.style.display = 'flex';
+                alert.innerHTML = `
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top: 2px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    <div>${apiRes.data?.message || "If an account exists for this email, you'll receive reset instructions shortly."}</div>
+                `;
+                return;
+            }
+
+            // Local static fallback
             setTimeout(() => {
+                submitBtn.disabled = false;
                 spinner.style.display = 'none';
                 btnText.textContent = 'Reset Password';
                 emailInput.value = '';
@@ -229,7 +260,7 @@ export default class extends AbstractView {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top: 2px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                     <div>If an account exists for this email, you'll receive reset instructions shortly.</div>
                 `;
-            }, 800);
+            }, 400);
         });
     }
 }

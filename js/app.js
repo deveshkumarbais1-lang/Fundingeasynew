@@ -18,6 +18,7 @@ import AboutView from './views/AboutView.js';
 import FAQView from './views/FAQView.js';
 import SecurityView from './views/SecurityView.js';
 import ContactView from './views/ContactView.js';
+import { apiRequest, clearLocalAuthStorage } from './utils/api.js';
 
 // Simple SPA Router
 const routes = {
@@ -85,10 +86,11 @@ class App {
 
             if (e.target.closest('[data-signout]')) {
                 e.preventDefault();
-                localStorage.removeItem('userRole');
-                localStorage.removeItem('kycStatus');
-                this.destroySessionTimer();
-                this.navigateTo('/login');
+                apiRequest('/api/auth/logout', { method: 'POST' }).finally(() => {
+                    clearLocalAuthStorage();
+                    this.destroySessionTimer();
+                    this.navigateTo('/login');
+                });
                 return;
             }
 
@@ -206,11 +208,11 @@ class App {
         }
     }
 
-    expireSession() {
+    async expireSession() {
         console.log('[AUDIT] SEC_EVENT_SESSION_TIMEOUT: Session expired due to user inactivity.');
         this.destroySessionTimer();
-        localStorage.removeItem('userRole');
-        localStorage.removeItem('kycStatus');
+        await apiRequest('/api/auth/logout', { method: 'POST' });
+        clearLocalAuthStorage();
         this.navigateTo('/login?reason=timeout');
     }
 
@@ -226,10 +228,26 @@ class App {
     }
 
     async route() {
-        // Find matching route and enforce client-side route guards
+        // Find matching route and enforce server-verified / client-side route guards
         let path = location.pathname;
         const requiresAuth = path.startsWith('/dashboard') || path === '/onboarding';
-        const currentRole = localStorage.getItem('userRole');
+        let currentRole = localStorage.getItem('userRole');
+
+        if (requiresAuth) {
+            const sessionCheck = await apiRequest('/api/auth/me');
+            if (!sessionCheck.fallbackToLocal) {
+                if (!sessionCheck.ok || !sessionCheck.data?.authenticated) {
+                    clearLocalAuthStorage();
+                    currentRole = null;
+                } else if (sessionCheck.data.user) {
+                    currentRole = sessionCheck.data.user.role;
+                    localStorage.setItem('userRole', sessionCheck.data.user.role);
+                    localStorage.setItem('kycStatus', sessionCheck.data.user.kycStatus || 'verified');
+                    if (sessionCheck.data.user.tenantId) localStorage.setItem('userTenantId', sessionCheck.data.user.tenantId);
+                    if (sessionCheck.data.user.email) localStorage.setItem('userEmail', sessionCheck.data.user.email);
+                }
+            }
+        }
 
         if (requiresAuth && !currentRole) {
             history.replaceState(null, null, '/login');

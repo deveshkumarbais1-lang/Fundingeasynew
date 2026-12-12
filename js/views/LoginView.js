@@ -1,6 +1,7 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
 import { verifyCredentials } from '../utils/auth.js';
+import { apiRequest } from '../utils/api.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -324,6 +325,8 @@ export default class extends AbstractView {
         let failedAttempts = parseInt(localStorage.getItem('failedLoginAttempts') || '0');
         let tempEmail = '';
         let tempRole = 'entrepreneur';
+        let tempTenantId = '';
+        let challengeToken = '';
         let countdownTimer = null;
 
         // Check if locked out on load
@@ -466,7 +469,7 @@ export default class extends AbstractView {
                 handleSocialLogin('googleBtn', 'Google');
                 handleSocialLogin('linkedInBtn', 'LinkedIn');
 
-                loginForm.addEventListener('submit', (e) => {
+                loginForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
                     
                     const email = emailInput.value.toLowerCase().trim();
@@ -477,9 +480,41 @@ export default class extends AbstractView {
                     btnText.textContent = 'Verifying...';
                     stateAlert.style.display = 'none';
 
+                    console.log(`[AUDIT] SEC_EVENT_LOGIN_ATTEMPT: Login request received for email: ${email}`);
+                    const deviceVerified = !!localStorage.getItem('deviceVerified_FE2026');
+                    const apiRes = await apiRequest('/api/auth/login', {
+                        method: 'POST',
+                        body: { step: 'credentials', email, password, deviceTrusted: deviceVerified }
+                    });
+
+                    if (!apiRes.fallbackToLocal) {
+                        if (!apiRes.ok) {
+                            if (apiRes.status === 423 || apiRes.data?.locked) {
+                                const sec = apiRes.data?.secondsRemaining || 60;
+                                localStorage.setItem('lockoutEnd', (Date.now() + sec * 1000).toString());
+                                currentState = 'LOCKED';
+                                renderState();
+                            } else {
+                                btnSpinner.style.display = 'none';
+                                btnText.textContent = 'Sign in';
+                                submitBtn.disabled = false;
+                                stateAlert.className = 'state-alert error';
+                                stateAlert.style.display = 'flex';
+                                stateAlert.textContent = apiRes.data?.error || 'Invalid email or password.';
+                            }
+                            return;
+                        }
+
+                        failedAttempts = 0;
+                        localStorage.removeItem('failedLoginAttempts');
+                        tempEmail = email;
+                        challengeToken = apiRes.data.challengeToken || '';
+                        currentState = apiRes.data.nextStep || (deviceVerified ? 'TWO_FACTOR' : 'DEVICE_VERIFICATION');
+                        renderState();
+                        return;
+                    }
+
                     setTimeout(async () => {
-                        console.log(`[AUDIT] SEC_EVENT_LOGIN_ATTEMPT: Login request received for email: ${email}`);
-                        
                         const authResult = await verifyCredentials(email, password);
                         if (!authResult.ok) {
                             failedAttempts++;
@@ -510,7 +545,6 @@ export default class extends AbstractView {
                         tempRole = authResult.role;
 
                         // Determine next state: Device recognition challenge vs 2FA
-                        const deviceVerified = localStorage.getItem('deviceVerified_FE2026');
                         if (!deviceVerified) {
                             console.log(`[AUDIT] SEC_EVENT_DEVICE_CHALLENGE: Unrecognized device fingerprint. Initializing device trust challenge.`);
                             currentState = 'DEVICE_VERIFICATION';
@@ -519,7 +553,7 @@ export default class extends AbstractView {
                             currentState = 'TWO_FACTOR';
                         }
                         renderState();
-                    }, 1000);
+                    }, 400);
                 });
 
             } else if (currentState === 'DEVICE_VERIFICATION') {
@@ -568,7 +602,7 @@ export default class extends AbstractView {
                 const deviceBtnText = document.getElementById('deviceBtnText');
                 const stateAlert = document.getElementById('stateAlert');
 
-                deviceForm.addEventListener('submit', (e) => {
+                deviceForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
                     const code = deviceCodeInput.value.trim().toUpperCase();
 
@@ -576,6 +610,28 @@ export default class extends AbstractView {
                     deviceSpinner.style.display = 'inline-block';
                     deviceBtnText.textContent = 'Verifying...';
                     stateAlert.style.display = 'none';
+
+                    const apiRes = await apiRequest('/api/auth/login', {
+                        method: 'POST',
+                        body: { step: 'device', challengeToken, code }
+                    });
+
+                    if (!apiRes.fallbackToLocal) {
+                        if (apiRes.ok) {
+                            localStorage.setItem('deviceVerified_FE2026', 'true');
+                            challengeToken = apiRes.data.challengeToken || '';
+                            currentState = 'TWO_FACTOR';
+                            renderState();
+                        } else {
+                            deviceSpinner.style.display = 'none';
+                            deviceBtnText.textContent = 'Verify & Approve Device';
+                            deviceSubmitBtn.disabled = false;
+                            stateAlert.className = 'state-alert error';
+                            stateAlert.style.display = 'flex';
+                            stateAlert.textContent = apiRes.data?.error || 'Invalid verification code.';
+                        }
+                        return;
+                    }
 
                     setTimeout(() => {
                         if (code === 'FE8899') {
@@ -593,7 +649,7 @@ export default class extends AbstractView {
                             stateAlert.style.display = 'flex';
                             stateAlert.textContent = 'Invalid verification code. Please check your email or resend code.';
                         }
-                    }, 800);
+                    }, 400);
                 });
 
                 document.getElementById('resendDeviceBtn').addEventListener('click', (e) => {
@@ -655,7 +711,7 @@ export default class extends AbstractView {
                 const mfaBtnText = document.getElementById('mfaBtnText');
                 const stateAlert = document.getElementById('stateAlert');
 
-                mfaForm.addEventListener('submit', (e) => {
+                mfaForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
                     const code = mfaCodeInput.value.trim();
 
@@ -664,6 +720,39 @@ export default class extends AbstractView {
                     mfaBtnText.textContent = 'Verifying...';
                     stateAlert.style.display = 'none';
 
+                    const apiRes = await apiRequest('/api/auth/login', {
+                        method: 'POST',
+                        body: { step: 'mfa', challengeToken, code }
+                    });
+
+                    if (!apiRes.fallbackToLocal) {
+                        if (apiRes.ok && apiRes.data?.user) {
+                            const usr = apiRes.data.user;
+                            tempRole = usr.role;
+                            tempTenantId = usr.tenantId || '';
+                            localStorage.setItem('userRole', usr.role);
+                            localStorage.setItem('kycStatus', usr.kycStatus || 'verified');
+                            if (usr.tenantId) localStorage.setItem('userTenantId', usr.tenantId);
+                            if (usr.email) localStorage.setItem('userEmail', usr.email);
+
+                            stateAlert.className = 'state-alert success';
+                            stateAlert.style.display = 'flex';
+                            stateAlert.textContent = 'Verification approved. Redirecting to workspace...';
+
+                            setTimeout(() => {
+                                window.navigateTo(`/dashboard/${tempRole}`);
+                            }, 400);
+                        } else {
+                            mfaSpinner.style.display = 'none';
+                            mfaBtnText.textContent = 'Verify & Access Workspace';
+                            mfaSubmitBtn.disabled = false;
+                            stateAlert.className = 'state-alert error';
+                            stateAlert.style.display = 'flex';
+                            stateAlert.textContent = apiRes.data?.error || 'Invalid authenticator code.';
+                        }
+                        return;
+                    }
+
                     setTimeout(() => {
                         if (code === '123456') {
                             console.log(`[AUDIT] SEC_EVENT_MFA_SUCCESS: MFA TOTP challenge completed successfully. Session tokens issued.`);
@@ -671,6 +760,12 @@ export default class extends AbstractView {
                             // Successful login
                             localStorage.setItem('userRole', tempRole);
                             localStorage.setItem('kycStatus', 'verified');
+                            localStorage.setItem('userEmail', tempEmail);
+                            if (tempEmail === 'founder-b@fundingeasy.in') {
+                                localStorage.setItem('userTenantId', 'tenant-synthos');
+                            } else {
+                                localStorage.setItem('userTenantId', 'tenant-acme');
+                            }
                             
                             stateAlert.className = 'state-alert success';
                             stateAlert.style.display = 'flex';
@@ -678,7 +773,7 @@ export default class extends AbstractView {
 
                             setTimeout(() => {
                                 window.navigateTo(`/dashboard/${tempRole}`);
-                            }, 800);
+                            }, 400);
                         } else {
                             console.warn(`[AUDIT] SEC_EVENT_MFA_FAILED: Invalid MFA token submitted for user: ${tempEmail}`);
                             mfaSpinner.style.display = 'none';
@@ -688,7 +783,7 @@ export default class extends AbstractView {
                             stateAlert.style.display = 'flex';
                             stateAlert.textContent = 'Invalid authenticator code. Please check your authenticator application.';
                         }
-                    }, 800);
+                    }, 400);
                 });
 
                 document.getElementById('mfaRecoveryBtn').addEventListener('click', (e) => {

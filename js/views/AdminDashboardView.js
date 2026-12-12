@@ -201,11 +201,51 @@ export default class extends AbstractView {
                 .adm-drawer-content .adm-card { border: none; box-shadow: none; border-radius: 0; height: auto !important; overflow-y: visible !important; }
                 .adm-drawer-content > .adm-card > div:first-child { padding: 0 0 20px 0; }
                 .adm-drawer-content > .adm-card > div:nth-child(2) { padding: 0; }
+                .adm-mobile-nav-btn { display: none; }
+                .adm-sidebar-backdrop { display: none; }
                 .header-notif-item:hover { background: var(--bg-hover) !important; }
+                @media (max-width: 960px) {
+                    .adm-layout { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; overflow-x: hidden; }
+                    .adm-sidebar {
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        bottom: 0;
+                        width: 260px;
+                        max-width: 82vw;
+                        height: 100vh;
+                        transform: translateX(-100%);
+                        transition: transform 0.25s ease;
+                        z-index: 1001;
+                        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+                    }
+                    .adm-sidebar.mobile-open { transform: translateX(0); }
+                    .adm-sidebar-backdrop.active { display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 1000; }
+                    .adm-mobile-nav-btn {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 38px;
+                        height: 38px;
+                        border-radius: 6px;
+                        border: 1px solid var(--adm-border);
+                        background: var(--bg-surface-2);
+                        color: var(--adm-text);
+                        cursor: pointer;
+                        flex-shrink: 0;
+                    }
+                    .adm-main-wrapper { width: 100%; overflow: visible; }
+                    .adm-header { height: auto; padding: 12px 16px; flex-wrap: wrap; gap: 12px; }
+                    .adm-search { width: auto; flex: 1; min-width: 0; }
+                    .adm-header-actions { gap: 12px; flex-wrap: wrap; }
+                    .adm-content { padding: 16px; overflow-y: visible; }
+                    .adm-card { overflow-x: auto; }
+                }
             </style>
 
             <div class="adm-layout">
-                <aside class="adm-sidebar">
+                <div class="adm-sidebar-backdrop" id="admSidebarBackdrop"></div>
+                <aside class="adm-sidebar" id="admSidebar">
                     <div class="adm-brand" style="display:flex; align-items:center; gap:8px;">
                         <span style="font-size:1.5rem;">⚙️</span>
                         <div>Funding Easy<div style="font-size:0.65rem; color:var(--adm-sidebar-text); text-transform:uppercase; letter-spacing:1px; margin-top:2px;">Admin Console</div></div>
@@ -238,10 +278,16 @@ export default class extends AbstractView {
                         <div class="adm-nav-item" data-module="permissions" tabindex="0" role="button">Permissions</div>
                         <div class="adm-nav-item" data-module="risk_flags" tabindex="0" role="button">Risk & Flags <span style="background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#fff;" title="Open flags" id="riskNavBadge">${this.state.riskFlagsQueue.filter(r => r.status !== 'Resolved' && r.status !== 'Dismissed').length}</span></div>
                     </div>
+                    <div style="margin-top: auto; padding: 16px 24px; border-top: 1px solid rgba(243, 234, 215, 0.1);">
+                        <a href="/login" id="adminSignOutBtn" data-signout style="color: var(--adm-danger); text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">Sign Out</a>
+                    </div>
                 </aside>
 
                 <div class="adm-main-wrapper">
                     <header class="adm-header">
+                        <button type="button" id="admMobileNavBtn" class="adm-mobile-nav-btn" aria-label="Open navigation" aria-expanded="false" aria-controls="admSidebar">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                        </button>
                         <div class="adm-search">
                             <span style="opacity:0.5; font-size:0.875rem;">🔍</span>
                             <input type="text" id="globalAdminSearch" placeholder="Search global platform..." aria-label="Search platform">
@@ -289,10 +335,11 @@ export default class extends AbstractView {
             
             ${this.state.showDualAdminModal ? `
             <div class="adm-drawer-overlay active" onclick="document.dispatchEvent(new CustomEvent('closeDualAdmin'))"></div>
-            <div style="position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:var(--adm-surface); padding:32px; border-radius:12px; box-shadow:0 20px 40px rgba(0,0,0,0.4); z-index:1002; width:400px; text-align:center; border: 1px solid var(--adm-border);">
+            <div style="position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:var(--adm-surface); padding:32px; border-radius:12px; box-shadow:0 20px 40px rgba(0,0,0,0.4); z-index:1002; width:400px; max-width:calc(100vw - 32px); text-align:center; border: 1px solid var(--adm-border);">
                 <div style="font-size:3rem; margin-bottom:16px;">&#128274;</div>
                 <h2 style="font-size:1.25rem; font-weight:600; margin-bottom:8px;">Dual-Admin Authorization</h2>
                 <p style="color:var(--adm-text-muted); font-size:0.875rem; margin-bottom:24px;">This action requires sign-off from a Compliance Officer. Please enter the secondary authorization PIN.</p>
+                <label for="dualAdminPin" style="display:block; font-size:0.75rem; color:var(--adm-text-muted); margin-bottom:8px;">Secondary Authorization PIN</label>
                 <input type="password" id="dualAdminPin" placeholder="4-Digit PIN" style="width:100%; padding:12px; border:1px solid var(--adm-border); border-radius:6px; font-size:1rem; text-align:center; letter-spacing:8px; margin-bottom:24px; outline:none; background:var(--bg-app); color:var(--adm-text);">
                 <div style="display:flex; gap:12px;">
                     <button class="adm-btn adm-btn-outline" style="flex:1;" onclick="document.dispatchEvent(new CustomEvent('closeDualAdmin'))">Cancel</button>
@@ -339,17 +386,39 @@ export default class extends AbstractView {
             this.renderModule();
         });
 
+        const admMobileBtn = document.getElementById('admMobileNavBtn');
+        const admSidebar = document.getElementById('admSidebar');
+        const admBackdrop = document.getElementById('admSidebarBackdrop');
+        const closeAdmMobileNav = () => {
+            if (admSidebar) admSidebar.classList.remove('mobile-open');
+            if (admBackdrop) admBackdrop.classList.remove('active');
+            if (admMobileBtn) admMobileBtn.setAttribute('aria-expanded', 'false');
+        };
+        if (admMobileBtn && admSidebar) {
+            admMobileBtn.addEventListener('click', () => {
+                const opening = !admSidebar.classList.contains('mobile-open');
+                admSidebar.classList.toggle('mobile-open', opening);
+                if (admBackdrop) admBackdrop.classList.toggle('active', opening);
+                admMobileBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            });
+        }
+        if (admBackdrop) {
+            admBackdrop.addEventListener('click', closeAdmMobileNav);
+        }
+
         const navItems = document.querySelectorAll('.adm-nav-item');
         navItems.forEach(item => {
             item.addEventListener('click', (e) => {
                 this.state.activeModule = e.currentTarget.dataset.module;
                 this.renderModule();
+                closeAdmMobileNav();
             });
             item.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     this.state.activeModule = item.dataset.module;
                     this.renderModule();
+                    closeAdmMobileNav();
                 }
             });
         });

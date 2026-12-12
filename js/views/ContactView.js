@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import { apiRequest } from '../utils/api.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -397,7 +398,7 @@ export default class extends AbstractView {
 
             emailInput.addEventListener('blur', validateEmail);
 
-            form.addEventListener('submit', (e) => {
+            form.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 
                 // Basic validation
@@ -405,10 +406,10 @@ export default class extends AbstractView {
                 const subject = document.getElementById('subject').value;
                 const message = document.getElementById('message').value.trim();
                 const firstName = document.getElementById('firstName').value.trim();
+                const lastName = document.getElementById('lastName')?.value.trim() || '';
+                const email = emailInput.value.trim();
                 
                 if(!isEmailValid || !subject || !message || !firstName) {
-                    // Force native validation tooltips or mark empty required fields if needed
-                    // For now, we trust the 'required' attributes natively blocking submit if empty
                     return;
                 }
 
@@ -417,19 +418,34 @@ export default class extends AbstractView {
                 btnSpinner.style.display = 'inline-block';
                 btnText.textContent = 'Sending...';
 
-                // Simulate network request
+                const apiRes = await apiRequest('/api/contact', {
+                    method: 'POST',
+                    body: { firstName, lastName, email, subject, message }
+                });
+
+                if (!apiRes.fallbackToLocal) {
+                    submitBtn.disabled = false;
+                    btnSpinner.style.display = 'none';
+                    btnText.textContent = 'Send message';
+                    if (apiRes.ok) {
+                        formWrapper.style.display = 'none';
+                        successState.style.display = 'block';
+                        form.reset();
+                    }
+                    return;
+                }
+
+                // Local static fallback
                 setTimeout(() => {
-                    // Reset button state silently
                     submitBtn.disabled = false;
                     btnSpinner.style.display = 'none';
                     btnText.textContent = 'Send message';
                     
-                    // Show success state
                     formWrapper.style.display = 'none';
                     successState.style.display = 'block';
                     
                     form.reset();
-                }, 1200);
+                }, 400);
             });
             
             resetBtn.addEventListener('click', () => {

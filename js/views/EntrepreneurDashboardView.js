@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import DonutChart from '../components/DonutChart.js';
+import { apiRequest } from '../utils/api.js';
 
 // SVG Icons mapping (Lucide-like replacements)
 const ICONS = {
@@ -178,8 +179,70 @@ export default class extends AbstractView {
             previewMode: false
         };
 
-        this.storageKey = 'fe_entrepreneur_state_v1';
+        const tenantKey = (typeof localStorage !== 'undefined' && localStorage.getItem('userTenantId')) || 'tenant-acme';
+        this.storageKey = `fe_entrepreneur_state_v1_${tenantKey}`;
         this.loadPersistedState();
+    }
+
+    applyWorkspacePayload(workspace) {
+        if (!workspace || typeof workspace !== 'object') return;
+        if (workspace.company) {
+            this.state.company = {
+                ...this.state.company,
+                ...workspace.company,
+                team: Array.isArray(workspace.company.team) ? workspace.company.team : this.state.company.team
+            };
+        }
+        if (workspace.financials) this.state.financials = { ...this.state.financials, ...workspace.financials };
+        if (workspace.raise) this.state.raise = { ...this.state.raise, ...workspace.raise };
+        if (workspace.pitch) this.state.pitch = { ...this.state.pitch, ...workspace.pitch };
+        if (Array.isArray(workspace.documents)) this.state.documents = workspace.documents;
+        if (Array.isArray(workspace.pipeline)) this.state.pipeline = workspace.pipeline;
+        if (Array.isArray(workspace.meetings)) this.state.meetings = workspace.meetings;
+        if (Array.isArray(workspace.alerts)) this.state.alerts = workspace.alerts;
+        ['kycVerified', 'published', 'settingsPlan', 'creditsIntros', 'creditsVaults', 'identityMasking', 'requireNDA', 'emailNotifs', 'smsNotifs', 'matchNotifs'].forEach(k => {
+            if (workspace[k] !== undefined) this.state[k] = workspace[k];
+        });
+    }
+
+    async syncWorkspaceToServer() {
+        const res = await apiRequest('/api/founder/workspace', {
+            method: 'PUT',
+            body: {
+                company: this.state.company,
+                financials: this.state.financials,
+                raise: this.state.raise,
+                pitch: {
+                    thumbnail: this.state.pitch.thumbnail,
+                    transcript: this.state.pitch.transcript
+                },
+                pipeline: this.state.pipeline,
+                meetings: this.state.meetings,
+                alerts: this.state.alerts,
+                identityMasking: this.state.identityMasking,
+                requireNDA: this.state.requireNDA,
+                emailNotifs: this.state.emailNotifs,
+                smsNotifs: this.state.smsNotifs,
+                matchNotifs: this.state.matchNotifs,
+                published: this.state.published
+            }
+        });
+        if (!res.fallbackToLocal && res.ok && res.data?.workspace) {
+            this.applyWorkspacePayload(res.data.workspace);
+        }
+        return res;
+    }
+
+    updateSidebarIdentity() {
+        const leadName = (this.state.company?.team && this.state.company.team[0]?.name) || 'John Doe';
+        const initials = leadName.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('') || 'FE';
+        const companyName = this.state.company?.name || 'Acme Corp';
+        const avEl = document.getElementById('sidebarFounderAvatar');
+        const nameEl = document.getElementById('sidebarFounderName');
+        const compEl = document.getElementById('sidebarFounderCompany');
+        if (avEl) avEl.textContent = initials;
+        if (nameEl) nameEl.textContent = leadName;
+        if (compEl) compEl.textContent = `${companyName} • Founder`;
     }
 
     loadPersistedState() {
@@ -1043,10 +1106,10 @@ export default class extends AbstractView {
                     
                     <div style="padding: 20px; border: 1px solid var(--border-subtle); background: var(--bg-surface); border-radius: 12px; margin: 24px 16px 24px 16px;">
                         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-                            <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--brand-secondary-soft); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; color: var(--brand-secondary); border:1px solid rgba(15, 107, 111, 0.2);">JD</div>
+                            <div id="sidebarFounderAvatar" style="width: 36px; height: 36px; border-radius: 50%; background: var(--brand-secondary-soft); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; color: var(--brand-secondary); border:1px solid rgba(15, 107, 111, 0.2);">JD</div>
                             <div>
-                                <div style="font-size: 0.875rem; font-weight: 600; color:var(--text-primary); line-height: 1.2;">John Doe</div>
-                                <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Acme Corp • Founder</div>
+                                <div id="sidebarFounderName" style="font-size: 0.875rem; font-weight: 600; color:var(--text-primary); line-height: 1.2;">John Doe</div>
+                                <div id="sidebarFounderCompany" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Acme Corp • Founder</div>
                             </div>
                         </div>
                         <a href="/login" id="founderSignOutBtn" data-signout style="color: var(--danger); text-decoration: none; font-size: 0.8rem; font-weight: 600; display:inline-flex; align-items:center; gap:8px;">${ICONS.lock} Sign Out</a>
@@ -2683,6 +2746,7 @@ export default class extends AbstractView {
 
     renderAll() {
         this.persistState();
+        this.updateSidebarIdentity();
         this.renderHeader();
         this.renderContent();
     }
@@ -2747,8 +2811,9 @@ export default class extends AbstractView {
 
         const headerSaveProfileBtn = document.getElementById('headerSaveProfileBtn');
         if (headerSaveProfileBtn) {
-            headerSaveProfileBtn.addEventListener('click', () => {
+            headerSaveProfileBtn.addEventListener('click', async () => {
                 this.syncProfileFormToState();
+                await this.syncWorkspaceToServer();
                 this.showToast("Startup details saved.");
                 this.renderHeader();
             });
@@ -2786,14 +2851,22 @@ export default class extends AbstractView {
         }
     }
 
-    triggerPublish() {
+    async triggerPublish() {
         const blockers = this.getOpenBlockers();
         if (blockers.length > 0) {
             this.showToast("Verification Blocked: Complete open readiness checklists.");
             return;
         }
 
-        this.state.published = !this.state.published;
+        const nextPublished = !this.state.published;
+        this.state.published = nextPublished;
+        const syncRes = await this.syncWorkspaceToServer();
+        if (!syncRes.fallbackToLocal && !syncRes.ok) {
+            this.state.published = !nextPublished;
+            this.showToast(syncRes.data?.error || "Verification Blocked: Complete open readiness checklists.");
+            return;
+        }
+
         if(this.state.published) {
             this.showToast("Your profile is now live on the matching algorithms feed!");
             setTimeout(() => {
@@ -2882,9 +2955,10 @@ export default class extends AbstractView {
 
         const profileForm = document.getElementById('profileForm');
         if (profileForm) {
-            profileForm.addEventListener('submit', (e) => {
+            profileForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 this.syncProfileFormToState();
+                await this.syncWorkspaceToServer();
                 this.showToast("Startup details validated and saved to secure database.");
                 this.renderAll();
             });
@@ -2892,10 +2966,11 @@ export default class extends AbstractView {
 
         const draftBtn = document.getElementById('saveDraftProfileBtn');
         if (draftBtn) {
-            draftBtn.addEventListener('click', () => {
+            draftBtn.addEventListener('click', async () => {
                 const activeSubtabTrigger = document.querySelector('.subtab-trigger.active');
                 const activeSubtab = activeSubtabTrigger ? activeSubtabTrigger.dataset.subtab : 'basic';
                 this.syncProfileFormToState();
+                await this.syncWorkspaceToServer();
                 this.showToast("Draft details saved successfully.");
                 this.renderAll();
                 const targetTrigger = document.querySelector(`.subtab-trigger[data-subtab="${activeSubtab}"]`);
@@ -2939,7 +3014,7 @@ export default class extends AbstractView {
         const pitchUploadCard = document.getElementById('pitchUploadCard');
         const pitchUploadError = document.getElementById('pitchUploadError');
 
-        const handlePitchFile = (file, inputEl) => {
+        const handlePitchFile = async (file, inputEl) => {
             if (!file) return;
             const allowedExts = ['mp4', 'mov', 'webm', 'm4v'];
             const ext = (file.name.split('.').pop() || '').toLowerCase();
@@ -2961,11 +3036,37 @@ export default class extends AbstractView {
                 return;
             }
 
+            let headerBase64 = '';
+            try {
+                const sliceBuf = await file.slice(0, 64).arrayBuffer();
+                const bytes = new Uint8Array(sliceBuf);
+                let bin = '';
+                for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                headerBase64 = btoa(bin);
+            } catch {
+                headerBase64 = '';
+            }
+
+            const apiRes = await apiRequest('/api/founder/pitch', {
+                method: 'POST',
+                body: { name: file.name, type: file.type, size: file.size, headerBase64 }
+            });
+            if (!apiRes.fallbackToLocal && !apiRes.ok) {
+                if (inputEl) inputEl.value = '';
+                const reason = apiRes.data?.error || 'Server rejected pitch file.';
+                if (pitchUploadError) {
+                    pitchUploadError.textContent = reason;
+                    pitchUploadError.style.display = 'block';
+                }
+                this.showToast(`Upload rejected: ${reason}`);
+                return;
+            }
+
             if (pitchUploadError) {
                 pitchUploadError.style.display = 'none';
                 pitchUploadError.textContent = '';
             }
-            this.state.pitch.videoFile = {
+            this.state.pitch.videoFile = (!apiRes.fallbackToLocal && apiRes.data?.videoFile) ? apiRes.data.videoFile : {
                 name: file.name,
                 size: (file.size / (1024 * 1024)).toFixed(1) + 'MB',
                 date: 'Just now'
@@ -3014,7 +3115,8 @@ export default class extends AbstractView {
 
         const deletePitchBtn = document.getElementById('deletePitchBtn');
         if (deletePitchBtn) {
-            deletePitchBtn.addEventListener('click', () => {
+            deletePitchBtn.addEventListener('click', async () => {
+                await apiRequest('/api/founder/pitch', { method: 'DELETE' });
                 this.state.pitch.videoFile = null;
                 this.showToast("Pitch video deleted from secure cloud storage.");
                 this.renderAll();
@@ -3023,9 +3125,10 @@ export default class extends AbstractView {
 
         const saveTranscriptBtn = document.getElementById('saveTranscriptBtn');
         if (saveTranscriptBtn) {
-            saveTranscriptBtn.addEventListener('click', () => {
+            saveTranscriptBtn.addEventListener('click', async () => {
                 this.state.pitch.transcript = document.getElementById('profTranscript').value;
                 this.persistState();
+                await this.syncWorkspaceToServer();
                 this.showToast("Pitch transcript overlays updated successfully.");
             });
         }
@@ -3050,7 +3153,7 @@ export default class extends AbstractView {
             });
         }
         if (vaultDocUploader) {
-            vaultDocUploader.addEventListener('change', (e) => {
+            vaultDocUploader.addEventListener('change', async (e) => {
                 if(e.target.files.length > 0) {
                     const file = e.target.files[0];
                     const categoryMap = {
@@ -3067,7 +3170,17 @@ export default class extends AbstractView {
                     }
                     const category = categoryMap[ext];
 
-                    this.state.documents.push({
+                    const apiRes = await apiRequest('/api/founder/documents', {
+                        method: 'POST',
+                        body: { name: file.name, size: file.size }
+                    });
+                    if (!apiRes.fallbackToLocal && !apiRes.ok) {
+                        e.target.value = '';
+                        this.showToast(apiRes.data?.error || 'Document upload failed.');
+                        return;
+                    }
+
+                    const newDoc = (!apiRes.fallbackToLocal && apiRes.data?.document) ? apiRes.data.document : {
                         id: 'doc-' + Date.now(),
                         name: file.name,
                         category: category,
@@ -3076,7 +3189,8 @@ export default class extends AbstractView {
                         size: (file.size / 1024).toFixed(0) + 'KB',
                         date: 'Just now',
                         sharedWith: []
-                    });
+                    };
+                    this.state.documents.push(newDoc);
                     this.showToast(`Uploaded ${file.name} to vault. Sent to Admin team for compliance review.`);
                     this.renderAll();
                 }
@@ -3085,7 +3199,7 @@ export default class extends AbstractView {
 
         const shareToggles = document.querySelectorAll('.doc-share-toggle, .deal-share-toggle');
         shareToggles.forEach(chk => {
-            chk.addEventListener('change', (e) => {
+            chk.addEventListener('change', async (e) => {
                 const docId = chk.dataset.docId;
                 const investor = chk.dataset.investor;
                 const doc = this.state.documents.find(d => d.id === docId);
@@ -3100,6 +3214,10 @@ export default class extends AbstractView {
                         doc.sharedWith = doc.sharedWith.filter(i => i !== investor);
                         this.showToast(`Revoked ${investor} access rights to ${doc.name}.`);
                     }
+                    await apiRequest('/api/founder/documents', {
+                        method: 'PATCH',
+                        body: { docId: doc.id, sharedWith: doc.sharedWith }
+                    });
                     this.renderAll();
                     
                     if(this.state.selectedDealId) {
@@ -3300,8 +3418,14 @@ export default class extends AbstractView {
         }
     }
 
-    init() {
+    async init() {
         this.renderAll();
+
+        const wsRes = await apiRequest('/api/founder/workspace');
+        if (!wsRes.fallbackToLocal && wsRes.ok && wsRes.data?.workspace) {
+            this.applyWorkspacePayload(wsRes.data.workspace);
+            this.renderAll();
+        }
 
         const mobileNavBtn = document.getElementById('founderMobileNavBtn');
         const sidebarEl = document.getElementById('founderSidebar');

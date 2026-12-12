@@ -1,6 +1,7 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
 import { registerDemoUser } from '../utils/auth.js';
+import { apiRequest } from '../utils/api.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -386,12 +387,30 @@ export default class extends AbstractView {
         signupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const role = roleInput.value;
-            await registerDemoUser({
+            const payload = {
                 name: nameInput.value.trim(),
                 email: emailInput.value.trim(),
+                company: companyInput.value.trim(),
                 password: passwordInput.value,
                 role
-            });
+            };
+
+            const apiRes = await apiRequest('/api/auth/signup', { method: 'POST', body: payload });
+            if (!apiRes.fallbackToLocal) {
+                if (!apiRes.ok) {
+                    alert(apiRes.data?.error || 'Could not create account.');
+                    return;
+                }
+                const usr = apiRes.data.user;
+                localStorage.setItem('userRole', usr.role);
+                localStorage.setItem('kycStatus', usr.kycStatus || 'pending');
+                if (usr.tenantId) localStorage.setItem('userTenantId', usr.tenantId);
+                if (usr.email) localStorage.setItem('userEmail', usr.email);
+                window.navigateTo('/onboarding');
+                return;
+            }
+
+            await registerDemoUser(payload);
             localStorage.setItem('userRole', role);
             localStorage.setItem('kycStatus', 'pending');
             window.navigateTo('/onboarding');

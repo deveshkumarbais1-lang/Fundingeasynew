@@ -1,6 +1,7 @@
 import AbstractView from './AbstractView.js';
 import SparklineChart from '../components/SparklineChart.js';
 import { ACCESS_STATE, getActionStateToken } from '../utils/access_matrix.js';
+import { apiRequest, clearLocalAuthStorage } from '../utils/api.js';
 
 export default class InvestorDashboardView extends AbstractView {
     // Enums for strict state values
@@ -234,8 +235,122 @@ export default class InvestorDashboardView extends AbstractView {
                     font-family: 'Inter', sans-serif; overflow: hidden;
                 }
 
+                .inv-mobile-topbar {
+                    display: none;
+                }
+                .inv-mobile-backdrop {
+                    display: none;
+                }
+
                 @media (max-width: 1280px) {
                     .inv-right-rail { display: none !important; }
+                }
+                @media (max-width: 960px) {
+                    .inv-layout {
+                        flex-direction: column;
+                        height: auto;
+                        min-height: 100vh;
+                        overflow: visible;
+                        overflow-x: hidden;
+                    }
+                    .inv-mobile-topbar {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        padding: 12px 16px;
+                        background: var(--inv-surface);
+                        border-bottom: 1px solid var(--inv-divider);
+                        position: sticky;
+                        top: 0;
+                        z-index: 900;
+                        width: 100%;
+                    }
+                    .inv-mobile-nav-btn {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 40px;
+                        height: 40px;
+                        border-radius: 8px;
+                        border: 1px solid var(--inv-divider);
+                        background: var(--inv-surface-2);
+                        color: var(--inv-text-primary);
+                        cursor: pointer;
+                    }
+                    .inv-left-rail {
+                        position: fixed !important;
+                        top: 0;
+                        left: 0;
+                        bottom: 0;
+                        width: 260px !important;
+                        max-width: 82vw;
+                        height: 100vh !important;
+                        transform: translateX(-100%);
+                        transition: transform 0.25s ease;
+                        z-index: 1001;
+                        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+                    }
+                    .inv-left-rail.mobile-open {
+                        transform: translateX(0);
+                    }
+                    .inv-mobile-backdrop.active {
+                        display: block;
+                        position: fixed;
+                        inset: 0;
+                        background: rgba(0, 0, 0, 0.65);
+                        z-index: 1000;
+                    }
+                    .inv-center {
+                        width: 100%;
+                        height: auto !important;
+                        min-height: calc(100vh - 65px);
+                        overflow-y: visible !important;
+                    }
+                    .global-top-bar {
+                        position: static !important;
+                        padding: 12px 16px;
+                        justify-content: flex-end;
+                        border-bottom: 1px solid var(--inv-divider);
+                    }
+                    .view-header {
+                        padding: 16px !important;
+                        flex-wrap: wrap;
+                        gap: 12px;
+                    }
+                    .dash-grid,
+                    .insights-grid {
+                        grid-template-columns: 1fr !important;
+                        padding: 16px !important;
+                        gap: 16px !important;
+                    }
+                    .recent-activity-list,
+                    .filter-chips-container {
+                        padding-left: 16px !important;
+                        padding-right: 16px !important;
+                    }
+                    .startup-card-inner {
+                        flex-direction: column !important;
+                        height: auto !important;
+                    }
+                    .video-section {
+                        flex: 0 0 auto !important;
+                        height: 220px;
+                        border-right: none !important;
+                        border-bottom: 1px solid var(--inv-divider);
+                    }
+                    .data-section {
+                        padding: 16px !important;
+                    }
+                    .filter-sidebar {
+                        width: min(380px, 100vw) !important;
+                    }
+                    .kanban-board {
+                        padding: 16px !important;
+                        height: auto !important;
+                    }
+                    .kanban-col {
+                        flex: 0 0 280px !important;
+                    }
                 }
 
                 /* Utilities */
@@ -457,9 +572,19 @@ export default class InvestorDashboardView extends AbstractView {
             </style>
 
             <div class="inv-layout" id="mainLayout">
+                <div class="inv-mobile-topbar">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="font-weight:700; color:var(--inv-text-primary); font-size:1rem;">Funding Easy</span>
+                        <span style="font-size:10px; color:var(--inv-text-secondary); text-transform:uppercase; letter-spacing:1px;">Investor</span>
+                    </div>
+                    <button type="button" id="invMobileNavBtn" class="inv-mobile-nav-btn" aria-label="Open navigation" aria-expanded="false" aria-controls="invLeftRail">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </button>
+                </div>
+                <div class="inv-mobile-backdrop" id="invMobileBackdrop"></div>
                 <!-- DYNAMIC SHELL: LEFT RAIL -->
-                <aside class="inv-left-rail">
-                    <div class="sidebar-toggle" id="sidebarToggle">≡</div>
+                <aside class="inv-left-rail" id="invLeftRail">
+                    <div class="sidebar-toggle" id="sidebarToggle" role="button" tabindex="0" aria-label="Toggle sidebar">≡</div>
                     <div class="account-identity">
                         <div class="flex justify-between items-start mb-4" style="gap: 12px;">
                             <div>
@@ -487,10 +612,10 @@ export default class InvestorDashboardView extends AbstractView {
                     <!-- Global Actions -->
                     <div class="global-top-bar">
                         <div class="search-wrapper" id="searchWrapper">
-                            <input type="text" class="search-input-top" id="topSearchInput" placeholder="Search deals, founders... ⌘K">
-                            <div class="global-action-btn" id="searchTriggerBtn">${this.getIcon('SEARCH')}</div>
+                            <input type="text" class="search-input-top" id="topSearchInput" placeholder="Search deals, founders... ⌘K" aria-label="Search deals and founders">
+                            <button type="button" class="global-action-btn" id="searchTriggerBtn" aria-label="Open search">${this.getIcon('SEARCH')}</button>
                         </div>
-                        <div class="global-action-btn" id="bellBtn">
+                        <div class="global-action-btn" id="bellBtn" role="button" tabindex="0" aria-label="Notifications">
                             ${this.getIcon('BELL')}<div class="bell-badge"></div>
                             <div class="notif-dropdown" id="notifDropdown">
                                 <div class="notif-header" style="display:flex; justify-content:space-between; align-items:center;"><span>Notifications</span><span style="font-size:0.65rem; color:var(--inv-accent); cursor:pointer;">Mark all read</span></div>
@@ -504,13 +629,13 @@ export default class InvestorDashboardView extends AbstractView {
                             </div>
                         </div>
                         <div style="position: relative;">
-                            <div class="avatar-btn" id="avatarBtn">JD</div>
+                            <button type="button" class="avatar-btn" id="avatarBtn" aria-label="Account menu">JD</button>
                             <div class="avatar-dropdown" id="avatarDropdown">
                                 <div class="notif-header">Jane Sterling</div>
                                 <div class="notif-item"><div class="font-semibold text-sm">KYC Status</div><div class="text-xs text-success mt-1" style="color: var(--inv-success);">Verified (Tier 1)</div></div>
                                 <div class="notif-item"><div class="font-semibold text-sm">Edit Mandate</div></div>
                                 <div class="notif-item"><div class="font-semibold text-sm">Account Settings</div></div>
-                                <div class="notif-item" style="border: none;"><div class="font-semibold text-sm" style="color: var(--inv-error);">Log Out</div></div>
+                                <div class="notif-item" style="border: none;" data-signout><div class="font-semibold text-sm" style="color: var(--inv-error);">Log Out</div></div>
                             </div>
                         </div>
                     </div>
@@ -535,7 +660,6 @@ export default class InvestorDashboardView extends AbstractView {
                             <div class="cmd-res-item" data-tab="insights"><span class="icon">📈</span><div><div class="font-semibold">LatAm SaaS Trends 2026</div><div class="text-xs text-muted">Insights > Sector Analysis</div></div></div>
                         </div>
                     </div>
-                </div>              </div>
                 </div>
 
                 <!-- FILTER SIDEBAR OVERLAY -->
@@ -543,7 +667,7 @@ export default class InvestorDashboardView extends AbstractView {
                     <div class="filter-sidebar">
                         <div class="filter-header">
                             <h2 style="font-size: 1.15rem; font-weight: 600; color: var(--inv-text-primary);">Discover Filters</h2>
-                            <button class="btn btn-outline btn-sm" id="closeFiltersBtn">âœ•</button>
+                            <button type="button" class="btn btn-outline btn-sm" id="closeFiltersBtn" aria-label="Close filters">✕</button>
                         </div>
                         <div style="flex: 1; overflow-y: auto;">
                             <!-- Sector Filter -->
@@ -1445,6 +1569,28 @@ export default class InvestorDashboardView extends AbstractView {
     }
 
     setupGlobalListeners() {
+        // Mobile Drawer Toggle
+        const invMobileBtn = document.getElementById('invMobileNavBtn');
+        const invLeftRail = document.getElementById('invLeftRail');
+        const invBackdrop = document.getElementById('invMobileBackdrop');
+        const closeInvMobileNav = () => {
+            if (invLeftRail) invLeftRail.classList.remove('mobile-open');
+            if (invBackdrop) invBackdrop.classList.remove('active');
+            if (invMobileBtn) invMobileBtn.setAttribute('aria-expanded', 'false');
+        };
+        this.closeMobileNav = closeInvMobileNav;
+        if (invMobileBtn && invLeftRail) {
+            invMobileBtn.addEventListener('click', () => {
+                const opening = !invLeftRail.classList.contains('mobile-open');
+                invLeftRail.classList.toggle('mobile-open', opening);
+                if (invBackdrop) invBackdrop.classList.toggle('active', opening);
+                invMobileBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            });
+        }
+        if (invBackdrop) {
+            invBackdrop.addEventListener('click', closeInvMobileNav);
+        }
+
         // Sidebar Toggle
         document.getElementById('sidebarToggle').addEventListener('click', () => {
             this.state.navCollapsed = !this.state.navCollapsed;
@@ -1605,14 +1751,13 @@ export default class InvestorDashboardView extends AbstractView {
         const avatarDropdownItems = document.querySelectorAll('#avatarDropdown .notif-item');
         avatarDropdownItems.forEach(item => {
             item.style.cursor = 'pointer';
-            item.addEventListener('click', (e) => {
+            item.addEventListener('click', async (e) => {
                 const text = e.currentTarget.textContent;
                 if (text.includes('Log Out')) {
                     this.showToast('Logging out...');
-                    setTimeout(() => {
-                        window.location.hash = '#/login';
-                        window.location.reload();
-                    }, 500);
+                    await apiRequest('/api/auth/logout', { method: 'POST' });
+                    clearLocalAuthStorage();
+                    window.navigateTo('/login');
                 } else {
                     this.showToast(`Navigating to ${text.trim()}...`);
                 }
@@ -1713,7 +1858,7 @@ export default class InvestorDashboardView extends AbstractView {
                     drilldownContainer.style.display = isCollapsed ? 'block' : 'none';
                     const arrow = drilldownTrigger.querySelector('.arrow-indicator');
                     if (arrow) {
-                        arrow.textContent = isCollapsed ? 'â–²' : 'â–¼';
+                        arrow.textContent = isCollapsed ? '▲' : '▼';
                     }
                 }
             }
@@ -1829,6 +1974,25 @@ export default class InvestorDashboardView extends AbstractView {
                 this.render();
             }
         });
+    }
+
+    handleAction(action, dealId) {
+        const deal = this.state.deals.find(d => d.id === dealId);
+        if (!deal) return;
+        if (action === 'request-vdr') {
+            deal.crmActivity = deal.crmActivity || [];
+            deal.crmActivity.unshift({
+                event: 'Requested VDR Access',
+                user: 'Jane Sterling (Investor)',
+                date: 'Just now'
+            });
+            if (deal.adminHandoff) {
+                deal.adminHandoff.status = 'VDR Access Requested';
+            }
+            this.showToast(`VDR access request sent for ${deal.name}.`);
+            this.saveStateToLocalStorage();
+            this.render();
+        }
     }
 
     // --- 2. CORE RENDER ENGINE ---
@@ -1949,6 +2113,7 @@ export default class InvestorDashboardView extends AbstractView {
                     }
                 }
                 this.render();
+                if (this.closeMobileNav) this.closeMobileNav();
             });
         });
     }
@@ -4139,6 +4304,7 @@ export default class InvestorDashboardView extends AbstractView {
 
                 this.saveStateToLocalStorage();
                 this.render();
+                if (this.closeMobileNav) this.closeMobileNav();
             });
         });
     }
