@@ -19,25 +19,25 @@ export default class extends AbstractView {
             }
 
             .fe-home {
-                --bg-dark: #0b0d11;
-                --bg-surface: #12151d;
-                --bg-surface-2: #171b24;
-                --bg-surface-3: #1d2230;
-                --text-primary: #f3ead7;
-                --text-secondary: #b5c0cd;
-                --text-muted: #7a8599;
-                --accent: #3A7563;
-                --accent-hover: #2e5e50;
-                --accent-soft: rgba(58,117,99,0.14);
-                --accent-glow: rgba(58,117,99,0.25);
-                --border: rgba(243,234,215,0.08);
-                --border-strong: rgba(243,234,215,0.14);
+                --bg-dark: #f7faf8;
+                --bg-surface: #edf3f0;
+                --bg-surface-2: #ffffff;
+                --bg-surface-3: #e3ece7;
+                --text-primary: #111827;
+                --text-secondary: #374151;
+                --text-muted: #52606d;
+                --accent: #2e6b59;
+                --accent-hover: #235345;
+                --accent-soft: rgba(46,107,89,0.10);
+                --accent-glow: rgba(46,107,89,0.18);
+                --border: rgba(17,24,39,0.09);
+                --border-strong: rgba(17,24,39,0.16);
                 --radius: 12px;
                 --radius-sm: 8px;
                 --radius-xs: 6px;
                 --font: 'Inter', system-ui, -apple-system, sans-serif;
-                --shadow-card: 0 4px 24px rgba(0,0,0,0.35);
-                --shadow-glow: 0 0 40px var(--accent-glow);
+                --shadow-card: 0 8px 28px rgba(17,24,39,0.07);
+                --shadow-glow: 0 6px 22px rgba(46,107,89,0.22);
                 --transition: 200ms ease;
 
                 font-family: var(--font);
@@ -53,8 +53,8 @@ export default class extends AbstractView {
                 position: fixed;
                 inset: 0;
                 background-image:
-                    linear-gradient(rgba(243,234,215,0.015) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(243,234,215,0.015) 1px, transparent 1px);
+                    linear-gradient(rgba(17,24,39,0.025) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(17,24,39,0.025) 1px, transparent 1px);
                 background-size: 60px 60px;
                 pointer-events: none;
                 z-index: 0;
@@ -101,10 +101,10 @@ export default class extends AbstractView {
                 position: sticky;
                 top: 0;
                 z-index: 100;
-                background: rgba(11,13,17,0.88);
+                background: rgba(20, 29, 34, 0.94);
                 backdrop-filter: blur(16px);
                 -webkit-backdrop-filter: blur(16px);
-                border-bottom: 1px solid var(--border);
+                border-bottom: 1px solid rgba(255,255,255,0.08);
                 padding: 0;
             }
 
@@ -120,19 +120,28 @@ export default class extends AbstractView {
 
             .btn-nav-filled {
                 padding: 7px 18px !important;
-                border: 1px solid var(--accent) !important;
-                border-radius: var(--radius-sm) !important;
-                color: #fff !important;
-                background: var(--accent) !important;
+                border: 1px solid #2e6b59 !important;
+                border-radius: 8px !important;
+                color: #ffffff !important;
+                background: #2e6b59 !important;
                 font-size: 0.85rem !important;
                 font-weight: 600 !important;
-                transition: var(--transition) !important;
+                transition: 200ms ease !important;
                 text-decoration: none;
             }
 
             .btn-nav-filled:hover {
-                background: var(--accent-hover) !important;
-                box-shadow: var(--shadow-glow) !important;
+                background: #235345 !important;
+                border-color: #235345 !important;
+                box-shadow: 0 4px 16px rgba(46,107,89,0.28) !important;
+            }
+
+            @media (max-width: 768px) {
+                .navbar .nav-links.mobile-open {
+                    background: #141d22 !important;
+                    border-bottom: 1px solid rgba(255,255,255,0.12);
+                    box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+                }
             }
 
             /* Hero */
@@ -237,7 +246,7 @@ export default class extends AbstractView {
             }
 
             .fe-btn-secondary {
-                background: transparent;
+                background: #ffffff;
                 color: var(--text-primary);
                 border-color: var(--border-strong);
             }
@@ -307,7 +316,7 @@ export default class extends AbstractView {
             .fe-mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
             .fe-mockup-body { padding: 20px; }
             .fe-match-card {
-                background: var(--bg-surface-2);
+                background: #f4f7f5;
                 border: 1px solid var(--border);
                 border-radius: var(--radius-sm);
                 padding: 18px;
@@ -319,7 +328,7 @@ export default class extends AbstractView {
                 align-items: center;
                 margin-bottom: 12px;
             }
-            .fe-match-name { font-weight: 600; font-size: 0.95rem; }
+            .fe-match-name { font-weight: 600; font-size: 0.95rem; color: var(--text-primary); }
             .fe-match-badge {
                 font-size: 0.65rem;
                 font-weight: 700;
@@ -328,8 +337,8 @@ export default class extends AbstractView {
                 padding: 3px 10px;
                 border-radius: var(--radius-xs);
             }
-            .fe-badge-accepted { background: rgba(63,138,87,0.15); color: #5cb87a; }
-            .fe-badge-reviewing { background: rgba(207,139,46,0.15); color: #cf8b2e; }
+            .fe-badge-accepted { background: rgba(22,101,52,0.12); color: #166534; }
+            .fe-badge-reviewing { background: rgba(180,105,14,0.12); color: #9a5409; }
             .fe-match-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
             .fe-match-detail { font-size: 0.78rem; }
             .fe-match-detail-label { color: var(--text-muted); }
@@ -429,10 +438,11 @@ export default class extends AbstractView {
                 gap: 24px;
             }
             .fe-benefit-card {
-                background: var(--bg-surface);
+                background: var(--bg-surface-2);
                 border: 1px solid var(--border);
                 border-radius: var(--radius);
                 padding: 32px 26px;
+                box-shadow: 0 2px 12px rgba(17,24,39,0.035);
                 transition: all var(--transition);
             }
             .fe-benefit-card:hover {
@@ -492,10 +502,11 @@ export default class extends AbstractView {
                 gap: 24px;
             }
             .fe-testimonial {
-                background: var(--bg-surface);
+                background: var(--bg-surface-2);
                 border: 1px solid var(--border);
                 border-radius: var(--radius);
                 padding: 28px;
+                box-shadow: 0 2px 12px rgba(17,24,39,0.035);
                 display: flex;
                 flex-direction: column;
                 justify-content: space-between;
@@ -606,7 +617,7 @@ export default class extends AbstractView {
             .fe-newsletter-input {
                 flex: 1;
                 padding: 12px 16px;
-                background: var(--bg-surface);
+                background: #ffffff;
                 border: 1px solid var(--border-strong);
                 border-radius: var(--radius-sm);
                 color: var(--text-primary);
@@ -628,11 +639,12 @@ export default class extends AbstractView {
             }
             .fe-newsletter-btn:hover { background: var(--accent-hover); }
 
-            /* Footer (clean 4-column) */
+            /* Footer (clean 4-column balanced dark-slate anchor) */
             .fe-footer {
                 padding: 64px 0 36px;
-                border-top: 1px solid var(--border);
-                background: #080a0e;
+                border-top: 1px solid rgba(17,24,39,0.12);
+                background: #141d22;
+                color: #e5ece8;
             }
             .fe-footer-grid {
                 display: grid;
@@ -640,21 +652,21 @@ export default class extends AbstractView {
                 gap: 40px;
                 margin-bottom: 44px;
             }
-            .fe-footer-brand p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 6px; max-width: 320px; }
-            .fe-footer-heading { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-primary); margin-bottom: 16px; }
+            .fe-footer-brand p { font-size: 0.85rem; color: #a7b6ae; line-height: 1.6; margin-bottom: 6px; max-width: 320px; }
+            .fe-footer-heading { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #ffffff; margin-bottom: 16px; }
             .fe-footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-            .fe-footer-links a { font-size: 0.85rem; color: var(--text-muted); text-decoration: none; transition: color var(--transition); }
-            .fe-footer-links a:hover { color: var(--accent); }
+            .fe-footer-links a { font-size: 0.85rem; color: #b5c3bc; text-decoration: none; transition: color var(--transition); }
+            .fe-footer-links a:hover { color: #74c4a8; }
             .fe-footer-bottom {
                 padding-top: 24px;
-                border-top: 1px solid var(--border);
+                border-top: 1px solid rgba(255,255,255,0.10);
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
                 flex-wrap: wrap;
                 gap: 12px;
                 font-size: 0.78rem;
-                color: var(--text-muted);
+                color: #9aa9a1;
             }
 
             /* Responsive */
@@ -968,7 +980,7 @@ export default class extends AbstractView {
                                     <path d="M6 4V20H8V13H11C13.21 13 15 11.21 15 9C15 6.79 13.21 5 11 5H6Z" fill="#FFFFFF"/>
                                     <path d="M14 12L17 15L22 9" stroke="#48c78e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
-                                <span style="font-weight:700;font-size:1.05rem;color:var(--text-primary)">Funding</span><span style="font-weight:400;font-size:1.05rem;color:var(--text-secondary)">Easy</span>
+                                <span style="font-weight:700;font-size:1.05rem;color:#ffffff">Funding</span><span style="font-weight:400;font-size:1.05rem;color:#c2d0c9">Easy</span>
                             </div>
                             <p>Private, KYC-verified capital matching for founders and mandate-fit investors.</p>
                             <p>Funding Easy Technologies Pvt Ltd · support@fundingeasy.in</p>
