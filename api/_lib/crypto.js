@@ -3,6 +3,7 @@ const fs = require('fs');
 
 const SESSION_COOKIE = 'fe_session';
 const SESSION_TTL_SECONDS = 60 * 60 * 2; // 2 hours
+const DEMO_SESSION_TTL_SECONDS = 60 * 60 * 24 * 365; // Non-expiring (1 year) for demo logins
 const CHALLENGE_TTL_SECONDS = 60 * 5; // 5 minutes
 const EPHEMERAL_SECRET_PATH = '/tmp/.fe_hmac_key';
 
@@ -156,11 +157,11 @@ function isHttpsRequest(req) {
     return !host.startsWith('localhost') && !host.startsWith('127.0.0.1');
 }
 
-function setSessionCookie(res, token, req) {
+function setSessionCookie(res, token, req, maxAgeSeconds = SESSION_TTL_SECONDS) {
     const secureAttr = isHttpsRequest(req) ? '; Secure' : '';
     res.setHeader(
         'Set-Cookie',
-        `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_TTL_SECONDS}${secureAttr}`
+        `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}${secureAttr}`
     );
 }
 
@@ -258,6 +259,7 @@ function sendJson(res, statusCode, data) {
 module.exports = {
     SESSION_COOKIE,
     SESSION_TTL_SECONDS,
+    DEMO_SESSION_TTL_SECONDS,
     CHALLENGE_TTL_SECONDS,
     hashPasswordScrypt,
     verifyPasswordScrypt,

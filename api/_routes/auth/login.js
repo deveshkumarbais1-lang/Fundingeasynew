@@ -1,5 +1,7 @@
 const {
     CHALLENGE_TTL_SECONDS,
+    DEMO_SESSION_TTL_SECONDS,
+    SESSION_TTL_SECONDS,
     verifyPasswordScrypt,
     signToken,
     verifyToken,
@@ -12,6 +14,13 @@ const {
     sendJson
 } = require('../../_lib/crypto');
 const { getStore, saveStore, checkRateLimit, appendAuditLog } = require('../../_lib/store');
+
+const DEMO_EMAILS = new Set([
+    'founder@fundingeasy.in',
+    'founder-b@fundingeasy.in',
+    'investor@fundingeasy.in',
+    'admin@fundingeasy.in'
+]);
 
 module.exports = async function handler(req, res) {
     if (req.method !== 'POST') {
@@ -161,6 +170,8 @@ module.exports = async function handler(req, res) {
         }
 
         revokeJti(challenge.jti, challenge.exp);
+        const isDemoAccount = DEMO_EMAILS.has(String(challenge.email || '').toLowerCase());
+        const ttl = isDemoAccount ? DEMO_SESSION_TTL_SECONDS : SESSION_TTL_SECONDS;
         const sessionToken = signToken({
             type: 'session',
             sub: challenge.sub,
@@ -169,8 +180,8 @@ module.exports = async function handler(req, res) {
             tenantId: challenge.tenantId,
             investorOrg: challenge.investorOrg || null,
             name: challenge.name
-        });
-        setSessionCookie(res, sessionToken, req);
+        }, ttl);
+        setSessionCookie(res, sessionToken, req, ttl);
         appendAuditLog('SEC_EVENT_MFA_SUCCESS', challenge.email, 'auth', 'allowed');
 
         return sendJson(res, 200, {

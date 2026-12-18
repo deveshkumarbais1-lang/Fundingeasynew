@@ -20,6 +20,13 @@ import SecurityView from './views/SecurityView.js';
 import ContactView from './views/ContactView.js';
 import { apiRequest, clearLocalAuthStorage } from './utils/api.js';
 
+const DEMO_ACCOUNT_EMAILS = new Set([
+    'founder@fundingeasy.in',
+    'founder-b@fundingeasy.in',
+    'investor@fundingeasy.in',
+    'admin@fundingeasy.in'
+]);
+
 // Simple SPA Router
 const routes = {
     '/': HomeView,
@@ -109,12 +116,17 @@ class App {
         this.route();
     }
 
+    isDemoSession() {
+        const email = (localStorage.getItem('userEmail') || '').toLowerCase().trim();
+        return DEMO_ACCOUNT_EMAILS.has(email);
+    }
+
     // Session inactivity timer methods
     checkSessionTimer() {
         const path = location.pathname;
         const requiresAuth = path.startsWith('/dashboard') || path === '/onboarding';
         
-        if (requiresAuth && localStorage.getItem('userRole')) {
+        if (requiresAuth && localStorage.getItem('userRole') && !this.isDemoSession()) {
             this.initSessionTimer();
         } else {
             this.destroySessionTimer();
@@ -237,8 +249,10 @@ class App {
             const sessionCheck = await apiRequest('/api/auth/me');
             if (!sessionCheck.fallbackToLocal) {
                 if (!sessionCheck.ok || !sessionCheck.data?.authenticated) {
-                    clearLocalAuthStorage();
-                    currentRole = null;
+                    if (!(this.isDemoSession() && currentRole)) {
+                        clearLocalAuthStorage();
+                        currentRole = null;
+                    }
                 } else if (sessionCheck.data.user) {
                     currentRole = sessionCheck.data.user.role;
                     localStorage.setItem('userRole', sessionCheck.data.user.role);
