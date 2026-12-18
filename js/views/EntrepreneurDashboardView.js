@@ -546,11 +546,11 @@ export default class extends AbstractView {
                     letter-spacing: 0.08em;
                     color: var(--text-muted);
                     font-weight: 600;
-                    margin: 32px 24px 12px 24px;
+                    margin: 18px 24px 8px 24px;
                 }
                 .founder-nav-btn {
                     padding: 0 24px;
-                    height: 44px;
+                    height: 38px;
                     color: var(--text-secondary);
                     text-decoration: none;
                     font-weight: 500;
@@ -2408,7 +2408,7 @@ export default class extends AbstractView {
                         <div style="background:var(--bg-surface-2); padding:16px; border-radius:6px; border:1px solid var(--border-subtle);">
                             <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:8px; font-size:0.9rem;">Financial Metrics</h4>
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:0.8rem; color:var(--text-secondary);">
-                                <div><strong>Revenue status:</strong> ${this.escapeHtml(this.state.financials.status)}</div>
+                                <div><strong>Revenue status:</strong> ${this.escapeHtml(({ revenue: 'Revenue Generating', 'Pre-revenue': 'Pre-revenue', 'Paid Pilots': 'Paid Pilots', Profitable: 'Profitable' })[this.state.financials.status] || this.state.financials.status)}</div>
                                 <div><strong>MRR / Burn:</strong> ${this.escapeHtml(this.state.financials.mrr)} / ${this.escapeHtml(this.state.financials.burn)}</div>
                                 <div><strong>Runway (months):</strong> ${this.escapeHtml(this.state.financials.runway)}</div>
                                 <div style="grid-column:span 2; margin-top:6px;"><strong>Traction Proof:</strong> ${this.escapeHtml(this.state.financials.traction)}</div>
@@ -3641,7 +3641,9 @@ export default class extends AbstractView {
         const supportFab = document.getElementById('supportFab');
         if (supportFab) {
             supportFab.addEventListener('click', () => {
-                this.showToast("Platform assistant chat session initialized. Matching assistants notified.");
+                if (typeof window.navigateTo === 'function') {
+                    window.navigateTo('/contact');
+                }
             });
         }
     }

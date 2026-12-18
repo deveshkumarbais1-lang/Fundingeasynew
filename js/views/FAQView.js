@@ -45,7 +45,7 @@ export default class extends AbstractView {
                 
                 <div style="margin-top: 56px; text-align: center; padding: 44px 32px; background: #edf3f0; border: 1px solid rgba(46,107,89,0.22); border-radius: 12px;">
                     <h3 style="font-size: 1.2rem; font-weight: 600; color: #111827; margin-bottom: 12px;">Still have questions?</h3>
-                    <p style="font-size: 0.95rem; color: #374151; margin-bottom: 24px;">Our support team is available 24/7 to assist you.</p>
+                    <p style="font-size: 0.95rem; color: #374151; margin-bottom: 24px;">Our support team is available Mon–Fri, 9:00 AM – 6:00 PM IST to assist you.</p>
                     <a href="/contact" data-link style="display: inline-block; padding: 12px 24px; background: #2e6b59; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem;">Contact Support</a>
                 </div>
             </main>

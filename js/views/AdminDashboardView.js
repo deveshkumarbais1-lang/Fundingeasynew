@@ -49,9 +49,9 @@ export default class extends AbstractView {
             ],
             selectedCoordinationId: null,
             dealsQueue: [
-                { id: 'DL-001', startup: 'SynthOS', targetRaise: 3000000, committed: 1200000, status: 'Live', date: 'May 10', deadline: 'Jul 10', minTicket: 10000,
+                { id: 'DL-001', startup: 'SynthOS', sector: 'AI/ML', targetRaise: 3000000, committed: 1200000, status: 'Live', date: 'May 10', deadline: 'Jul 10', minTicket: 10000,
                   commitments: [{ investor: 'Sarah Lee', amount: 500000, date: 'May 12' }, { investor: 'Fund X', amount: 700000, date: 'May 15' }] },
-                { id: 'DL-002', startup: 'Quantum Edge', targetRaise: 5000000, committed: 5000000, status: 'Closing', date: 'Apr 5', deadline: 'Jun 5', minTicket: 50000,
+                { id: 'DL-002', startup: 'Quantum Edge', sector: 'FinTech', targetRaise: 5000000, committed: 5000000, status: 'Closing', date: 'Apr 5', deadline: 'Jun 5', minTicket: 50000,
                   commitments: [{ investor: 'Global Ventures', amount: 3000000, date: 'Apr 20' }, { investor: 'Angel Syndicate', amount: 2000000, date: 'May 1' }] }
             ],
             selectedDealId: null,
@@ -293,7 +293,7 @@ export default class extends AbstractView {
                             <input type="text" id="globalAdminSearch" placeholder="Search global platform..." aria-label="Search platform">
                         </div>
                         <div class="adm-header-actions" style="position: relative;">
-                            <button class="adm-btn adm-btn-outline" style="padding: 6px 12px; font-size: 0.75rem; border-color:var(--adm-accent); color:var(--adm-accent);">+ Log Action</button>
+                            <button type="button" id="admLogActionBtn" class="adm-btn adm-btn-outline" style="padding: 6px 12px; font-size: 0.75rem; border-color:var(--adm-accent); color:var(--adm-accent);">+ Log Action</button>
                             <div id="headerNotifBellBtn" style="font-size: 1.25rem; position: relative; cursor:pointer;" title="Notifications" tabindex="0" role="button" aria-label="Notifications dropdown" aria-haspopup="true" aria-expanded="false">
                                 🔔<span id="headerNotifBadge" style="position:absolute; top:-4px; right:-6px; background:var(--adm-danger); color:#fff; font-size:0.6rem; font-weight:700; border-radius:10px; padding:2px 5px; border:2px solid var(--adm-surface); line-height:1; display:none;">0</span>
                             </div>
@@ -311,7 +311,7 @@ export default class extends AbstractView {
                                 </div>
                             </div>
                             <div style="width:1px; height:24px; background:var(--adm-border);"></div>
-                            <div style="display: flex; align-items: center; gap: 8px; cursor:pointer;" tabindex="0" role="button" aria-label="Admin Profile Summary">
+                            <div id="admProfileSummaryBtn" style="display: flex; align-items: center; gap: 8px; cursor:pointer;" tabindex="0" role="button" aria-label="Admin Profile Summary">
                                 <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--adm-primary); color:#fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.875rem;">SA</div>
                                 <div style="display: flex; flex-direction: column;">
                                     <span style="font-size: 0.875rem; font-weight: 600; line-height:1; color: #111827;">Jane Doe</span>
@@ -329,7 +329,7 @@ export default class extends AbstractView {
                 <span style="font-weight:600;">${this.state.selectedCheckboxes.length} Items Selected</span>
                 <div style="display:flex; gap:8px;">
                     <button class="adm-btn adm-btn-outline" onclick="document.dispatchEvent(new CustomEvent('clearSelection'))">Clear Selection</button>
-                    <button class="adm-btn adm-btn-primary" onclick="alert('Bulk action executed successfully.'); document.dispatchEvent(new CustomEvent('clearSelection'))">Execute Bulk Action</button>
+                    <button class="adm-btn adm-btn-primary" onclick="document.dispatchEvent(new CustomEvent('admToast', { detail: 'Bulk action executed successfully.' })); document.dispatchEvent(new CustomEvent('clearSelection'))">Execute Bulk Action</button>
                 </div>
             </div>` : ''}
             
@@ -448,6 +448,35 @@ export default class extends AbstractView {
                 });
             });
         }
+        const admLogActionBtn = document.getElementById('admLogActionBtn');
+        if (admLogActionBtn) {
+            admLogActionBtn.addEventListener('click', () => {
+                this.state.auditLogs.unshift({
+                    id: 'a-' + Date.now(),
+                    timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
+                    user: 'System Admin',
+                    action: 'Manual Check Logged',
+                    module: this.state.activeModule || 'Overview',
+                    target: 'Platform',
+                    ip: 'Admin Session'
+                });
+                this.showToast('Action recorded in Audit Logs.', 'success');
+                if (this.state.activeModule === 'audit_logs') this.renderModule();
+            });
+        }
+        const admProfileSummaryBtn = document.getElementById('admProfileSummaryBtn');
+        if (admProfileSummaryBtn) {
+            admProfileSummaryBtn.addEventListener('click', () => {
+                this.state.activeModule = 'permissions';
+                document.querySelectorAll('.adm-nav-item').forEach(i => {
+                    i.classList.toggle('active', i.dataset.module === 'permissions');
+                });
+                this.renderModule();
+            });
+        }
+        document.addEventListener('admToast', (e) => {
+            if (e.detail) this.showToast(e.detail, 'success');
+        });
         // Header Notifications bell dropdown listeners
         const bellBtn = document.getElementById('headerNotifBellBtn');
         const dropdown = document.getElementById('headerNotifDropdown');
@@ -889,7 +918,7 @@ export default class extends AbstractView {
             </div>
 
             <div class="adm-split-view">
-                <div class="adm-card" style="overflow: hidden;">
+                <div class="adm-card" style="overflow-x: auto;">
                     <table class="adm-table">
                         <thead>
                             <tr>
@@ -995,7 +1024,7 @@ export default class extends AbstractView {
             </div>
 
             <div class="adm-split-view">
-                <div class="adm-card" style="overflow: hidden;">
+                <div class="adm-card" style="overflow-x: auto;">
                     <table class="adm-table">
                         <thead>
                             <tr>
@@ -1218,6 +1247,21 @@ export default class extends AbstractView {
             this.state.riskFilterStatus === 'Resolved' ? r.status === 'Resolved' : true
         );
 
+        const tbody = filteredRisks.length > 0
+            ? filteredRisks.map(r => `
+                <tr data-risk-id="${r.id}" tabindex="0" role="button" style="cursor:pointer; ${this.state.selectedRiskId === r.id ? 'background: var(--adm-brand-primary-soft);' : ''}">
+                    <td>
+                        <div style="font-weight:600; color:var(--adm-text-main);">${r.entity}</div>
+                        <div style="font-size:0.75rem; color:var(--adm-text-muted);">${r.type} · ${r.reason}</div>
+                    </td>
+                    <td><span class="adm-badge" style="${getSeverityStyle(r.severity)}">${r.severity}</span></td>
+                    <td>${r.status}</td>
+                    <td>${r.assignee}</td>
+                    <td style="color:var(--adm-text-muted); font-size:0.8rem;">${r.submitted}</td>
+                </tr>
+            `).join('')
+            : `<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--adm-text-muted);">No matching risk flags found.</td></tr>`;
+
         return `
             <div class="adm-header">
                 <div class="adm-header-title">Risk & Flags</div>
@@ -1253,7 +1297,7 @@ export default class extends AbstractView {
             </div>
 
             <div class="adm-split-view">
-                <div class="adm-card" style="overflow: hidden;">
+                <div class="adm-card" style="overflow-x: auto;">
                     <table class="adm-table">
                         <thead>
                             <tr>
@@ -1568,7 +1612,7 @@ export default class extends AbstractView {
             </div>
 
             <div class="adm-split-view">
-                <div class="adm-card" style="overflow: hidden;">
+                <div class="adm-card" style="overflow-x: auto;">
                     <table class="adm-table">
                         <thead>
                             <tr>
@@ -1871,7 +1915,7 @@ export default class extends AbstractView {
             </div>
 
             <div class="adm-split-view">
-                <div class="adm-card" style="overflow: hidden;">
+                <div class="adm-card" style="overflow-x: auto;">
                     <table class="adm-table">
                         <thead>
                             <tr>
@@ -2132,7 +2176,7 @@ export default class extends AbstractView {
             </div>
 
             <div class="adm-split-view">
-                <div class="adm-card" style="overflow: hidden;">
+                <div class="adm-card" style="overflow-x: auto;">
                     <table class="adm-table">
                         <thead>
                             <tr>
@@ -2447,7 +2491,7 @@ export default class extends AbstractView {
 
         const activeDeals = deals.filter(d => d.status === 'Live').length;
 
-        const totalAUM = deals.reduce((sum, d) => sum + (parseFloat(d.committedAmount) || 0), 0);
+        const totalAUM = deals.reduce((sum, d) => sum + (parseFloat(d.committed ?? d.committedAmount) || 0), 0);
         const formatCurrency = (val) => {
             if (val >= 1e9) return `$${(val / 1e9).toFixed(2)}B`;
             if (val >= 1e6) return `$${(val / 1e6).toFixed(2)}M`;
@@ -2533,8 +2577,15 @@ export default class extends AbstractView {
         // --- Top Investors by Deal Count ---
         const investorMap = {};
         deals.forEach(d => {
-            const name = d.investorName || d.investor || 'Unknown';
-            investorMap[name] = (investorMap[name] || 0) + 1;
+            if (Array.isArray(d.commitments) && d.commitments.length > 0) {
+                d.commitments.forEach(c => {
+                    const invName = c.investor || 'Verified Investor';
+                    investorMap[invName] = (investorMap[invName] || 0) + 1;
+                });
+            } else {
+                const name = d.investorName || d.investor || 'Verified Investor';
+                investorMap[name] = (investorMap[name] || 0) + 1;
+            }
         });
         const topInvestors = Object.entries(investorMap)
             .sort((a, b) => b[1] - a[1])
@@ -2819,7 +2870,7 @@ export default class extends AbstractView {
                 </div>
 
                 <!-- Table -->
-                <div class="adm-card" style="overflow: hidden;">
+                <div class="adm-card" style="overflow-x: auto;">
                     <table class="adm-table" style="width: 100%; border-collapse: collapse;">
                         <thead>
                             <tr style="background: var(--adm-bg);">
@@ -3378,7 +3429,7 @@ export default class extends AbstractView {
 
             <!-- Main Layout Grid -->
             <div class="adm-split-view">
-                <div class="adm-card" style="overflow: hidden;">
+                <div class="adm-card" style="overflow-x: auto;">
                     <table class="adm-table">
                         <thead>
                             <tr>

@@ -1576,6 +1576,16 @@ export default class InvestorDashboardView extends AbstractView {
         };
 
         this.syncLiveVerifiedStartups();
+        document.addEventListener('invSwitchVdrDeal', (e) => {
+            if (e.detail) {
+                this.state.selectedDealId = e.detail;
+                this.saveStateToLocalStorage();
+                this.render();
+            }
+        });
+        document.addEventListener('invToast', (e) => {
+            if (e.detail) this.showToast(e.detail, 'info');
+        });
         this.setupGlobalListeners();
         this.render();
     }
@@ -2056,23 +2066,26 @@ export default class InvestorDashboardView extends AbstractView {
                 this.render();
             }
 
-            // Edit Mandates settings toggle
+            // Edit Mandates settings toggle (inline cycle without raw window.prompt)
             if (e.target.id === 'editMandateBtn') {
                 const mandates = this.state.account.mandates;
-                const list = mandates.map(m => `${m.name} (${m.active ? 'Active' : 'Inactive'})`).join('\n');
-                const newName = prompt(`Active Mandates:\n${list}\n\nEnter a sector name to toggle (FinTech, AI/ML, HealthTech):`, "HealthTech");
-                if (newName) {
-                    const found = mandates.find(m => m.name.toLowerCase() === newName.toLowerCase());
-                    if (found) {
-                        found.active = !found.active;
-                        this.showToast(`Toggled ${found.name} mandate state.`);
+                const sectors = ['FinTech', 'AI/ML', 'HealthTech'];
+                const existingInactive = mandates.find(m => !m.active);
+                if (existingInactive) {
+                    existingInactive.active = true;
+                    this.showToast(`Activated ${existingInactive.name} mandate filter.`);
+                } else {
+                    const nextMissing = sectors.find(s => !mandates.some(m => m.name.toLowerCase() === s.toLowerCase()));
+                    if (nextMissing) {
+                        mandates.push({ name: nextMissing, active: true });
+                        this.showToast(`Added ${nextMissing} to active mandates.`);
                     } else {
-                        mandates.push({ name: newName, active: true });
-                        this.showToast(`Added new mandate sector: ${newName}`);
+                        mandates[0].active = !mandates[0].active;
+                        this.showToast(`Toggled ${mandates[0].name} mandate (${mandates[0].active ? 'Active' : 'Paused'}).`);
                     }
-                    this.saveStateToLocalStorage();
-                    this.render();
                 }
+                this.saveStateToLocalStorage();
+                this.render();
             }
 
             // Home Sourcing Sector toggle buttons
@@ -2192,7 +2205,7 @@ export default class InvestorDashboardView extends AbstractView {
             </div>
             
             <div class="nav-section" style="padding-top: 12px; border-top: 1px solid var(--inv-divider); margin-top: 12px;">Operations</div>
-            <div class="inv-nav-btn ${this.state.activeTab === 'deals' && this.state.dealsFilterStage === 'diligence' ? 'active' : ''}" data-tab="deals" data-stage="diligence">
+            <div class="inv-nav-btn ${this.state.activeTab === 'vdr' ? 'active' : ''}" data-tab="vdr">
                 <span><span class="nav-icon">${this.getIcon('VDR')}</span>Diligence (VDR)</span> ${counts.diligence > 0 ? `<span class="nav-badge" style="background: rgba(245, 158, 11, 0.1); color: var(--inv-warning); font-weight: 700;">${counts.diligence}</span>` : ''}
             </div>
             <div class="inv-nav-btn ${this.state.activeTab === 'meetings' ? 'active' : ''}" data-tab="meetings">
@@ -2247,15 +2260,24 @@ export default class InvestorDashboardView extends AbstractView {
     // --- 3. VIEW TEMPLATES ---
 
     getVdrHtml() {
-        const deal = this.state.deals.find(d => d.id === this.state.selectedDealId);
+        const dealsWithVdr = this.state.deals.filter(d => Array.isArray(d.vdrFiles) && d.vdrFiles.length > 0);
+        let deal = this.state.deals.find(d => d.id === this.state.selectedDealId);
+        if (!deal || !Array.isArray(deal.vdrFiles) || deal.vdrFiles.length === 0) {
+            deal = dealsWithVdr[0] || this.state.deals[0];
+            if (deal) this.state.selectedDealId = deal.id;
+        }
         if (!deal) {
             return `
                 <div class="view-header" style="margin-bottom: 24px;">
                     <h1 style="font-size: 1.5rem; font-weight: 600; color: var(--inv-text-primary);">Data Room (VDR)</h1>
-                    <p class="text-sm text-muted mt-1">Select a deal to view its data room.</p>
+                    <p class="text-sm text-muted mt-1">No data rooms available yet.</p>
                 </div>
             `;
         }
+
+        const dealSelectorHtml = this.state.deals.map(d =>
+            `<option value="${d.id}" ${d.id === deal.id ? 'selected' : ''}>${d.name} (${(d.vdrFiles || []).length} files)</option>`
+        ).join('');
 
         const auditLogs = [
             { user: 'Jane Sterling', action: 'Downloaded', doc: 'Q2_Financials.xlsx', time: '10 mins ago' },
@@ -2270,12 +2292,17 @@ export default class InvestorDashboardView extends AbstractView {
         ];
 
         return `
-            <div class="view-header flex justify-between items-center" style="margin-bottom: 24px;">
+            <div class="view-header flex justify-between items-center" style="margin-bottom: 24px; gap: 12px; flex-wrap: wrap;">
                 <div>
                     <h1 style="font-size: 1.5rem; font-weight: 600; color: var(--inv-text-primary);">Data Room: ${deal.name}</h1>
                     <p class="text-sm text-muted mt-1">Manage permissions, view audit logs, and review sensitive documents.</p>
                 </div>
-                <button class="btn btn-outline btn-sm action-btn" data-action="back-to-deals" style="border-color: var(--inv-divider);">← Back to Deals</button>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <select id="vdrDealSwitcher" onchange="document.dispatchEvent(new CustomEvent('invSwitchVdrDeal', { detail: this.value }))" style="padding: 6px 10px; border: 1px solid var(--inv-divider); border-radius: 6px; background: var(--inv-surface); color: var(--inv-text-primary); font-size: 0.82rem;">
+                        ${dealSelectorHtml}
+                    </select>
+                    <button class="btn btn-outline btn-sm action-btn" data-action="back-to-deals" style="border-color: var(--inv-divider);">← Back to Deals</button>
+                </div>
             </div>
             
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; padding-bottom: 32px;">
@@ -2951,7 +2978,7 @@ export default class InvestorDashboardView extends AbstractView {
 
                     <div class="flex justify-between items-center mt-2">
                         ${riskFlag}
-                        <button class="btn btn-outline btn-xs" onclick="alert('Opening portfolio detail ledger for ${d.name}...')" style="font-size: 0.65rem; padding: 2px 6px;">Ledger</button>
+                        <button class="btn btn-outline btn-xs" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'Portfolio ledger preview opened for ${d.name}.' }))" style="font-size: 0.65rem; padding: 2px 6px;">Ledger</button>
                     </div>
                 </div>
             `;
@@ -2967,7 +2994,7 @@ export default class InvestorDashboardView extends AbstractView {
                     <h1 style="font-size: 1.5rem; font-weight: 600; color: var(--inv-text-primary);">Portfolio Monitoring</h1>
                     <p class="text-sm text-muted mt-1">Real-time performance rollup, burn rates, and TVPI analytics of active fund holdings.</p>
                 </div>
-                <button class="btn btn-primary btn-sm" onclick="alert('Opening LP reporting console...')">Generate LP Report</button>
+                <button class="btn btn-primary btn-sm" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'LP report export queued for download.' }))">Generate LP Report</button>
             </div>
 
             <!-- Fund Rollup Metrics Row -->
@@ -3259,7 +3286,7 @@ export default class InvestorDashboardView extends AbstractView {
                     <h1 style="font-size: 1.5rem; font-weight: 600; color: var(--inv-text-primary);">Watchlist Monitoring</h1>
                     <p class="text-sm text-muted mt-1">Track passive watchlist deals, chronological updates, and promote opportunities to Active Review.</p>
                 </div>
-                <button class="btn btn-outline btn-sm" onclick="alert('Exporting watchlist dataset as CSV...')">Export CSV</button>
+                <button class="btn btn-outline btn-sm" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'Watchlist CSV export prepared.' }))">Export CSV</button>
             </div>
             
             <div style="display: grid; grid-template-columns: 1.8fr 1fr; gap: 24px; padding: 0 32px 32px 32px;">
@@ -4236,6 +4263,13 @@ export default class InvestorDashboardView extends AbstractView {
             sec.addEventListener('click', (e) => {
                 e.stopPropagation(); // Avoid selecting card
                 
+                if (!video) {
+                    const dealId = sec.dataset.id;
+                    const deal = this.state.deals.find(d => d.id === dealId);
+                    this.showToast(deal ? `Previewing pitch summary for ${deal.name}. Full streaming playback requires an uploaded media asset.` : 'Video pitch preview is unavailable for this listing.', 'info');
+                    return;
+                }
+
                 // If progress bar container was clicked, seek
                 const progressContainer = e.target.closest('.video-progress-bar-container');
                 if (progressContainer) {
@@ -4253,19 +4287,25 @@ export default class InvestorDashboardView extends AbstractView {
                     document.querySelectorAll('.pitch-video-element').forEach(v => {
                         if (v !== video && !v.paused) {
                             v.pause();
-                            const pBtn = v.closest('.video-section').querySelector('.play-btn-overlay');
+                            const pBtn = v.closest('.video-section')?.querySelector('.play-btn-overlay');
                             if (pBtn) pBtn.style.display = 'flex';
                         }
                     });
 
                     video.style.display = 'block';
-                    thumbnail.style.display = 'none';
-                    playBtn.style.display = 'none';
-                    videoControls.style.display = 'flex';
-                    video.play();
+                    if (thumbnail) thumbnail.style.display = 'none';
+                    if (playBtn) playBtn.style.display = 'none';
+                    if (videoControls) videoControls.style.display = 'flex';
+                    const playPromise = video.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch(() => {
+                            if (playBtn) playBtn.style.display = 'flex';
+                            if (thumbnail) thumbnail.style.display = 'block';
+                        });
+                    }
                 } else {
                     video.pause();
-                    playBtn.style.display = 'flex';
+                    if (playBtn) playBtn.style.display = 'flex';
                 }
             });
 
@@ -4368,9 +4408,8 @@ export default class InvestorDashboardView extends AbstractView {
                 if (action === 'watchlist') {
                     deal.status = 'watchlist';
                     deal.crmActivity.unshift({ event: "Added to Shortlist", user: "Jane Sterling (Investor)", date: "Just now" });
-                    const rationale = prompt(`Why are you adding ${deal.name} to your watchlist? (Strongly encouraged for future reference)`);
-                    deal.reason = rationale ? rationale : 'No interaction yet';
-                    deal.lastTouch = 'No interaction yet';
+                    deal.reason = 'Shortlisted for mandate review';
+                    deal.lastTouch = 'Shortlisted just now';
                     this.showToast(`${deal.name} added to shortlist/watchlist.`);
                     this.logTelemetry('DEAL_SHORTLISTED', { dealId: id, name: deal.name });
                 } else if (action === 'request_intro') {

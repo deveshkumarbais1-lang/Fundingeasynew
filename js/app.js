@@ -266,6 +266,14 @@ class App {
         if (requiresAuth && !currentRole) {
             history.replaceState(null, null, '/login');
             path = '/login';
+        } else if (path === '/dashboard' && currentRole) {
+            const targetPath = `/dashboard/${currentRole}`;
+            history.replaceState(null, null, targetPath);
+            path = targetPath;
+        } else if (path === '/onboarding' && currentRole && localStorage.getItem('kycStatus') === 'verified') {
+            const targetPath = `/dashboard/${currentRole}`;
+            history.replaceState(null, null, targetPath);
+            path = targetPath;
         } else if (path.startsWith('/dashboard/') && currentRole && currentRole !== 'admin') {
             const targetRole = path.split('/')[2];
             if (targetRole && targetRole !== currentRole) {

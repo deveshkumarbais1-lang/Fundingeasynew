@@ -68,16 +68,13 @@ export const AccessMatrix = {
 };
 
 export function getActionStateToken(stateKey) {
+    const normalized = String(stateKey || '').trim().toUpperCase().replace(/-/g, '_');
+    if (AccessMatrix[normalized]) {
+        return AccessMatrix[normalized];
+    }
     if (AccessMatrix[stateKey]) {
         return AccessMatrix[stateKey];
     }
-    // Fallback
-    return {
-        label: 'Unknown State',
-        action: 'unknown',
-        style: 'secondary',
-        icon: '❓',
-        tooltip: 'Unknown access state',
-        disabled: true
-    };
+    // Safe fallback to actionable request state rather than disabled unknown button
+    return AccessMatrix[ACCESS_STATE.REQUEST_VDR];
 }
