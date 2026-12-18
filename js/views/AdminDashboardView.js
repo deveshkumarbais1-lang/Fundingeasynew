@@ -115,31 +115,31 @@ export default class extends AbstractView {
     async getHtml() {
         return `
             <style>
-                :root {
-                    --adm-bg: var(--bg-app);
-                    --adm-surface: var(--bg-surface);
-                    --adm-border: var(--divider);
-                    --adm-text: var(--text-primary);
-                    --adm-text-muted: var(--text-muted);
-                    --adm-primary: var(--brand-primary);
-                    --adm-primary-hover: var(--brand-primary-hover);
-                    --adm-sidebar: var(--bg-sidebar);
-                    --adm-sidebar-text: var(--text-secondary);
-                    --adm-sidebar-hover: var(--bg-hover);
-                    --adm-sidebar-active: var(--text-primary);
-                    --adm-success: var(--success);
-                    --adm-warning: var(--warning);
-                    --adm-danger: var(--danger);
-                    --adm-accent: var(--brand-primary);
+                .adm-layout {
+                    --adm-bg: #f7faf8;
+                    --adm-surface: #ffffff;
+                    --adm-border: rgba(17, 24, 39, 0.10);
+                    --adm-text: #111827;
+                    --adm-text-muted: #52606d;
+                    --adm-primary: #2e6b59;
+                    --adm-primary-hover: #235345;
+                    --adm-sidebar: #edf3f0;
+                    --adm-sidebar-text: #374151;
+                    --adm-sidebar-hover: #e3ece7;
+                    --adm-sidebar-active: #111827;
+                    --adm-success: #166534;
+                    --adm-warning: #9a5409;
+                    --adm-danger: #991b1b;
+                    --adm-accent: #2e6b59;
                 }
                 
                 .adm-layout { display: flex; width: 100%; height: 100vh; background: var(--adm-bg); font-family: 'Inter', sans-serif; color: var(--adm-text); overflow: hidden; }
                 
                 /* Sidebar */
                 .adm-sidebar { width: 260px; background: var(--adm-sidebar); display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; }
-                .adm-brand { padding: 24px; color: #fff; font-weight: 700; font-size: 1.25rem; border-bottom: 1px solid rgba(243, 234, 215, 0.1); letter-spacing: -0.5px; }
+                .adm-brand { padding: 24px; color: #111827; font-weight: 700; font-size: 1.25rem; border-bottom: 1px solid rgba(17, 24, 39, 0.08); letter-spacing: -0.5px; }
                 .adm-nav-group { margin-top: 24px; padding: 0 12px; }
-                .adm-nav-title { font-size: 0.75rem; text-transform: uppercase; color: rgba(243, 234, 215, 0.65); font-weight: 600; padding: 0 12px 8px 12px; letter-spacing: 1px; }
+                .adm-nav-title { font-size: 0.75rem; text-transform: uppercase; color: #52606d; font-weight: 600; padding: 0 12px 8px 12px; letter-spacing: 1px; }
                 .adm-nav-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 10px 9px; color: var(--adm-sidebar-text); text-decoration: none; border-radius: 6px; margin-bottom: 4px; font-size: 0.875rem; font-weight: 500; transition: all 0.2s; cursor: pointer; border-left: 3px solid transparent; }
                 .adm-nav-item:hover { background: var(--adm-sidebar-hover); color: var(--adm-sidebar-active); }
                 .adm-nav-item.active { background: var(--brand-primary-soft); color: var(--brand-primary); border-left-color: var(--brand-primary); }
@@ -159,7 +159,7 @@ export default class extends AbstractView {
                 .adm-main-wrapper { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
                 
                 /* Header */
-                .adm-header { height: 64px; background: var(--bg-header); border-bottom: 1px solid var(--adm-border); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; flex-shrink: 0; z-index: 10; }
+                .adm-header { height: 64px; background: #ffffff; border-bottom: 1px solid var(--adm-border); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; flex-shrink: 0; z-index: 10; }
                 .adm-search { display: flex; align-items: center; background: var(--bg-app); border-radius: 8px; padding: 0 12px; width: 400px; border: 1px solid var(--adm-border); }
                 .adm-search input { border: none; background: transparent; height: 36px; outline: none; flex: 1; font-size: 0.875rem; color: var(--text-primary); margin-left: 8px; }
                 .adm-header-actions { display: flex; align-items: center; gap: 20px; }
@@ -168,19 +168,19 @@ export default class extends AbstractView {
                 .adm-content { flex: 1; min-width: 0; overflow-y: auto; padding: 32px; position: relative; display: flex; flex-direction: column; background: var(--adm-bg); }
                 
                 /* UI Components */
-                .adm-card { background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+                .adm-card { background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 8px; box-shadow: 0 2px 10px rgba(17,24,39,0.04); }
                 .adm-table { width: 100%; border-collapse: collapse; text-align: left; }
                 .adm-table th { padding: 16px 24px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--adm-text-muted); border-bottom: 1px solid var(--adm-border); background: var(--bg-surface-2); white-space: nowrap; }
                 .adm-table td { padding: 16px 24px; font-size: 0.875rem; border-bottom: 1px solid var(--adm-border); vertical-align: middle; white-space: nowrap; color: var(--text-primary); }
                 .adm-table tr:hover td { background: var(--bg-hover); cursor: pointer; }
                 .adm-badge { padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
-                .adm-badge.pending { background: var(--warning-soft); color: #f0b35a; }
-                .adm-badge.approved { background: var(--brand-secondary-soft); color: #6fd0d4; }
-                .adm-badge.escalated { background: var(--danger-soft); color: #e08b8b; }
+                .adm-badge.pending { background: var(--warning-soft); color: #9a5409; }
+                .adm-badge.approved { background: var(--brand-secondary-soft); color: #0f6b6f; }
+                .adm-badge.escalated { background: var(--danger-soft); color: #991b1b; }
                 
                 .adm-btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 6px; font-size: 0.875rem; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all 0.2s; }
-                .adm-btn-primary { background: var(--adm-accent); color: var(--bg-app); }
-                .adm-btn-primary:hover { background: var(--brand-primary-hover); }
+                .adm-btn-primary { background: var(--adm-accent); color: #ffffff !important; }
+                .adm-btn-primary:hover { background: var(--brand-primary-hover); color: #ffffff !important; }
                 .adm-btn-outline { background: transparent; border-color: var(--adm-border); color: var(--text-primary); }
                 .adm-btn-outline:hover { background: var(--bg-hover); }
                 .adm-btn-danger { background: var(--adm-danger); color: #fff; }
@@ -258,27 +258,27 @@ export default class extends AbstractView {
                     
                     <div class="adm-nav-group">
                         <div class="adm-nav-title">Moderation</div>
-                        <div class="adm-nav-item" data-module="verification" tabindex="0" role="button">Verification <span style="background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#fff;" title="Pending reviews" id="kycNavBadge">${this.state.kycQueue.length}</span></div>
-                        <div class="adm-nav-item" data-module="pitch_review" tabindex="0" role="button">Pitch Review <span style="background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#fff;" title="Pending moderation" id="pitchNavBadge">${this.state.pitchQueue.length}</span></div>
+                        <div class="adm-nav-item" data-module="verification" tabindex="0" role="button">Verification <span style="background:rgba(17,24,39,0.12); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#111827;" title="Pending reviews" id="kycNavBadge">${this.state.kycQueue.length}</span></div>
+                        <div class="adm-nav-item" data-module="pitch_review" tabindex="0" role="button">Pitch Review <span style="background:rgba(17,24,39,0.12); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#111827;" title="Pending moderation" id="pitchNavBadge">${this.state.pitchQueue.length}</span></div>
                         <div class="adm-nav-item" data-module="users" tabindex="0" role="button">Users</div>
                     </div>
                     
                     <div class="adm-nav-group">
                         <div class="adm-nav-title">Deal Workflow</div>
-                        <div class="adm-nav-item" data-module="introductions" tabindex="0" role="button">Introductions <span style="background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#fff;" title="Pending matches" id="introNavBadge">${this.state.introductionsQueue.filter(i => i.status === 'Pending Match' || i.status === 'Matched').length}</span></div>
-                        <div class="adm-nav-item" data-module="coordination" tabindex="0" role="button">Coordination <span style="background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#fff;" title="Active cases" id="coordNavBadge">${this.state.coordinationQueue.length}</span></div>
-                        <div class="adm-nav-item" data-module="deals" tabindex="0" role="button">Deals <span style="background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#fff;" title="Live deals" id="dealsNavBadge">${this.state.dealsQueue.filter(d => d.status === 'Live').length}</span></div>
+                        <div class="adm-nav-item" data-module="introductions" tabindex="0" role="button">Introductions <span style="background:rgba(17,24,39,0.12); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#111827;" title="Pending matches" id="introNavBadge">${this.state.introductionsQueue.filter(i => i.status === 'Pending Match' || i.status === 'Matched').length}</span></div>
+                        <div class="adm-nav-item" data-module="coordination" tabindex="0" role="button">Coordination <span style="background:rgba(17,24,39,0.12); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#111827;" title="Active cases" id="coordNavBadge">${this.state.coordinationQueue.length}</span></div>
+                        <div class="adm-nav-item" data-module="deals" tabindex="0" role="button">Deals <span style="background:rgba(17,24,39,0.12); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#111827;" title="Live deals" id="dealsNavBadge">${this.state.dealsQueue.filter(d => d.status === 'Live').length}</span></div>
                     </div>
                     
                     <div class="adm-nav-group">
                         <div class="adm-nav-title">Control</div>
-                        <div class="adm-nav-item" data-module="notifications" tabindex="0" role="button">Notifications <span style="background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#fff;" title="Unread notifications" id="notifSidebarBadge">0</span></div>
+                        <div class="adm-nav-item" data-module="notifications" tabindex="0" role="button">Notifications <span style="background:rgba(17,24,39,0.12); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#111827;" title="Unread notifications" id="notifSidebarBadge">0</span></div>
                         <div class="adm-nav-item" data-module="analytics" tabindex="0" role="button">Analytics</div>
                         <div class="adm-nav-item" data-module="audit_logs" tabindex="0" role="button">Audit Logs</div>
                         <div class="adm-nav-item" data-module="permissions" tabindex="0" role="button">Permissions</div>
-                        <div class="adm-nav-item" data-module="risk_flags" tabindex="0" role="button">Risk & Flags <span style="background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#fff;" title="Open flags" id="riskNavBadge">${this.state.riskFlagsQueue.filter(r => r.status !== 'Resolved' && r.status !== 'Dismissed').length}</span></div>
+                        <div class="adm-nav-item" data-module="risk_flags" tabindex="0" role="button">Risk & Flags <span style="background:rgba(17,24,39,0.12); padding:2px 6px; border-radius:10px; font-size:0.7rem; color:#111827;" title="Open flags" id="riskNavBadge">${this.state.riskFlagsQueue.filter(r => r.status !== 'Resolved' && r.status !== 'Dismissed').length}</span></div>
                     </div>
-                    <div style="margin-top: auto; padding: 16px 24px; border-top: 1px solid rgba(243, 234, 215, 0.1);">
+                    <div style="margin-top: auto; padding: 16px 24px; border-top: 1px solid rgba(17, 24, 39, 0.08);">
                         <a href="/login" id="adminSignOutBtn" data-signout style="color: var(--adm-danger); text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">Sign Out</a>
                     </div>
                 </aside>
@@ -314,7 +314,7 @@ export default class extends AbstractView {
                             <div style="display: flex; align-items: center; gap: 8px; cursor:pointer;" tabindex="0" role="button" aria-label="Admin Profile Summary">
                                 <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--adm-primary); color:#fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.875rem;">SA</div>
                                 <div style="display: flex; flex-direction: column;">
-                                    <span style="font-size: 0.875rem; font-weight: 600; line-height:1;">Jane Doe</span>
+                                    <span style="font-size: 0.875rem; font-weight: 600; line-height:1; color: #111827;">Jane Doe</span>
                                     <span style="font-size: 0.75rem; color: var(--adm-text-muted); line-height:1; margin-top:4px;">System Admin</span>
                                 </div>
                             </div>
@@ -517,39 +517,37 @@ export default class extends AbstractView {
         if (activeNav) activeNav.classList.add('active');
 
         // Update badges
-        const kNav = document.getElementById('kycNavBadge');
-        if (kNav) { kNav.innerText = this.state.kycQueue.length; kNav.style.background = this.state.kycQueue.length > 0 ? 'var(--adm-accent)' : 'rgba(255,255,255,0.1)'; }
-        
-        const pNav = document.getElementById('pitchNavBadge');
-        if (pNav) { pNav.innerText = this.state.pitchQueue.length; pNav.style.background = this.state.pitchQueue.length > 0 ? 'var(--adm-accent)' : 'rgba(255,255,255,0.1)'; }
+        const setNavBadge = (id, count, activeBg = 'var(--adm-accent)') => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.innerText = count;
+            if (count > 0) {
+                el.style.background = activeBg;
+                el.style.color = '#ffffff';
+            } else {
+                el.style.background = 'rgba(17,24,39,0.10)';
+                el.style.color = '#111827';
+            }
+        };
 
+        setNavBadge('kycNavBadge', this.state.kycQueue.length);
+        setNavBadge('pitchNavBadge', this.state.pitchQueue.length);
         const introCount = this.state.introductionsQueue.filter(i => i.status === 'Pending Match' || i.status === 'Matched').length;
-        const iNav = document.getElementById('introNavBadge');
-        if (iNav) { iNav.innerText = introCount; iNav.style.background = introCount > 0 ? 'var(--adm-accent)' : 'rgba(255,255,255,0.1)'; }
-
-        const cNav = document.getElementById('coordNavBadge');
-        if (cNav) { cNav.innerText = this.state.coordinationQueue.length; cNav.style.background = this.state.coordinationQueue.length > 0 ? 'var(--adm-accent)' : 'rgba(255,255,255,0.1)'; }
-
-        const dNav = document.getElementById('dealsNavBadge');
+        setNavBadge('introNavBadge', introCount);
+        setNavBadge('coordNavBadge', this.state.coordinationQueue.length);
         const liveDeals = this.state.dealsQueue.filter(d => d.status === 'Live').length;
-        if (dNav) { dNav.innerText = liveDeals; dNav.style.background = liveDeals > 0 ? 'var(--adm-accent)' : 'rgba(255,255,255,0.1)'; }
-
-        const rNav = document.getElementById('riskNavBadge');
+        setNavBadge('dealsNavBadge', liveDeals);
         const openRisks = this.state.riskFlagsQueue.filter(r => r.status !== 'Resolved' && r.status !== 'Dismissed').length;
-        if (rNav) { rNav.innerText = openRisks; rNav.style.background = openRisks > 0 ? 'var(--adm-danger)' : 'rgba(255,255,255,0.1)'; }
+        setNavBadge('riskNavBadge', openRisks, 'var(--adm-danger)');
 
         // Update header notification badge and populate dropdown list
         const notifBadge = document.getElementById('headerNotifBadge');
-        const notifSidebar = document.getElementById('notifSidebarBadge');
         const unreadCount = this.state.notificationsQueue ? this.state.notificationsQueue.filter(n => !n.read).length : 0;
         if (notifBadge) {
             notifBadge.innerText = unreadCount;
             notifBadge.style.display = unreadCount > 0 ? 'inline-block' : 'none';
         }
-        if (notifSidebar) {
-            notifSidebar.innerText = unreadCount;
-            notifSidebar.style.background = unreadCount > 0 ? 'var(--adm-accent)' : 'rgba(255,255,255,0.1)';
-        }
+        setNavBadge('notifSidebarBadge', unreadCount);
 
         const headerNotifList = document.getElementById('headerNotifList');
         if (headerNotifList && this.state.notificationsQueue) {
@@ -734,25 +732,25 @@ export default class extends AbstractView {
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 32px;">
                 <div class="adm-card adm-kpi-card" data-navigate="verification" style="padding: 24px; cursor:pointer; transition: box-shadow 0.2s; border-left: 4px solid var(--adm-primary); background: linear-gradient(to right, rgba(0,0,0,0.02) 0%, transparent 10px);" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)'">
                     <div style="color: var(--adm-text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display:flex; align-items:center; gap:6px;">
-                        <span style="color:var(--adm-primary);">ðŸ”µ</span> Pending KYC Reviews
+                        <span style="color:var(--adm-primary);">🔵</span> Pending KYC Reviews
                     </div>
                     <div style="font-size: 2rem; font-weight: 600; color: var(--adm-primary);">${this.state.kycQueue.length}</div>
                 </div>
                 <div class="adm-card adm-kpi-card" data-navigate="pitch_review" style="padding: 24px; cursor:pointer; transition: box-shadow 0.2s; border-left: 4px solid var(--adm-warning); background: linear-gradient(to right, rgba(245, 158, 11, 0.05) 0%, transparent 10px);" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)'">
                     <div style="color: var(--adm-text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display:flex; align-items:center; gap:6px;">
-                        <span style="color:var(--adm-warning);">ðŸŸ </span> Pending Pitch Moderation
+                        <span style="color:var(--adm-warning);">🟠</span> Pending Pitch Moderation
                     </div>
                     <div style="font-size: 2rem; font-weight: 600; color: var(--adm-warning);">${this.state.pitchQueue.length}</div>
                 </div>
                 <div class="adm-card adm-kpi-card" data-navigate="deals" style="padding: 24px; cursor:pointer; transition: box-shadow 0.2s; border-left: 4px solid var(--adm-danger); background: linear-gradient(to right, rgba(239, 68, 68, 0.05) 0%, transparent 10px);" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)'">
                     <div style="color: var(--adm-text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display:flex; align-items:center; gap:6px;">
-                        <span style="color:var(--adm-danger);">ðŸ”´</span> Stalled Deals
+                        <span style="color:var(--adm-danger);">🔴</span> Stalled Deals
                     </div>
                     <div style="font-size: 2rem; font-weight: 600; color: var(--adm-danger);">3</div>
                 </div>
                 <div class="adm-card adm-kpi-card" data-navigate="risk_flags" style="padding: 24px; cursor:pointer; transition: box-shadow 0.2s; border-left: 4px solid var(--adm-danger); background: linear-gradient(to right, rgba(239, 68, 68, 0.05) 0%, transparent 10px);" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)'">
                     <div style="color: var(--adm-text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display:flex; align-items:center; gap:6px;">
-                        <span style="color:var(--adm-danger);">ðŸ”´</span> Open Flags / Disputes
+                        <span style="color:var(--adm-danger);">🔴</span> Open Flags / Disputes
                     </div>
                     <div style="font-size: 2rem; font-weight: 600; color: var(--adm-danger);">${this.state.riskFlagsQueue.filter(r => r.status !== 'Resolved' && r.status !== 'Dismissed').length}</div>
                 </div>

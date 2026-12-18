@@ -83,24 +83,24 @@ export default class InvestorDashboardView extends AbstractView {
     }
 
     renderBadge(text, type = 'info') {
-        let bg = 'rgba(255,255,255,0.05)';
+        let bg = 'rgba(17,24,39,0.06)';
         let border = 'var(--inv-divider)';
         let color = 'var(--inv-text-primary)';
         if (type === 'success') {
-            bg = 'rgba(94, 143, 99, 0.1)';
-            border = 'rgba(94, 143, 99, 0.2)';
+            bg = 'rgba(22, 101, 52, 0.10)';
+            border = 'rgba(22, 101, 52, 0.25)';
             color = 'var(--inv-success)';
         } else if (type === 'warning') {
-            bg = 'rgba(245, 158, 11, 0.1)';
-            border = 'rgba(245, 158, 11, 0.2)';
+            bg = 'rgba(180, 83, 9, 0.10)';
+            border = 'rgba(180, 83, 9, 0.25)';
             color = 'var(--inv-warning)';
         } else if (type === 'danger' || type === 'error' || type === 'urgent' || type === 'blocked') {
-            bg = 'rgba(239, 68, 68, 0.1)';
-            border = 'rgba(239, 68, 68, 0.2)';
+            bg = 'rgba(185, 28, 28, 0.10)';
+            border = 'rgba(185, 28, 28, 0.25)';
             color = 'var(--inv-error)';
         } else if (type === 'premium') {
-            bg = 'rgba(201, 162, 39, 0.08)';
-            border = 'var(--brand-primary-soft)';
+            bg = 'rgba(46, 107, 89, 0.10)';
+            border = 'rgba(46, 107, 89, 0.25)';
             color = 'var(--inv-premium)';
         }
         return `<span class="badge" style="background: ${bg}; border: 1px solid ${border}; color: ${color}; padding: 3px 10px; font-size: 0.65rem; border-radius: 4px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;">${text}</span>`;
@@ -220,20 +220,20 @@ export default class InvestorDashboardView extends AbstractView {
     async getHtml() {
         return `
             <style>
-                :root {
-                    --inv-bg: var(--bg-app, #ffffff);
-                    --inv-surface: var(--bg-sidebar, #f5f5f5);
-                    --inv-surface-2: var(--bg-surface, #e0e0e0);
-                    --inv-surface-hover: var(--bg-hover, #dddddd);
-                    --inv-text-primary: var(--text-primary, #212121);
-                    --inv-text-secondary: var(--text-muted, #757575);
-                    --inv-divider: var(--divider, #e0e0e0);
-                    --inv-accent: var(--brand-secondary, #3b82f6);
-                    --inv-accent-hover: var(--brand-secondary-hover, #1d4ed8);
-                    --inv-premium: var(--brand-secondary, #3b82f6);
-                    --inv-success: var(--success, #4caf50);
-                    --inv-warning: var(--warning, #ff9800);
-                    --inv-error: var(--danger, #f44336);
+                .inv-layout {
+                    --inv-bg: #f7faf8;
+                    --inv-surface: #ffffff;
+                    --inv-surface-2: #edf3f0;
+                    --inv-surface-hover: #e5eeea;
+                    --inv-text-primary: #111827;
+                    --inv-text-secondary: #52606d;
+                    --inv-divider: rgba(17, 24, 39, 0.10);
+                    --inv-accent: #2e6b59;
+                    --inv-accent-hover: #235345;
+                    --inv-premium: #2e6b59;
+                    --inv-success: #166534;
+                    --inv-warning: #9a5409;
+                    --inv-error: #991b1b;
                 }
 
                 .inv-layout {
@@ -395,30 +395,32 @@ export default class InvestorDashboardView extends AbstractView {
                     position: absolute; top: 16px; right: 24px; z-index: 50; display: flex; gap: 16px; align-items: center;
                 }
                 .global-action-btn {
-                    width: 36px; height: 36px; border-radius: 50%; background: rgba(27, 34, 43, 0.8); backdrop-filter: blur(4px);
+                    width: 36px; height: 36px; border-radius: 50%; background: #ffffff;
                     border: 1px solid var(--inv-divider); display: flex; align-items: center; justify-content: center;
                     cursor: pointer; color: var(--inv-text-primary); transition: all 0.2s; position: relative;
+                    box-shadow: 0 2px 6px rgba(17,24,39,0.06);
                 }
-                .global-action-btn:hover { background: var(--inv-surface-2); border-color: var(--inv-text-secondary); }
+                .global-action-btn:hover { background: var(--inv-surface-2); border-color: var(--inv-accent); }
                 .bell-badge {
                     position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%;
-                    background: var(--inv-premium); border: 2px solid var(--inv-bg);
+                    background: var(--inv-premium); border: 2px solid #ffffff;
                 }
                 .avatar-btn {
-                    width: 36px; height: 36px; border-radius: 50%; background: var(--inv-accent); display: flex;
+                    width: 36px; height: 36px; border-radius: 50%; background: var(--inv-accent); color: #ffffff; display: flex;
                     align-items: center; justify-content: center; font-weight: 600; font-size: 0.875rem; cursor: pointer;
-                    border: 1px solid rgba(255,255,255,0.2);
+                    border: 1px solid rgba(17,24,39,0.12);
                 }
                 .cmd-hint {
-                    display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(27, 34, 43, 0.8);
+                    display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: #ffffff;
                     border: 1px solid var(--inv-divider); border-radius: 6px; font-size: 0.75rem; color: var(--inv-text-secondary);
-                    cursor: pointer; backdrop-filter: blur(4px); transition: border-color 0.2s;
+                    cursor: pointer; transition: border-color 0.2s;
+                    box-shadow: 0 2px 6px rgba(17,24,39,0.05);
                 }
-                .cmd-hint:hover { border-color: var(--inv-text-secondary); }
-                .cmd-key { background: var(--inv-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--inv-divider); font-weight: bold; }
+                .cmd-hint:hover { border-color: var(--inv-accent); color: var(--inv-text-primary); }
+                .cmd-key { background: var(--inv-surface-2); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--inv-divider); font-weight: bold; color: var(--inv-text-primary); }
 
                 /* Left Rail */
-                .inv-left-rail { width: 260px; flex-shrink: 0; background: var(--inv-surface); border-right: 1px solid var(--inv-divider); display: flex; flex-direction: column; height: 100vh; position: relative; overflow-x: hidden; transition: width 0.3s ease; }
+                .inv-left-rail { width: 260px; flex-shrink: 0; background: #edf3f0; border-right: 1px solid var(--inv-divider); display: flex; flex-direction: column; height: 100vh; position: relative; overflow-x: hidden; transition: width 0.3s ease; }
                 .sidebar-toggle { position: absolute; top: 24px; right: 12px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--inv-text-secondary); border-radius: 4px; z-index: 10; }
                 .sidebar-toggle:hover { background: var(--inv-surface-2); color: var(--inv-text-primary); }
                 .account-identity { padding: 24px; background: linear-gradient(180deg, var(--inv-surface-2) 0%, var(--inv-surface) 100%); border-bottom: 1px solid var(--inv-divider); white-space: nowrap; }
@@ -463,14 +465,14 @@ export default class InvestorDashboardView extends AbstractView {
                 .avatar-dropdown.active { display: flex; }
 
                 .search-wrapper { display: flex; align-items: center; gap: 8px; position: relative; }
-                .search-input-top { width: 0; padding: 0; opacity: 0; height: 36px; border-radius: 18px; background: rgba(27, 34, 43, 0.8); border: 1px solid transparent; font-size: 0.875rem; color: var(--inv-text-primary); outline: none; transition: all 0.3s ease; pointer-events: none; }
+                .search-input-top { width: 0; padding: 0; opacity: 0; height: 36px; border-radius: 18px; background: #ffffff; border: 1px solid transparent; font-size: 0.875rem; color: var(--inv-text-primary); outline: none; transition: all 0.3s ease; pointer-events: none; }
                 .search-wrapper.open .search-input-top { width: 240px; padding: 0 16px; opacity: 1; border-color: var(--inv-divider); pointer-events: auto; }
 
                 .insights-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; padding: 24px 32px; }
                 .chart-card { background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 24px; }
-                .funnel-bar { height: 32px; background: rgba(47, 107, 94, 0.2); border-radius: 4px; margin-bottom: 16px; position: relative; border: 1px solid rgba(47, 107, 94, 0.5); display: flex; align-items: center; justify-content: space-between; overflow: visible; }
+                .funnel-bar { height: 32px; background: rgba(46, 107, 89, 0.14); border-radius: 4px; margin-bottom: 16px; position: relative; border: 1px solid rgba(46, 107, 89, 0.35); display: flex; align-items: center; justify-content: space-between; overflow: visible; }
                 .funnel-fill { height: 100%; background: var(--inv-accent); border-radius: 4px 0 0 4px; transition: width 0.3s; }
-                .funnel-text { position: absolute; left: 12px; font-weight: 600; font-size: 0.875rem; color: #fff; pointer-events: none; white-space: nowrap; }
+                .funnel-text { position: absolute; left: 12px; font-weight: 600; font-size: 0.875rem; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.35); pointer-events: none; white-space: nowrap; }
                 .funnel-label { font-size: 0.875rem; color: var(--inv-text-secondary); font-weight: 500; white-space: nowrap; margin-right: 12px; z-index: 2; }
                 .donut-chart { width: 160px; height: 160px; border-radius: 50%; background: conic-gradient(var(--inv-accent) 0% 45%, var(--inv-premium) 45% 75%, var(--inv-warning) 75% 90%, var(--inv-surface-2) 90% 100%); margin: 0 auto; position: relative; }
                 .donut-hole { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100px; height: 100px; background: var(--inv-surface); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column; }
@@ -481,16 +483,16 @@ export default class InvestorDashboardView extends AbstractView {
                 .wl-table td { padding: 16px; border-bottom: 1px solid var(--inv-divider); font-size: 0.875rem; vertical-align: middle; }
                 
                 /* Feed & Kanban */
-                .feed-scroller { height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; background: #000; }
+                .feed-scroller { height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; background: #eef4f1; }
                 .startup-snap-card { height: 100vh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; padding: 80px 20px 20px 20px; }
-                .startup-card-inner { width: 100%; max-width: 900px; height: calc(100vh - 120px); background: var(--inv-surface); border-radius: 12px; display: flex; overflow: hidden; border: 1px solid var(--inv-divider); transition: all 0.2s; opacity: 0.6; transform: scale(0.98); cursor: pointer; }
-                .startup-card-inner.selected { opacity: 1; transform: scale(1); border-color: var(--inv-accent); box-shadow: inset 0 0 0 1px var(--inv-accent), 0 20px 40px rgba(0,0,0,0.6); }
-                .video-section { flex: 0 0 320px; background: #000; position: relative; border-right: 1px solid var(--inv-divider); }
+                .startup-card-inner { width: 100%; max-width: 900px; height: calc(100vh - 120px); background: var(--inv-surface); border-radius: 12px; display: flex; overflow: hidden; border: 1px solid var(--inv-divider); transition: all 0.2s; opacity: 0.85; transform: scale(0.98); cursor: pointer; box-shadow: 0 8px 24px rgba(17,24,39,0.06); }
+                .startup-card-inner.selected { opacity: 1; transform: scale(1); border-color: var(--inv-accent); box-shadow: inset 0 0 0 1px var(--inv-accent), 0 18px 38px rgba(17,24,39,0.12); }
+                .video-section { flex: 0 0 320px; background: #1c2b26; position: relative; border-right: 1px solid var(--inv-divider); }
                 .video-thumbnail { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
                 .data-section { flex: 1; padding: 24px 32px; display: flex; flex-direction: column; }
                 
                 .kanban-board { display: flex; gap: 24px; padding: 24px; overflow-x: auto; height: calc(100vh - 80px); }
-                .kanban-col { flex: 0 0 340px; background: rgba(21, 27, 34, 0.4); border-radius: 8px; border: 1px dashed var(--inv-divider); display: flex; flex-direction: column; padding: 16px; }
+                .kanban-col { flex: 0 0 340px; background: #eef4f1; border-radius: 8px; border: 1px dashed var(--inv-divider); display: flex; flex-direction: column; padding: 16px; }
                 .kanban-card { background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 6px; padding: 16px; margin-bottom: 12px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.1s; }
                 .kanban-card.selected { border-color: var(--inv-accent); box-shadow: 0 0 0 1px var(--inv-accent); }
 
@@ -533,7 +535,7 @@ export default class InvestorDashboardView extends AbstractView {
                 .filter-select { width: 100%; padding: 8px 12px; background: var(--inv-bg); border: 1px solid var(--inv-divider); border-radius: 6px; color: var(--inv-text-primary); outline: none; }
                 
                 /* Filter chips */
-                .filter-chips-container { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 32px; background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--inv-divider); }
+                .filter-chips-container { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 32px; background: #edf3f0; border-bottom: 1px solid var(--inv-divider); }
                 .filter-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--inv-surface-2); border: 1px solid var(--inv-divider); border-radius: 12px; font-size: 0.75rem; color: var(--inv-text-primary); }
                 .filter-chip-remove { cursor: pointer; color: var(--inv-text-secondary); font-weight: bold; }
                 .filter-chip-remove:hover { color: var(--inv-error); }
@@ -549,10 +551,10 @@ export default class InvestorDashboardView extends AbstractView {
                     top: 100%;
                     right: 0;
                     margin-top: 6px;
-                    background: #171b24;
-                    border: 1px solid rgba(243, 234, 215, 0.08);
+                    background: #ffffff;
+                    border: 1px solid rgba(17, 24, 39, 0.12);
                     border-radius: 6px;
-                    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+                    box-shadow: 0 12px 28px rgba(17, 24, 39, 0.12);
                     width: 220px;
                     z-index: 150;
                     overflow: hidden;
@@ -599,7 +601,7 @@ export default class InvestorDashboardView extends AbstractView {
                                 <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 4px;">${this.state.account.name}</h2>
                                 <span class="text-xs flex items-center gap-1" style="color: var(--inv-premium);"><span>★</span> ${this.state.account.tier} </span>
                             </div>
-                            <div style="width: 32px; height: 32px; border-radius: 4px; background: rgba(255,255,255,0.05); border: 1px solid var(--inv-divider); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.75rem;" title="User Initials"> ${this.state.account.initials} </div>
+                            <div style="width: 32px; height: 32px; border-radius: 4px; background: #ffffff; border: 1px solid var(--inv-divider); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.75rem; color: var(--inv-text-primary);" title="User Initials"> ${this.state.account.initials} </div>
                         </div>
                         <div class="flex justify-between items-center mb-2">
                             <span class="text-xs text-muted" style="text-transform: uppercase; letter-spacing: 0.05em;">Mandate Filters</span>
@@ -2173,7 +2175,7 @@ export default class InvestorDashboardView extends AbstractView {
                     <h1 style="font-size: 1.5rem; font-weight: 600; color: var(--inv-text-primary);">Data Room: ${deal.name}</h1>
                     <p class="text-sm text-muted mt-1">Manage permissions, view audit logs, and review sensitive documents.</p>
                 </div>
-                <button class="btn btn-outline btn-sm action-btn" data-action="back-to-deals" style="border-color: var(--inv-divider);">â† Back to Deals</button>
+                <button class="btn btn-outline btn-sm action-btn" data-action="back-to-deals" style="border-color: var(--inv-divider);">← Back to Deals</button>
             </div>
             
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; padding-bottom: 32px;">
@@ -2182,17 +2184,17 @@ export default class InvestorDashboardView extends AbstractView {
                     
                     <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 16px; align-items: center;">
-                            <h3 class="font-semibold" style="font-size: 1rem; color: var(--inv-text-primary);">ðŸ“ Document Repository</h3>
+                            <h3 class="font-semibold" style="font-size: 1rem; color: var(--inv-text-primary);">📁 Document Repository</h3>
                             <button class="btn btn-primary btn-sm action-btn" data-action="vdr-request-doc">Request Document</button>
                         </div>
                         <div style="display: flex; flex-direction: column; gap: 8px;">
                             ${(deal.vdrFiles || []).map(f => `
                                 <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--inv-divider); border-radius: 6px;">
                                     <div style="display: flex; gap: 12px; align-items: center;">
-                                        <div style="font-size: 1.5rem;">${f.name.endsWith('.pdf') ? 'ðŸ“„' : 'ðŸ“Š'}</div>
+                                        <div style="font-size: 1.5rem;">${f.name.endsWith('.pdf') ? '📄' : '📊'}</div>
                                         <div>
                                             <div style="font-weight: 600; color: var(--inv-text-primary); font-size: 0.85rem;">${f.name}</div>
-                                            <div style="font-size: 0.7rem; color: var(--inv-text-secondary);">${f.state === 'unlocked' ? 'âœ… Verified' : 'âš ï¸ Missing / Stale'}</div>
+                                            <div style="font-size: 0.7rem; color: var(--inv-text-secondary);">${f.state === 'unlocked' ? '✅ Verified' : '⚠️ Missing / Stale'}</div>
                                         </div>
                                     </div>
                                     <div>
@@ -2205,7 +2207,7 @@ export default class InvestorDashboardView extends AbstractView {
                     </div>
 
                     <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
-                        <h3 class="font-semibold mb-4" style="font-size: 1rem; color: var(--inv-text-primary);">ðŸ“œ Audit Logs</h3>
+                        <h3 class="font-semibold mb-4" style="font-size: 1rem; color: var(--inv-text-primary);">📜 Audit Logs</h3>
                         <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;">
                             <thead>
                                 <tr style="border-bottom: 1px solid var(--inv-divider); color: var(--inv-text-secondary);">
@@ -2237,7 +2239,7 @@ export default class InvestorDashboardView extends AbstractView {
                 <div style="display: flex; flex-direction: column; gap: 24px;">
                     <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 16px; align-items: center;">
-                            <h3 class="font-semibold" style="font-size: 1rem; color: var(--inv-text-primary);">ðŸ” Permissions</h3>
+                            <h3 class="font-semibold" style="font-size: 1rem; color: var(--inv-text-primary);">🔐 Permissions</h3>
                             <button class="btn btn-outline btn-sm action-btn" data-action="vdr-invite">Invite</button>
                         </div>
                         <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -2995,7 +2997,7 @@ export default class InvestorDashboardView extends AbstractView {
                         <span style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;"> </span>
                         <!-- Premium Custom Dropdown sorting -->
                         <div class="custom-dropdown-container" style="z-index: 120;">
-                            <button id="discoverSortDropdownBtn" class="btn btn-outline btn-sm" style="border: none; background: transparent; color: #fff; gap: 6px; min-width: 170px; justify-content: space-between; font-weight: 500; padding: 6px 12px; font-size: 0.8rem;">
+                            <button id="discoverSortDropdownBtn" class="btn btn-outline btn-sm" style="border: none; background: transparent; color: var(--inv-text-primary); gap: 6px; min-width: 170px; justify-content: space-between; font-weight: 500; padding: 6px 12px; font-size: 0.8rem;">
                                 <span>${this.getSortOrderLabel(sortOrder)}</span>
                                 <span style="font-size: 0.55rem; color: var(--inv-text-secondary);">▼</span>
                             </button>
@@ -3021,17 +3023,17 @@ export default class InvestorDashboardView extends AbstractView {
                         // VDR state badge - Outcome-Oriented Gating Labels
             let vaultBadge = '';
             if (d.vaultState === 'unlocked') {
-                vaultBadge = `<span class="badge badge-success" style="padding: 3px 10px; font-size: 0.65rem; white-space: nowrap;">ðŸ—‚ï¸ VDR Available</span>`;
+                vaultBadge = `<span class="badge badge-success" style="padding: 3px 10px; font-size: 0.65rem; white-space: nowrap;">🗂️ VDR Available</span>`;
             } else if (d.vaultState === 'requested') {
-                vaultBadge = `<span class="badge badge-warning" style="padding: 3px 10px; font-size: 0.65rem; white-space: nowrap;">â³ VDR Access Requested</span>`;
+                vaultBadge = `<span class="badge badge-warning" style="padding: 3px 10px; font-size: 0.65rem; white-space: nowrap;">⏳ VDR Access Requested</span>`;
             } else {
                 const missingCount = d.diligenceMetrics.missingFiles.length;
                 if (missingCount > 0) {
-                    vaultBadge = `<span class="badge badge-secondary" style="padding: 3px 10px; font-size: 0.65rem; white-space: nowrap; background: rgba(255,255,255,0.05); color: var(--inv-text-secondary); border: 1px solid var(--inv-divider);">âš ï¸ ${missingCount} Diligence Items Needed</span>`;
+                    vaultBadge = `<span class="badge badge-secondary" style="padding: 3px 10px; font-size: 0.65rem; white-space: nowrap; background: rgba(255,255,255,0.05); color: var(--inv-text-secondary); border: 1px solid var(--inv-divider);">⚠️ ${missingCount} Diligence Items Needed</span>`;
                 } else if (d.diligenceMetrics.staleDocs.length > 0) {
-                    vaultBadge = `<span class="badge badge-secondary" style="padding: 3px 10px; font-size: 0.65rem; white-space: nowrap; background: rgba(255,255,255,0.05); color: var(--inv-text-secondary); border: 1px solid var(--inv-divider);">â³ ${d.diligenceMetrics.staleDocs.length} Documents Need Refresh</span>`;
+                    vaultBadge = `<span class="badge badge-secondary" style="padding: 3px 10px; font-size: 0.65rem; white-space: nowrap; background: rgba(255,255,255,0.05); color: var(--inv-text-secondary); border: 1px solid var(--inv-divider);">⏳ ${d.diligenceMetrics.staleDocs.length} Documents Need Refresh</span>`;
                 } else {
-                    vaultBadge = `<span class="badge badge-secondary" style="padding: 3px 10px; font-size: 0.65rem; white-space: nowrap; background: rgba(255,255,255,0.05); color: var(--inv-text-secondary); border: 1px solid var(--inv-divider);">ðŸ” VDR Gated</span>`;
+                    vaultBadge = `<span class="badge badge-secondary" style="padding: 3px 10px; font-size: 0.65rem; white-space: nowrap; background: rgba(255,255,255,0.05); color: var(--inv-text-secondary); border: 1px solid var(--inv-divider);">🔐 VDR Gated</span>`;
                 }
             }
 
@@ -3058,11 +3060,11 @@ export default class InvestorDashboardView extends AbstractView {
                         <div style="flex: 1;">
                             <div class="flex items-center gap-2 mb-1">
                                 <h2 style="font-size: 1.2rem; font-weight: 600; color: var(--inv-text-primary); margin: 0;">${d.name}</h2>
-                                <span style="background: rgba(201, 162, 39, 0.08); border: 1px solid var(--inv-premium); color: var(--inv-premium); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 600;"> â˜… ${d.match}% Fit </span>
+                                <span style="background: rgba(201, 162, 39, 0.08); border: 1px solid var(--inv-premium); color: var(--inv-premium); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 600;"> ★ ${d.match}% Fit </span>
                                 <span style="background: rgba(255,255,255,0.04); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--inv-divider); color: var(--inv-text-secondary); font-size: 0.65rem;">${d.sector}</span>
-                                <span style="background: rgba(94, 143, 99, 0.1); color: var(--inv-success); border: 1px solid rgba(94,143,99,0.2); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 600;"> âœ“ ${trustBadgeText} </span>
+                                <span style="background: rgba(94, 143, 99, 0.1); color: var(--inv-success); border: 1px solid rgba(94,143,99,0.2); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 600;"> ✓ ${trustBadgeText} </span>
                             </div>
-                            <div class="text-xs text-muted mb-3">${d.founder} â€¢ ${d.location}</div>
+                            <div class="text-xs text-muted mb-3">${d.founder} • ${d.location}</div>
                             
                             <div style="display: flex; gap: 16px; font-size: 0.75rem; color: var(--inv-text-primary); align-items: center;">
                                 <div><span class="text-muted">Ask:</span> <strong>${d.ask}</strong></div>
@@ -3075,7 +3077,7 @@ export default class InvestorDashboardView extends AbstractView {
                         <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;" onclick="event.stopPropagation();">
                             ${vaultBadge}
                             ${vdrButtonHtml}
-                            <div style="font-size: 0.65rem; color: var(--inv-text-secondary); margin-top: 4px; cursor: pointer;" onclick="document.getElementById('evidence-${d.id}').style.display = document.getElementById('evidence-${d.id}').style.display === 'none' ? 'block' : 'none';">Click to expand evidence â–¼</div>
+                            <div style="font-size: 0.65rem; color: var(--inv-text-secondary); margin-top: 4px; cursor: pointer;" onclick="document.getElementById('evidence-${d.id}').style.display = document.getElementById('evidence-${d.id}').style.display === 'none' ? 'block' : 'none';">Click to expand evidence ▼</div>
                         </div>
                     </div>
 
@@ -3087,7 +3089,7 @@ export default class InvestorDashboardView extends AbstractView {
                             <!-- Video Section -->
                             <div class="video-section" style="position: relative; width: 100%; height: 160px; background: #000; border-radius: 6px; overflow: hidden;" data-id="${d.id}">
                                 <img src="${d.thumb}" class="video-thumbnail" style="width: 100%; height: 100%; object-fit: cover;">
-                                <div class="play-btn-overlay" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.6); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; z-index: 5;">â–¶</div>
+                                <div class="play-btn-overlay" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.6); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; z-index: 5;">▶</div>
                                 <div style="position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.7); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.6rem;">${d.videoStats || 'Pitch Video'}</div>
                             </div>
                             
@@ -3097,15 +3099,15 @@ export default class InvestorDashboardView extends AbstractView {
                                 <div style="display: flex; gap: 8px; width: 100%;">
                                     <div style="flex: 1; background: rgba(94, 143, 99, 0.08); border: 1px solid rgba(94, 143, 99, 0.2); padding: 10px 8px; border-radius: 4px; text-align: center; color: var(--inv-success);">
                                         <div style="font-size: 0.58rem; text-transform: uppercase; opacity: 0.8; margin-bottom: 4px;"> Verified </div>
-                                        <div style="font-size: 1rem; font-weight: bold;"> âœ” ${d.diligenceMetrics.completedReviews} </div>
+                                        <div style="font-size: 1rem; font-weight: bold;"> ✔ ${d.diligenceMetrics.completedReviews} </div>
                                     </div>
                                     <div style="flex: 1; background: ${d.diligenceMetrics.staleDocs.length > 0 ? 'rgba(245, 158, 11, 0.08)' : 'rgba(255,255,255,0.01)'}; border: 1px solid ${d.diligenceMetrics.staleDocs.length > 0 ? 'rgba(245, 158, 11, 0.2)' : 'var(--inv-divider)'}; padding: 10px 8px; border-radius: 4px; text-align: center; color: ${d.diligenceMetrics.staleDocs.length > 0 ? 'var(--inv-warning)' : 'var(--inv-text-secondary)'}; opacity: ${d.diligenceMetrics.staleDocs.length > 0 ? '1' : '0.4'};">
                                         <div style="font-size: 0.58rem; text-transform: uppercase; opacity: 0.8; margin-bottom: 4px;"> Stale </div>
-                                        <div style="font-size: 1rem; font-weight: bold;"> â³ ${d.diligenceMetrics.staleDocs.length} </div>
+                                        <div style="font-size: 1rem; font-weight: bold;"> ⏳ ${d.diligenceMetrics.staleDocs.length} </div>
                                     </div>
                                     <div style="flex: 1; background: ${d.diligenceMetrics.missingFiles.length > 0 ? 'rgba(239, 68, 68, 0.08)' : 'rgba(255,255,255,0.01)'}; border: 1px solid ${d.diligenceMetrics.missingFiles.length > 0 ? 'rgba(239, 68, 68, 0.2)' : 'var(--inv-divider)'}; padding: 10px 8px; border-radius: 4px; text-align: center; color: ${d.diligenceMetrics.missingFiles.length > 0 ? 'var(--inv-error)' : 'var(--inv-text-secondary)'}; opacity: ${d.diligenceMetrics.missingFiles.length > 0 ? '1' : '0.4'};">
                                         <div style="font-size: 0.58rem; text-transform: uppercase; opacity: 0.8; margin-bottom: 4px;"> Missing </div>
-                                        <div style="font-size: 1rem; font-weight: bold;"> âš ï¸ ${d.diligenceMetrics.missingFiles.length} </div>
+                                        <div style="font-size: 1rem; font-weight: bold;"> ⚠️ ${d.diligenceMetrics.missingFiles.length} </div>
                                     </div>
                                 </div>
                                 <div style="margin-top: 12px; font-size: 0.7rem; color: var(--inv-text-secondary); text-align: center;">
@@ -3117,8 +3119,8 @@ export default class InvestorDashboardView extends AbstractView {
                         <!-- Secondary Actions -->
                         <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--inv-divider);">
                             <button class="btn btn-primary action-btn" data-action="request_intro" data-id="${d.id}" style="padding: 6px 12px; font-weight: 600; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px;"> Request Intro </button>
-                            <button class="btn btn-outline action-btn" data-action="watchlist" data-id="${d.id}" title="Shortlist" style="padding: 6px 10px; font-size: 0.8rem; border-color: var(--inv-divider);"> â­ Watchlist </button>
-                            <button class="btn btn-outline action-btn" data-action="pass" data-id="${d.id}" title="Pass" style="padding: 6px 10px; font-size: 0.8rem; border-color: rgba(239, 68, 68, 0.2); color: var(--inv-error);"> âœ• Pass </button>
+                            <button class="btn btn-outline action-btn" data-action="watchlist" data-id="${d.id}" title="Shortlist" style="padding: 6px 10px; font-size: 0.8rem; border-color: var(--inv-divider);"> ⭐ Watchlist </button>
+                            <button class="btn btn-outline action-btn" data-action="pass" data-id="${d.id}" title="Pass" style="padding: 6px 10px; font-size: 0.8rem; border-color: rgba(239, 68, 68, 0.2); color: var(--inv-error);"> ✕ Pass </button>
                         </div>
                     </div>
                 </div>
@@ -3145,10 +3147,10 @@ export default class InvestorDashboardView extends AbstractView {
         
         // Chronological activity log from watchlist deals
         const logs = [
-            { startup: "Nexus Health", event: "Founder uploaded HIPAA compliance cert", time: "2h ago", icon: "ðŸ“" },
-            { startup: "Aurora Climate", event: "Intro call scheduled by Mike Operations", time: "Today, 10:00 AM", icon: "ðŸ“…" },
-            { startup: "Starlight Solar", event: "Bavaria Pilot Report updated in VDR", time: "Yesterday", icon: "ðŸ“„" },
-            { startup: "Finflow", event: "MAS Regulatory audit report approved", time: "2 days ago", icon: "ðŸ›¡ï¸" }
+            { startup: "Nexus Health", event: "Founder uploaded HIPAA compliance cert", time: "2h ago", icon: "📁" },
+            { startup: "Aurora Climate", event: "Intro call scheduled by Mike Operations", time: "Today, 10:00 AM", icon: "📅" },
+            { startup: "Starlight Solar", event: "Bavaria Pilot Report updated in VDR", time: "Yesterday", icon: "📄" },
+            { startup: "Finflow", event: "MAS Regulatory audit report approved", time: "2 days ago", icon: "🛡️" }
         ];
 
         let html = `
@@ -3164,7 +3166,7 @@ export default class InvestorDashboardView extends AbstractView {
                 <!-- Watchlist Table -->
                 <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                        <h3 class="font-semibold" style="font-size: 0.95rem; color: var(--inv-text-primary);">â­ Monitored Opportunities (${deals.length})</h3>
+                        <h3 class="font-semibold" style="font-size: 0.95rem; color: var(--inv-text-primary);">⭐ Monitored Opportunities (${deals.length})</h3>
                     </div>
                     
                     <!-- Semantic Filters -->
@@ -3196,7 +3198,7 @@ export default class InvestorDashboardView extends AbstractView {
                                     <tr style="border-bottom: 1px solid var(--inv-divider); cursor: pointer;" class="wl-row ${this.state.selectedDealId === d.id ? 'selected' : ''}" data-id="${d.id}">
                                         <td style="padding: 12px 10px;">
                                             <div style="font-weight: 600; color: var(--inv-text-primary);">${d.name}</div>
-                                            <div class="text-xs text-muted">${d.stage} â€¢ ${d.sector}</div>
+                                            <div class="text-xs text-muted">${d.stage} • ${d.sector}</div>
                                         </td>
                                         <td style="padding: 12px 10px; color: var(--inv-text-secondary); font-size: 0.75rem;">
                                             ${d.thesis || 'Direct Sector Fit'}
@@ -3267,7 +3269,7 @@ export default class InvestorDashboardView extends AbstractView {
                         <p class="text-sm text-muted mt-1">Manage negotiation stages, VDR checklists, and founder response SLAs.</p>
                     </div>
                     <div class="flex items-center gap-2" style="background: rgba(255,255,255,0.02); border: 1px solid var(--inv-divider); padding: 6px 12px; border-radius: 6px; font-size: 0.72rem;">
-                        <span style="color: var(--inv-accent); font-weight: bold;">âš¡ Funnel Velocity:</span>
+                        <span style="color: var(--inv-accent); font-weight: bold;">⚡ Funnel Velocity:</span>
                         <span style="color: var(--inv-text-secondary);">12.7 days sourced-to-diligence (benchmark: 16 days)</span>
                     </div>
                 </div>
@@ -3300,19 +3302,19 @@ export default class InvestorDashboardView extends AbstractView {
                             <button class="btn btn-outline btn-sm action-btn" data-action="ping-founder" data-id="${d.id}" style="flex: 1; font-size: 0.7rem; padding: 4px 8px; border-color: var(--inv-divider);">Ping Founder</button>
                             <button class="btn btn-outline btn-sm action-btn" data-action="pass" data-id="${d.id}" style="border-color: rgba(239, 68, 68, 0.3); color: var(--inv-error); background: rgba(239, 68, 68, 0.05); font-size: 0.7rem; padding: 4px 8px;">Pass</button>
                         </div>
-                        <div style="font-size: 0.65rem; color: var(--inv-warning); margin-top: 8px; background: rgba(245, 158, 11, 0.1); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(245, 158, 11, 0.2);">â³ Responsiveness: ${d.responsiveness}</div>
+                        <div style="font-size: 0.65rem; color: var(--inv-warning); margin-top: 8px; background: rgba(245, 158, 11, 0.1); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(245, 158, 11, 0.2);">⏳ Responsiveness: ${d.responsiveness}</div>
                     `;
                 } else if (d.status === 'intro_review') {
                     contextActionHtml = `
                         <div style="margin-top: 10px; display: flex; gap: 8px;">
                             <button class="btn btn-primary btn-sm action-btn" data-action="schedule-intro" data-id="${d.id}" style="flex: 1; font-size: 0.7rem; padding: 4px 8px;">Schedule Meeting</button>
                         </div>
-                        <div style="font-size: 0.65rem; color: var(--inv-success); margin-top: 8px; background: rgba(94, 143, 99, 0.1); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(94, 143, 99, 0.2);">ðŸ“… Next: Intro call ready</div>
+                        <div style="font-size: 0.65rem; color: var(--inv-success); margin-top: 8px; background: rgba(94, 143, 99, 0.1); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(94, 143, 99, 0.2);">📅 Next: Intro call ready</div>
                     `;
                 } else if (d.status === 'diligence') {
                     let missingAlert = '';
                     if (d.diligenceMetrics && d.diligenceMetrics.missingFiles.length > 0) {
-                        missingAlert = `<div style="font-size: 0.65rem; color: var(--inv-error); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); padding: 4px 6px; border-radius: 4px; margin-top: 8px;">âš ï¸ Missing ${d.diligenceMetrics.missingFiles.length} Files</div>`;
+                        missingAlert = `<div style="font-size: 0.65rem; color: var(--inv-error); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); padding: 4px 6px; border-radius: 4px; margin-top: 8px;">⚠️ Missing ${d.diligenceMetrics.missingFiles.length} Files</div>`;
                     }
                     contextActionHtml = `
                         <div style="margin-top: 10px; display: flex; gap: 8px;">
@@ -3325,7 +3327,7 @@ export default class InvestorDashboardView extends AbstractView {
                         <div style="margin-top: 10px; display: flex; gap: 8px;">
                             <button class="btn btn-primary btn-sm action-btn" data-action="issue-term-sheet" data-id="${d.id}" style="flex: 1; font-size: 0.7rem; padding: 4px 8px; background: var(--inv-success);">Issue Term Sheet</button>
                         </div>
-                        <div style="font-size: 0.65rem; color: var(--inv-success); margin-top: 8px; font-weight: bold; background: rgba(94, 143, 99, 0.1); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(94, 143, 99, 0.2);">ðŸŽ¯ Closing Date: ${d.closingDate || 'TBD'}</div>
+                        <div style="font-size: 0.65rem; color: var(--inv-success); margin-top: 8px; font-weight: bold; background: rgba(94, 143, 99, 0.1); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(94, 143, 99, 0.2);">🎯 Closing Date: ${d.closingDate || 'TBD'}</div>
                     `;
                 }
 
@@ -3334,9 +3336,9 @@ export default class InvestorDashboardView extends AbstractView {
                         <div class="flex justify-between mb-3" style="align-items: flex-start;">
                             <div>
                                 <div class="font-semibold text-sm" style="color: var(--inv-text-primary); margin-bottom: 2px;">${d.name}</div>
-                                <div style="font-size: 0.65rem; color: var(--inv-text-secondary);">${d.sector} â€¢ ${d.stage}</div>
+                                <div style="font-size: 0.65rem; color: var(--inv-text-secondary);">${d.sector} • ${d.stage}</div>
                             </div>
-                            <div style="background: rgba(201, 162, 39, 0.1); border: 1px solid var(--inv-premium); color: var(--inv-premium); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: bold;">â˜… ${d.match}%</div>
+                            <div style="background: rgba(201, 162, 39, 0.1); border: 1px solid var(--inv-premium); color: var(--inv-premium); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: bold;">★ ${d.match}%</div>
                         </div>
                         <div style="display: flex; gap: 12px; font-size: 0.7rem; color: var(--inv-text-primary); margin-bottom: 8px; border-top: 1px dashed var(--inv-divider); padding-top: 8px;">
                             <div><span class="text-muted">Ask:</span> <strong>${d.ask}</strong></div>
@@ -3748,18 +3750,18 @@ export default class InvestorDashboardView extends AbstractView {
             let filesHtml = '';
             deal.vdrFiles.forEach(f => {
                 let fileAction = '';
-                let fileIcon = 'ðŸ“„';
-                if (f.name.endsWith('.pdf')) fileIcon = 'ðŸ“‘';
-                else if (f.name.endsWith('.xlsx') || f.name.endsWith('.xls')) fileIcon = 'ðŸ“Š';
+                let fileIcon = '📄';
+                if (f.name.endsWith('.pdf')) fileIcon = '📑';
+                else if (f.name.endsWith('.xlsx') || f.name.endsWith('.xls')) fileIcon = '📊';
 
                 let fileStateLabel = '';
                 if (deal.vaultState === 'unlocked' || f.state === 'unlocked') {
-                    fileStateLabel = `<span style="color: var(--inv-success); font-size: 0.75rem;">Open â¤“</span>`;
+                    fileStateLabel = `<span style="color: var(--inv-success); font-size: 0.75rem;">Open ⤓</span>`;
                     fileAction = `style="cursor: pointer;" class="vdr-file-link" data-name="${f.name}" data-deal-id="${deal.id}"`;
                 } else if (deal.vaultState === 'requested' || f.state === 'requested') {
-                    fileStateLabel = `<span style="color: var(--inv-warning); font-size: 0.75rem;">Requested â³</span>`;
+                    fileStateLabel = `<span style="color: var(--inv-warning); font-size: 0.75rem;">Requested ⏳</span>`;
                 } else {
-                    fileStateLabel = `<span style="color: var(--inv-text-secondary); font-size: 0.75rem;">Locked ðŸ”’</span>`;
+                    fileStateLabel = `<span style="color: var(--inv-text-secondary); font-size: 0.75rem;">Locked 🔒</span>`;
                     fileAction = `class="vdr-file-locked" data-name="${f.name}" data-deal-id="${deal.id}" style="cursor: pointer;"`;
                 }
 
@@ -3767,7 +3769,7 @@ export default class InvestorDashboardView extends AbstractView {
                     <div class="vdr-item" ${fileAction}>
                         <div>
                             <span style="font-weight: 500; color: var(--inv-text-primary);">${fileIcon} ${f.name}</span>
-                            <div class="text-xs text-muted" style="margin-top: 2px;">${f.size} â€¢ ${f.uploaded}</div>
+                            <div class="text-xs text-muted" style="margin-top: 2px;">${f.size} • ${f.uploaded}</div>
                         </div>
                         ${fileStateLabel}
                     </div>
@@ -3828,7 +3830,7 @@ export default class InvestorDashboardView extends AbstractView {
                         <span style="color: var(--inv-premium);">${this.getIcon('INFO')}</span>
                         <div style="flex: 1;">
                             <div style="font-weight: 500; color: var(--inv-text-primary);">${act.event}</div>
-                            <div style="color: var(--inv-text-secondary); font-size: 0.65rem; margin-top: 2px;">${act.user} â€¢ ${act.date}</div>
+                            <div style="color: var(--inv-text-secondary); font-size: 0.65rem; margin-top: 2px;">${act.user} • ${act.date}</div>
                         </div>
                     </div>
                 `;
@@ -3856,7 +3858,7 @@ export default class InvestorDashboardView extends AbstractView {
                         <div style="position: absolute; left: -25px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: ${dotColor}; border: 1px solid ${borderStyle}; box-shadow: ${step.done ? '0 0 6px var(--inv-success)' : 'none'}; z-index: 5;"></div>
                         <div style="font-weight: ${fontW}; color: ${textColor}; display: flex; justify-content: space-between;">
                             <span>${step.stage}</span>
-                            ${step.done ? `<span style="color: var(--inv-success); font-size: 0.65rem;">âœ“ Done</span>` : ''}
+                            ${step.done ? `<span style="color: var(--inv-success); font-size: 0.65rem;">✓ Done</span>` : ''}
                         </div>
                         <div style="font-size: 0.65rem; color: var(--inv-text-secondary); margin-top: 2px;">${step.timestamp}</div>
                     </div>
@@ -3898,7 +3900,7 @@ export default class InvestorDashboardView extends AbstractView {
                             <span style="font-weight: 600; color: var(--inv-premium);">${deal.adminHandoff.status}</span>
                         </div>
                         <button class="btn btn-outline btn-sm nudge-coordinator-btn" data-id="${deal.id}" style="width: 100%; margin-top: 8px; justify-content: center; font-size: 0.7rem; border-color: var(--inv-divider); color: var(--inv-text-primary);">
-                            ðŸ’¬ Nudge Coordinator
+                            💬 Nudge Coordinator
                         </button>
                     </div>
                 </div>
@@ -3921,7 +3923,7 @@ export default class InvestorDashboardView extends AbstractView {
                         ${met.missingFiles && met.missingFiles.length > 0 ? `
                             <div style="background: rgba(239, 68, 68, 0.03); border: 1px solid rgba(239, 68, 68, 0.15); border-radius: 4px; padding: 8px;">
                                 <div style="font-weight: 600; color: var(--inv-error); font-size: 0.68rem; text-transform: uppercase; margin-bottom: 4px; display:flex; align-items:center; gap:4px;">
-                                    <span>âš ï¸</span> Missing Required Documents (${met.missingFiles.length})
+                                    <span>⚠️</span> Missing Required Documents (${met.missingFiles.length})
                                 </div>
                                 <ul style="margin: 0; padding-left: 14px; color: var(--inv-text-secondary); display:flex; flex-direction:column; gap:2px;">
                                     ${met.missingFiles.map(file => `<li>${file}</li>`).join('')}
@@ -3932,7 +3934,7 @@ export default class InvestorDashboardView extends AbstractView {
                         ${met.staleDocs && met.staleDocs.length > 0 ? `
                             <div style="background: rgba(245, 158, 11, 0.03); border: 1px solid rgba(245, 158, 11, 0.15); border-radius: 4px; padding: 8px;">
                                 <div style="font-weight: 600; color: var(--inv-warning); font-size: 0.68rem; text-transform: uppercase; margin-bottom: 4px; display:flex; align-items:center; gap:4px;">
-                                    <span>â³</span> Stale Documents Check (${met.staleDocs.length})
+                                    <span>⏳</span> Stale Documents Check (${met.staleDocs.length})
                                 </div>
                                 <ul style="margin: 0; padding-left: 14px; color: var(--inv-text-secondary); display:flex; flex-direction:column; gap:2px;">
                                     ${met.staleDocs.map(file => `<li style="word-break: break-all;">${file}</li>`).join('')}
@@ -3952,7 +3954,7 @@ export default class InvestorDashboardView extends AbstractView {
                 <div style="margin-top: 10px;">
                     <div class="flex justify-between items-center mb-2" style="font-size: 0.75rem;">
                         <span class="text-muted">My Conviction:</span>
-                        <span style="font-weight: bold; color: var(--inv-premium); font-size: 0.85rem;">â˜… ${score}/10</span>
+                        <span style="font-weight: bold; color: var(--inv-premium); font-size: 0.85rem;">★ ${score}/10</span>
                     </div>
                     <div style="display: flex; gap: 4px; justify-content: space-between;">
                         ${[2, 4, 6, 8, 10].map(s => {
@@ -3982,7 +3984,7 @@ export default class InvestorDashboardView extends AbstractView {
             
             <div class="panel-section" style="background: rgba(255,255,255,0.02);">
                 <div class="flex justify-between items-start mb-2"><h2 style="font-size: 1.25rem; font-weight: 600;">${deal.name}</h2><span style="color: var(--inv-premium); font-size: 0.75rem; font-weight: 600;">${deal.match}% Match</span></div>
-                <div class="text-xs text-muted mb-4">${deal.sector} â€¢ ${deal.stage} â€¢ ${deal.location}</div>
+                <div class="text-xs text-muted mb-4">${deal.sector} • ${deal.stage} • ${deal.location}</div>
                 ${deal.status === 'watchlist' ? `<button class="btn btn-primary btn-sm w-full action-btn" data-action="request_intro" data-id="${deal.id}" style="width: 100%;">Express Interest to Advance</button>` : ''}
             </div>
 
@@ -4194,7 +4196,7 @@ export default class InvestorDashboardView extends AbstractView {
                             if (card) {
                                 const watchBadge = card.querySelector('.watch-progress-badge');
                                 if (watchBadge) {
-                                    watchBadge.textContent = `ðŸ“º Watched ${watchSec}s (${watchPct}%)`;
+                                    watchBadge.textContent = `📺 Watched ${watchSec}s (${watchPct}%)`;
                                 }
                             }
                         }
@@ -4215,7 +4217,7 @@ export default class InvestorDashboardView extends AbstractView {
                         if (card) {
                             const watchBadge = card.querySelector('.watch-progress-badge');
                             if (watchBadge) {
-                                watchBadge.textContent = `ðŸ“º Watched full (100%)`;
+                                watchBadge.textContent = `📺 Watched full (100%)`;
                             }
                         }
                     }
@@ -4474,7 +4476,7 @@ export default class InvestorDashboardView extends AbstractView {
                         const savedText = document.getElementById('notesIndicatorText');
                         if (savedDot && savedText) {
                             savedDot.style.background = 'var(--inv-success)';
-                            savedText.textContent = 'âœ“ Autosaved';
+                            savedText.textContent = '✓ Autosaved';
                         }
                     }, 800);
                 }

@@ -96,15 +96,15 @@ export default class extends AbstractView {
                 line-height: 1.65;
             }
 
-            /* Navbar */
+            /* Navbar (Deep Forest Emerald theme — distinct from black and off-white) */
             .navbar {
                 position: sticky;
                 top: 0;
                 z-index: 100;
-                background: rgba(20, 29, 34, 0.94);
+                background: rgba(28, 75, 61, 0.96);
                 backdrop-filter: blur(16px);
                 -webkit-backdrop-filter: blur(16px);
-                border-bottom: 1px solid rgba(255,255,255,0.08);
+                border-bottom: 1px solid rgba(255,255,255,0.16);
                 padding: 0;
             }
 
@@ -120,10 +120,10 @@ export default class extends AbstractView {
 
             .btn-nav-filled {
                 padding: 7px 18px !important;
-                border: 1px solid #2e6b59 !important;
+                border: 1px solid #ffffff !important;
                 border-radius: 8px !important;
-                color: #ffffff !important;
-                background: #2e6b59 !important;
+                color: #1c4b3d !important;
+                background: #ffffff !important;
                 font-size: 0.85rem !important;
                 font-weight: 600 !important;
                 transition: 200ms ease !important;
@@ -131,16 +131,17 @@ export default class extends AbstractView {
             }
 
             .btn-nav-filled:hover {
-                background: #235345 !important;
-                border-color: #235345 !important;
-                box-shadow: 0 4px 16px rgba(46,107,89,0.28) !important;
+                background: #e4f0ec !important;
+                border-color: #e4f0ec !important;
+                color: #153a2f !important;
+                box-shadow: 0 4px 16px rgba(0,0,0,0.15) !important;
             }
 
             @media (max-width: 768px) {
                 .navbar .nav-links.mobile-open {
-                    background: #141d22 !important;
-                    border-bottom: 1px solid rgba(255,255,255,0.12);
-                    box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+                    background: #1c4b3d !important;
+                    border-bottom: 1px solid rgba(255,255,255,0.16);
+                    box-shadow: 0 12px 28px rgba(0,0,0,0.28);
                 }
             }
 
@@ -639,12 +640,12 @@ export default class extends AbstractView {
             }
             .fe-newsletter-btn:hover { background: var(--accent-hover); }
 
-            /* Footer (clean 4-column balanced dark-slate anchor) */
+            /* Footer (Deep Forest Emerald anchor matching header) */
             .fe-footer {
                 padding: 64px 0 36px;
                 border-top: 1px solid rgba(17,24,39,0.12);
-                background: #141d22;
-                color: #e5ece8;
+                background: #1c4b3d;
+                color: #ecf4f1;
             }
             .fe-footer-grid {
                 display: grid;
@@ -652,21 +653,21 @@ export default class extends AbstractView {
                 gap: 40px;
                 margin-bottom: 44px;
             }
-            .fe-footer-brand p { font-size: 0.85rem; color: #a7b6ae; line-height: 1.6; margin-bottom: 6px; max-width: 320px; }
+            .fe-footer-brand p { font-size: 0.85rem; color: #c7dcd5; line-height: 1.6; margin-bottom: 6px; max-width: 320px; }
             .fe-footer-heading { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #ffffff; margin-bottom: 16px; }
             .fe-footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-            .fe-footer-links a { font-size: 0.85rem; color: #b5c3bc; text-decoration: none; transition: color var(--transition); }
-            .fe-footer-links a:hover { color: #74c4a8; }
+            .fe-footer-links a { font-size: 0.85rem; color: #d5e5df; text-decoration: none; transition: color var(--transition); }
+            .fe-footer-links a:hover { color: #ffffff; }
             .fe-footer-bottom {
                 padding-top: 24px;
-                border-top: 1px solid rgba(255,255,255,0.10);
+                border-top: 1px solid rgba(255,255,255,0.16);
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
                 flex-wrap: wrap;
                 gap: 12px;
                 font-size: 0.78rem;
-                color: #9aa9a1;
+                color: #c7dcd5;
             }
 
             /* Responsive */

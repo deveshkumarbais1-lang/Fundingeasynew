@@ -430,7 +430,7 @@ export default class extends AbstractView {
 
             bannerContent = `
                 <div style="background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: 12px; margin-bottom: 32px; overflow: hidden;">
-                    <div style="padding: 12px 24px; background: rgba(0,0,0,0.1); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div style="padding: 12px 24px; background: #edf3f0; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                         <div style="font-size: 0.85rem; color: var(--text-secondary); display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                             <span style="color: var(--text-primary); font-weight: 600;">${this.escapeHtml(this.state.company.name || 'Your Startup')}</span>
                             <span style="color: var(--border-subtle);">·</span>
@@ -492,25 +492,25 @@ export default class extends AbstractView {
         return `
             <style>
                 .founder-dashboard {
-                  --app-bg: #0B1120;
-                  --sidebar-bg: #0E1525;
-                  --surface: #131C31;
-                  --surface-2: #18233B;
-                  --surface-hover: #1D2A45;
-                  --text: #F6F1E8;
-                  --text-secondary: #C8C1B6;
-                  --text-muted: #928C84;
-                  --border: rgba(246, 241, 232, 0.10);
+                  --app-bg: #f7faf8;
+                  --sidebar-bg: #edf3f0;
+                  --surface: #ffffff;
+                  --surface-2: #f4f7f5;
+                  --surface-hover: #e5eeea;
+                  --text: #111827;
+                  --text-secondary: #374151;
+                  --text-muted: #52606d;
+                  --border: rgba(17, 24, 39, 0.10);
                   --border-subtle: var(--border);
-                  --accent: #C8A45D;
-                  --accent-hover: #B68F43;
-                  --accent-soft: rgba(200, 164, 93, 0.12);
-                  --success: #6E8F7A;
-                  --success-soft: rgba(110, 143, 122, 0.14);
-                  --warning: #B98A4A;
-                  --warning-soft: rgba(185, 138, 74, 0.14);
-                  --danger: #A56A6A;
-                  --danger-soft: rgba(165, 106, 106, 0.14);
+                  --accent: #2e6b59;
+                  --accent-hover: #235345;
+                  --accent-soft: rgba(46, 107, 89, 0.10);
+                  --success: #166534;
+                  --success-soft: rgba(22, 101, 52, 0.11);
+                  --warning: #9a5409;
+                  --warning-soft: rgba(180, 83, 9, 0.11);
+                  --danger: #991b1b;
+                  --danger-soft: rgba(185, 28, 28, 0.10);
                 }
                 .founder-layout {
                     display: flex;
@@ -555,14 +555,14 @@ export default class extends AbstractView {
 
                 /* Button styles scoped to dashboard */
                 .btn-primary {
-                    background: var(--accent, #C8A45D);
-                    color: #111827;
+                    background: var(--accent, #2e6b59);
+                    color: #ffffff;
                     border: none;
                     font-weight: 600;
                 }
                 .btn-primary:hover {
-                    background: var(--accent-hover, #B68F43);
-                    color: #111827;
+                    background: var(--accent-hover, #235345);
+                    color: #ffffff;
                 }
                 .btn-primary:disabled {
                     opacity: 0.55;
@@ -715,8 +715,8 @@ export default class extends AbstractView {
                 .founder-card {
                     background: var(--bg-surface);
                     border-radius: 18px; /* Consistent premium card radius */
-                    border: 1px solid rgba(255, 255, 255, 0.08); /* Spec neutral border */
-                    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+                    border: 1px solid rgba(17, 24, 39, 0.09); /* Spec neutral border */
+                    box-shadow: 0 4px 18px rgba(17, 24, 39, 0.045);
                     padding: 24px;
                     margin-bottom: 24px;
                 }
@@ -793,18 +793,18 @@ export default class extends AbstractView {
                 }
 
                 .modal-overlay {
-                    position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; display: none; justify-content: center; align-items: center;
+                    position: fixed; inset: 0; background: rgba(17, 24, 39, 0.55); z-index: 1000; display: none; justify-content: center; align-items: center;
                 }
                 .modal-content {
-                    background: var(--bg-surface); padding: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto;
+                    background: var(--bg-surface); padding: 40px; border-radius: 20px; border: 1px solid rgba(17, 24, 39, 0.12); box-shadow: 0 20px 50px rgba(17, 24, 39, 0.18); width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto;
                 }
 
                 .fab-support {
                     position: fixed;
                     bottom: 32px;
                     right: 32px;
-                    background: var(--brand-secondary);
-                    color: var(--bg-app);
+                    background: #2e6b59;
+                    color: #ffffff;
                     width: 56px;
                     height: 56px;
                     border-radius: 50%;
@@ -812,9 +812,9 @@ export default class extends AbstractView {
                     justify-content: center;
                     align-items: center;
                     cursor: pointer;
-                    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+                    box-shadow: 0 8px 24px rgba(17, 24, 39, 0.18);
                     z-index: 100;
-                    transition: transform 0.2s ease;
+                    transition: transform 0.2s ease, background-color 0.2s ease;
                 }
                 .fab-support:hover {
                     transform: scale(1.05);
@@ -1287,7 +1287,7 @@ export default class extends AbstractView {
             const urgencyBadge = a.count ? `<span class="urgency-high">HIGH PRIORITY</span>` : '';
             
             return `
-                <div class="action-task-row" style="background: rgba(255, 255, 255, 0.02); padding: 18px 24px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.04); display: grid; grid-template-columns: 2.5fr 1.5fr 120px; align-items: center; gap: 32px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(255,255,255,0.04)'; this.style.borderColor='rgba(255,255,255,0.08)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.02)'; this.style.borderColor='rgba(255,255,255,0.04)';">
+                <div class="action-task-row" style="background: #f9fbfa; padding: 18px 24px; border-radius: 12px; border: 1px solid rgba(17,24,39,0.08); display: grid; grid-template-columns: 2.5fr 1.5fr 120px; align-items: center; gap: 32px; transition: all 0.2s ease;" onmouseover="this.style.background='#edf3f0'; this.style.borderColor='rgba(46,107,89,0.25)';" onmouseout="this.style.background='#f9fbfa'; this.style.borderColor='rgba(17,24,39,0.08)';">
                     <!-- 1. title/content left -->
                     <div style="display: flex; flex-direction: column; gap: 4px;">
                         <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -1624,9 +1624,9 @@ export default class extends AbstractView {
                     </div>
                 </div>
                 <div class="founder-pitch-preview-pane">
-                    <div style="width: 130px; height: 210px; background: rgba(0, 0, 0, 0.4); border: 2px dashed var(--border-subtle); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: inset 0 0 20px rgba(0,0,0,0.6);">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-disabled)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
-                        <span style="font-size: 0.65rem; font-weight: 600; color: var(--text-disabled); text-transform: uppercase; letter-spacing: 0.05em;">Preview</span>
+                    <div style="width: 130px; height: 210px; background: #eef4f1; border: 2px dashed rgba(46,107,89,0.28); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+                        <span style="font-size: 0.65rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Preview</span>
                     </div>
                     <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 12px; font-weight: 500;">No video uploaded yet</span>
                 </div>
@@ -1689,28 +1689,28 @@ export default class extends AbstractView {
                         <h3 style="font-size: 1.15rem; font-weight: 600; color: var(--text-primary); font-family: 'Lora', serif; margin: 0;">Pitch Checklist & Validation</h3>
                         <span style="font-size: 0.8rem; color: var(--brand-secondary); font-weight: 600;">${checklistCountText}</span>
                     </div>
-                    <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; margin-bottom: 24px;">
+                    <div style="width: 100%; height: 6px; background: rgba(17,24,39,0.10); border-radius: 3px; overflow: hidden; margin-bottom: 24px;">
                         <div style="width: ${checklistPercent}%; height: 100%; background: var(--brand-secondary); border-radius: 3px;"></div>
                     </div>
                     
                     <div style="display: flex; flex-direction: column; gap: 10px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
                             <span style="font-weight: 500;">Vertical 9:16 video</span>
                             <span class="badge ${hasPitch ? 'badge-success' : 'badge-danger'}" style="font-size: 9px; padding: 2px 6px;">${hasPitch ? 'Complete' : 'Incomplete'}</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
                             <span style="font-weight: 500;">10-second hook</span>
                             <span class="badge badge-success" style="font-size: 9px; padding: 2px 6px;">Complete</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
                             <span style="font-weight: 500;">Traction metric</span>
                             <span class="badge badge-success" style="font-size: 9px; padding: 2px 6px;">Complete</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
                             <span style="font-weight: 500;">Under 3 minutes</span>
                             <span class="badge badge-success" style="font-size: 9px; padding: 2px 6px;">Complete</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
                             <span style="font-weight: 500;">Ask & round fit</span>
                             <span class="badge badge-success" style="font-size: 9px; padding: 2px 6px;">Complete</span>
                         </div>
@@ -1720,7 +1720,7 @@ export default class extends AbstractView {
                 <div class="founder-card" style="margin-bottom: 0; padding: 32px;">
                     <h3 style="font-size: 1.15rem; font-weight: 600; color: var(--text-primary); font-family: 'Lora', serif; margin: 0 0 16px 0;">Recording Guidelines</h3>
                     <div style="display: flex; flex-direction: column; gap: 16px;">
-                        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 16px; border-radius: 8px;">
+                        <div style="background: #f9fbfa; border: 1px solid var(--border-subtle); padding: 16px; border-radius: 8px;">
                             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
                                 <h4 style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin: 0;">Lighting & Audio</h4>
@@ -1728,7 +1728,7 @@ export default class extends AbstractView {
                             <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0 0 8px 0; line-height: 1.4;">Clear audio and framing improve pitch completion and comprehension. Record in a quiet room with light facing you.</p>
                             <a href="#" style="font-size: 0.7rem; color: var(--brand-secondary); font-weight: 600;">Learn more</a>
                         </div>
-                        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 16px; border-radius: 8px;">
+                        <div style="background: #f9fbfa; border: 1px solid var(--border-subtle); padding: 16px; border-radius: 8px;">
                             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
                                 <h4 style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin: 0;">Deck Synchronization</h4>
@@ -1931,7 +1931,7 @@ export default class extends AbstractView {
             if (stage === 'Closed Won') colBorder = 'var(--success)';
             else if (stage === 'Closed Lost') colBorder = 'var(--danger)';
 
-            const colStyle = `background: var(--bg-surface); border: 1px solid var(--border-subtle); border-top: 3px solid ${colBorder}; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);`;
+            const colStyle = `background: var(--bg-surface); border: 1px solid var(--border-subtle); border-top: 3px solid ${colBorder}; box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05);`;
 
             return `
                 <div class="kanban-col" style="${colStyle} min-width: 320px; border-radius: 12px; display: flex; flex-direction: column; max-height: 800px;">
@@ -1946,7 +1946,7 @@ export default class extends AbstractView {
                         </div>
                     </div>
                     <div class="kanban-cards" style="padding: 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px;">
-                        ${cardsHtml || '<div style="text-align:center; padding:48px 0; color:var(--text-muted); font-size:0.75rem; border: 1px dashed var(--border-subtle); border-radius: 8px; background: rgba(0,0,0,0.1);">No deals in this stage.</div>'}
+                        ${cardsHtml || '<div style="text-align:center; padding:48px 0; color:var(--text-muted); font-size:0.75rem; border: 1px dashed var(--border-subtle); border-radius: 8px; background: #f4f7f5;">No deals in this stage.</div>'}
                     </div>
                 </div>
             `;
@@ -1971,14 +1971,14 @@ export default class extends AbstractView {
         const hasMeetings = this.state.meetings.length > 0;
         const listHtml = this.state.meetings.map(m => {
             const checklistHtml = m.deliverables.map((d, idx) => `
-                <label style="display:flex; align-items:center; gap:12px; padding:12px 16px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 8px; margin-bottom: 10px; cursor:pointer; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(255,255,255,0.04)'; this.style.borderColor='rgba(255,255,255,0.08)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.02)'; this.style.borderColor='rgba(255,255,255,0.04)';">
+                <label style="display:flex; align-items:center; gap:12px; padding:12px 16px; background: #f9fbfa; border: 1px solid rgba(17,24,39,0.08); border-radius: 8px; margin-bottom: 10px; cursor:pointer; transition: all 0.2s ease;" onmouseover="this.style.background='#edf3f0'; this.style.borderColor='rgba(46,107,89,0.25)';" onmouseout="this.style.background='#f9fbfa'; this.style.borderColor='rgba(17,24,39,0.08)';">
                     <input type="checkbox" class="deliverable-check" data-meet-id="${m.id}" data-idx="${idx}" ${d.done ? 'checked' : ''} style="width: 16px; height: 16px; accent-color: var(--brand-secondary); cursor: pointer;">
                     <span style="font-size:0.875rem; font-weight:500; color:var(--text-primary); ${d.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${d.task}</span>
                 </label>
             `).join('');
 
             return `
-                <div class="founder-meeting-grid" style="background:var(--bg-surface); border:1px solid rgba(255, 255, 255, 0.08); border-radius:18px; padding:32px; margin-bottom:32px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);">
+                <div class="founder-meeting-grid" style="background:var(--bg-surface); border:1px solid rgba(17, 24, 39, 0.09); border-radius:18px; padding:32px; margin-bottom:32px; box-shadow: 0 4px 18px rgba(17, 24, 39, 0.045);">
                     <div>
                         <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap;">
                             <span class="badge badge-success">${m.status}</span>

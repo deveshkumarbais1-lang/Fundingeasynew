@@ -4,7 +4,7 @@ import ForgotPasswordView from './views/ForgotPasswordView.js';
 import SignupView from './views/SignupView.js';
 import OnboardingView from './views/OnboardingView.js';
 import EntrepreneurDashboardView from './views/EntrepreneurDashboardView.js';
-import InvestorDashboardView from './views/InvestorDashboardView.js?v=3';
+import InvestorDashboardView from './views/InvestorDashboardView.js?v=4';
 import AdminDashboardView from './views/AdminDashboardView.js';
 import PrivacyView from './views/PrivacyView.js';
 import TermsView from './views/TermsView.js';
@@ -264,8 +264,8 @@ class App {
         // Run checkSessionTimer after resolving the target route
         this.checkSessionTimer();
 
-        // Apply light theme on all public subpages & auth views while preserving dark dashboard workspaces
-        document.body.classList.toggle('fe-light-theme', !path.startsWith('/dashboard'));
+        // Apply unified light theme consistently across homepage, subpages, auth, onboarding, and dashboards
+        document.body.classList.add('fe-light-theme');
 
         let ViewClass = routes[path];
         
