@@ -794,7 +794,8 @@ export default class extends AbstractView {
                 }
 
                 .profile-subtab, .settings-subtab { display: none; }
-                .profile-subtab.active, .settings-subtab.active { display: block; }
+                .profile-subtab.active { display: block; }
+                .settings-subtab.active { display: flex; flex-direction: column; gap: 20px; }
                 
                 .access-dropdown summary::-webkit-details-marker {
                     display: none;
@@ -804,18 +805,37 @@ export default class extends AbstractView {
                     outline: none;
                 }
                 
+                .founder-subtab-bar {
+                    display: inline-flex;
+                    gap: 6px;
+                    padding: 5px;
+                    background: #edf3f0;
+                    border: 1px solid var(--border-subtle);
+                    border-radius: 10px;
+                    margin-bottom: 24px;
+                    flex-wrap: wrap;
+                }
                 .subtab-trigger, .settings-trigger {
-                    color: var(--text-secondary); 
-                    font-weight: 500; 
-                    font-size: 0.875rem; 
+                    background: transparent;
+                    border: none;
+                    color: var(--text-secondary);
+                    font-weight: 500;
+                    font-size: 0.85rem;
                     cursor: pointer;
-                    padding-bottom: 16px;
-                    margin-bottom: -17px;
-                    border-bottom: 2px solid transparent;
+                    padding: 8px 16px;
+                    border-radius: 7px;
+                    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+                    font-family: inherit;
+                }
+                .subtab-trigger:hover, .settings-trigger:hover {
+                    color: var(--text-primary);
+                    background: rgba(255, 255, 255, 0.55);
                 }
                 .subtab-trigger.active, .settings-trigger.active {
+                    background: var(--bg-surface);
                     color: var(--brand-secondary);
-                    border-bottom-color: var(--brand-secondary);
+                    font-weight: 600;
+                    box-shadow: 0 1px 4px rgba(17, 24, 39, 0.08);
                 }
 
                 .modal-overlay {
@@ -1104,7 +1124,7 @@ export default class extends AbstractView {
                 
                 <!-- FounderSidebar Component -->
                 <aside class="founder-sidebar" id="founderSidebar">
-                    <div style="padding: 32px 24px; border-bottom: 1px solid var(--border-subtle); display:flex; align-items:center; gap:12px; margin-bottom: 16px;">
+                    <div style="padding: 28px 24px; border-bottom: 1px solid var(--border-subtle); display:flex; align-items:center; gap:12px; margin-bottom: 8px;">
                         <svg class="logo-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Funding Easy logo" style="color: var(--brand-secondary);">
                             <path d="M6 4V20H8V13H11C13.21 13 15 11.21 15 9C15 6.79 13.21 5 11 5H6Z" fill="currentColor"/>
                             <path d="M14 12L17 15L22 9" stroke="#48c78e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1114,7 +1134,6 @@ export default class extends AbstractView {
                             <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; font-weight: 700;">Founder OS</div>
                         </div>
                     </div>
-                    &nbsp;
                     <div style="flex: 1; overflow-y: auto; padding-bottom: 24px;">
                         <div class="nav-section-title">Command</div>
                         <a href="#" data-tab="overview" class="founder-nav-btn active">${ICONS.overview} Overview</a>
@@ -1220,15 +1239,11 @@ export default class extends AbstractView {
     }
 
     getHeaderActionButtonHtml() {
-        // When not published and pitch is missing, show explicit upload CTA
-        if (!this.state.published && !this.isPitchComplete()) {
-            return `
-                <button id="headerUploadPitchBtn" class="btn btn-primary" style="font-size:0.875rem; min-height:38px;">Upload Founder Pitch Video</button>
-                <button id="headerPreviewProfileBtn" class="btn btn-ghost" style="font-size:0.875rem; min-height:38px;">Preview Profile</button>`;
-        }
-        // Tab‑specific actions
+        // Tab-specific actions
         if (this.state.activeTab === 'profile') {
-            return `<button id="headerSaveProfileBtn" class="btn btn-ghost" style="font-size:0.875rem; min-height: 38px;">Save &amp; Update Data</button>`;
+            return `
+                <button id="headerSaveProfileBtn" class="btn btn-primary" style="font-size:0.875rem; min-height: 38px;">Save Changes</button>
+                <button id="headerPreviewProfileBtn" class="btn btn-ghost" style="font-size:0.875rem; min-height:38px;">Preview Profile</button>`;
         }
         if (this.state.activeTab === 'documents') {
             return `<button id="headerUploadDocBtn" class="btn btn-primary" style="font-size:0.875rem; min-height: 38px;">+ Upload Document</button>`;
@@ -1236,10 +1251,21 @@ export default class extends AbstractView {
         if (this.state.activeTab === 'meetings') {
             return `<button id="headerCalendarSyncBtn" class="btn btn-secondary" style="font-size:0.875rem; min-height: 38px;">Sync Calendar</button>`;
         }
+        if (this.state.activeTab === 'pitch') {
+            return `<button id="headerPreviewProfileBtn" class="btn btn-ghost" style="font-size:0.875rem; min-height:38px;">Preview Profile</button>`;
+        }
+        // When not published and pitch is missing on command/other views, show explicit upload CTA
+        if (!this.state.published && !this.isPitchComplete()) {
+            return `
+                <button id="headerUploadPitchBtn" class="btn btn-primary" style="font-size:0.875rem; min-height:38px;">Upload Founder Pitch Video</button>
+                <button id="headerPreviewProfileBtn" class="btn btn-ghost" style="font-size:0.875rem; min-height:38px;">Preview Profile</button>`;
+        }
         // Publish / Go live when no pitch blocker
         if (!this.state.published) {
             const hasBlockers = this.getOpenBlockers().length > 0;
-            return `<button id="headerPublishGoLiveBtn" class="btn btn-primary" ${hasBlockers ? 'disabled' : ''} style="font-size:0.875rem; min-height: 38px;${hasBlockers ? ' opacity:0.5; cursor:not-allowed;' : ''}">Publish &amp; Go Live</button>`;
+            return `
+                <button id="headerPublishGoLiveBtn" class="btn btn-primary" ${hasBlockers ? 'disabled' : ''} style="font-size:0.875rem; min-height: 38px;${hasBlockers ? ' opacity:0.5; cursor:not-allowed;' : ''}">Publish &amp; Go Live</button>
+                <button id="headerPreviewProfileBtn" class="btn btn-ghost" style="font-size:0.875rem; min-height:38px;">Preview Profile</button>`;
         }
         // Live state
         return `<span style="background:var(--brand-secondary-soft); border:1px solid var(--brand-secondary); color:var(--brand-secondary); padding:8px 16px; border-radius:4px; font-size:0.875rem; font-weight:600;">System Live &amp; Matching</span>`;
@@ -1360,117 +1386,95 @@ export default class extends AbstractView {
     getReadinessTabHtml() {
         const score = this.getReadinessScore();
         const blockers = this.getOpenBlockers();
-
-        const rowKycStyle = this.state.kycVerified ? 
-            `<span class="status-success">Approved</span>` : 
-            `<span class="status-danger">Unverified</span>`;
-        const rowKycPercent = this.state.kycVerified ? '100%' : '0%';
-
-        const rowProfileStyle = this.isProfileComplete() ?
-            `<span class="status-success">Complete</span>` :
-            `<span class="status-warning">Incomplete</span>`;
-        const rowProfilePercent = this.isProfileComplete() ? '100%' : '60%';
-
-        const rowFinStyle = this.isFinancialsComplete() ?
-            `<span class="status-success">Complete</span>` :
-            `<span class="status-warning">Missing Info</span>`;
-        const rowFinPercent = this.isFinancialsComplete() ? '100%' : '0%';
-
-        const rowRaiseStyle = this.isRaiseComplete() ?
-            `<span class="status-success">Complete</span>` :
-            `<span class="status-warning">Missing Info</span>`;
-        const rowRaisePercent = this.isRaiseComplete() ? '100%' : '0%';
-
-        const rowPitchStyle = this.isPitchComplete() ?
-            `<span class="status-success">Uploaded</span>` :
-            `<span class="status-warning">Missing Pitch</span>`;
-        const rowPitchPercent = this.isPitchComplete() ? '100%' : '0%';
-
         const docStats = this.getMandatoryDocStats();
-        const rowDocStyle = this.isDocsComplete() ?
-            `<span class="status-success">Approved</span>` :
-            `<span class="status-warning">Requires Docs</span>`;
-        const rowDocPercent = `${docStats.percent}%`;
 
-        const blockersListHtml = blockers.map(b => `<li style="margin-bottom:8px; display:inline-flex; align-items:center; gap:8px;">${ICONS.alert} ${b}</li>`).join('');
+        const checklistItems = [
+            {
+                title: '1. Identity & Entity Verification',
+                desc: 'Founder KYC and business entity screening required before publishing.',
+                badge: this.state.kycVerified ? `<span class="status-success">Verified</span>` : `<span class="status-danger">Action Required</span>`,
+                btnLabel: this.state.kycVerified ? 'Settings' : 'Verify KYC',
+                target: 'settings'
+            },
+            {
+                title: '2. Company Profile & Story',
+                desc: 'Core venture details, product tagline, target sector, and founding team.',
+                badge: this.isProfileComplete() ? `<span class="status-success">Complete</span>` : `<span class="status-warning">Incomplete</span>`,
+                btnLabel: this.isProfileComplete() ? 'Edit' : 'Complete',
+                target: 'profile'
+            },
+            {
+                title: '3. Financials & Traction',
+                desc: 'Revenue status, monthly burn rate, runway, and traction highlights.',
+                badge: this.isFinancialsComplete() ? `<span class="status-success">Complete</span>` : `<span class="status-warning">Missing Info</span>`,
+                btnLabel: 'Manage',
+                target: 'profile',
+                subtab: 'financials'
+            },
+            {
+                title: '4. Funding Round Goals',
+                desc: 'Target raise amount, round structure, valuation band, and use of funds.',
+                badge: this.isRaiseComplete() ? `<span class="status-success">Complete</span>` : `<span class="status-warning">Missing Info</span>`,
+                btnLabel: 'Edit',
+                target: 'profile',
+                subtab: 'raise'
+            },
+            {
+                title: '5. 9:16 Video Pitch Upload',
+                desc: 'Vertical founder elevator pitch required for investor feed discovery.',
+                badge: this.isPitchComplete() ? `<span class="status-success">Uploaded</span>` : `<span class="status-warning">Required</span>`,
+                btnLabel: this.isPitchComplete() ? 'Manage' : 'Upload',
+                target: 'pitch'
+            },
+            {
+                title: '6. Diligence Documents Vault',
+                desc: `${docStats.approved} of ${docStats.total} mandatory diligence documents approved.`,
+                badge: this.isDocsComplete() ? `<span class="status-success">Approved</span>` : `<span class="status-warning">${docStats.percent}% Ready</span>`,
+                btnLabel: 'Open Vault',
+                target: 'documents'
+            }
+        ];
 
-        return `
-            <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; overflow:hidden; margin-bottom:32px;">
-                <div class="readiness-row">
-                    <div>
-                        <h4 style="font-weight: 600; font-size: 1rem; margin-bottom: 4px; color:var(--text-primary);">1. Identity & Entity Verification</h4>
-                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin:0;">KYC and AML compliance regulatory screening.</p>
-                    </div>
-                    <div>${rowKycStyle}</div>
-                    <div style="font-size: 0.875rem; color: var(--text-muted);">${rowKycPercent}</div>
-                    <div style="text-align: right;"><button class="btn btn-secondary nav-trigger" data-target="settings">Verify</button></div>
+        const checklistRowsHtml = checklistItems.map(item => `
+            <div class="readiness-row" style="grid-template-columns: minmax(0, 1fr) auto auto; gap: 20px; padding: 18px 24px;">
+                <div>
+                    <h4 style="font-weight: 600; font-size: 0.96rem; margin: 0 0 4px 0; color:var(--text-primary);">${item.title}</h4>
+                    <p style="font-size: 0.84rem; color: var(--text-secondary); margin:0;">${item.desc}</p>
                 </div>
-
-                <div class="readiness-row">
-                    <div>
-                        <h4 style="font-weight: 600; font-size: 1rem; margin-bottom: 4px; color:var(--text-primary);">2. Startup Profile Data</h4>
-                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin:0;">Detailed company context, co-founder story, GTM plans.</p>
-                    </div>
-                    <div>${rowProfileStyle}</div>
-                    <div style="font-size: 0.875rem; color: var(--text-muted);">${rowProfilePercent}</div>
-                    <div style="text-align: right;"><button class="btn btn-secondary nav-trigger" data-target="profile">Edit</button></div>
-                </div>
-
-                <div class="readiness-row">
-                    <div>
-                        <h4 style="font-weight: 600; font-size: 1rem; margin-bottom: 4px; color:var(--text-primary);">3. Financial metrics & Burn</h4>
-                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin:0;">MRR, monthly burn rate, runway months, traction verification.</p>
-                    </div>
-                    <div>${rowFinStyle}</div>
-                    <div style="font-size: 0.875rem; color: var(--text-muted);">${rowFinPercent}</div>
-                    <div style="text-align: right;"><button class="btn btn-secondary nav-trigger" data-target="profile" data-subtab="financials">Manage</button></div>
-                </div>
-
-                <div class="readiness-row">
-                    <div>
-                        <h4 style="font-weight: 600; font-size: 1rem; margin-bottom: 4px; color:var(--text-primary);">4. Funding Round Goals</h4>
-                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin:0;">Round type, target valuation, equity offered, use of funds narrative.</p>
-                    </div>
-                    <div>${rowRaiseStyle}</div>
-                    <div style="font-size: 0.875rem; color: var(--text-muted);">${rowRaisePercent}</div>
-                    <div style="text-align: right;"><button class="btn btn-secondary nav-trigger" data-target="profile" data-subtab="raise">Edit</button></div>
-                </div>
-
-                <div class="readiness-row">
-                    <div>
-                        <h4 style="font-weight: 600; font-size: 1rem; margin-bottom: 4px; color:var(--text-primary);">5. 9:16 Video Pitch Upload</h4>
-                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin:0;">Vertical 3-minute video presentation for match feed discovery.</p>
-                    </div>
-                    <div>${rowPitchStyle}</div>
-                    <div style="font-size: 0.875rem; color: var(--text-muted);">${rowPitchPercent}</div>
-                    <div style="text-align: right;"><button class="btn btn-secondary nav-trigger" data-target="pitch">Upload</button></div>
-                </div>
-
-                <div class="readiness-row">
-                    <div>
-                        <h4 style="font-weight: 600; font-size: 1rem; margin-bottom: 4px; color:var(--text-primary);">6. Diligence Documents Vault</h4>
-                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin:0;">Incorporation papers, Cap table, and verified Financial models.</p>
-                        <p style="font-size:0.875rem; color: var(--text-primary); margin-top:8px; margin-bottom:0;">${docStats.approved} of ${docStats.total} mandatory diligence documents approved</p>
-                    </div>
-                    <div>${rowDocStyle}</div>
-                    <div style="font-size: 0.875rem; color: var(--text-muted);">${rowDocPercent}</div>
-                    <div style="text-align: right;"><button class="btn btn-secondary nav-trigger" data-target="documents">Vault</button></div>
+                <div>${item.badge}</div>
+                <div style="text-align: right;">
+                    <button class="btn btn-secondary nav-trigger" data-target="${item.target}" ${item.subtab ? `data-subtab="${item.subtab}"` : ''} style="font-size: 0.8rem; padding: 7px 14px; min-height: 34px;">${item.btnLabel}</button>
                 </div>
             </div>
+        `).join('');
 
-            <div id="readinessBlockersSection" class="founder-readiness-summary" style="background:var(--bg-surface); padding:32px; border-radius:12px; border:1px solid var(--border-subtle); transition: all 0.5s ease;">
+        const blockersListHtml = blockers.map(b => `<li style="display:inline-flex; align-items:center; gap:8px; color:var(--text-secondary);">${ICONS.alert} <span>${b}</span></li>`).join('');
+
+        return `
+            <div class="founder-card" style="padding: 0; overflow: hidden; margin-bottom: 24px;">
+                <div style="padding: 20px 24px; background: #edf3f0; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <div>
+                        <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin: 0 0 2px 0; font-family: 'Lora', serif;">Launch Readiness Checklist</h3>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">Track every requirement needed before your round goes live to investors.</p>
+                    </div>
+                    <span class="status-${blockers.length === 0 ? 'success' : 'warning'}" style="padding: 5px 12px; font-weight: 600;">${score}% Complete</span>
+                </div>
+                ${checklistRowsHtml}
+            </div>
+
+            <div id="readinessBlockersSection" class="founder-card founder-readiness-summary" style="padding: 28px 32px; margin-bottom: 0; transition: all 0.4s ease;">
                 <div>
-                    <h3 style="font-size:1.25rem; font-weight:500; color:var(--text-primary); margin-bottom:12px; font-family: 'Lora', serif;">Publish Checklist Verification</h3>
-                    <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:16px;">Review the following parameters before taking your startup live to matching algorithms:</p>
-                    <ul style="list-style:none; padding:0; font-size:0.875rem; color:var(--text-primary); display:flex; flex-direction:column; gap:8px;">
-                        ${blockersListHtml || '<li style="display:inline-flex; align-items:center; gap:8px;"><span>✓</span> All parameters approved. Ready to go live!</li>'}
+                    <h3 style="font-size:1.15rem; font-weight:600; color:var(--text-primary); margin: 0 0 8px 0; font-family: 'Lora', serif;">Publish Verification</h3>
+                    <p style="font-size:0.875rem; color:var(--text-secondary); margin: 0 0 16px 0;">Resolve the remaining requirements below to publish your startup for investor discovery.</p>
+                    <ul style="list-style:none; padding:0; margin:0; font-size:0.875rem; color:var(--text-primary); display:flex; flex-direction:column; gap:10px;">
+                        ${blockersListHtml || '<li style="display:inline-flex; align-items:center; gap:8px; color:var(--success); font-weight:600;"><span>✓</span> All launch criteria complete. Ready to publish.</li>'}
                     </ul>
                 </div>
                 <div class="founder-readiness-donut">
-                    <div style="font-size:0.875rem; color:var(--text-muted); margin-bottom:8px;">Readiness Score</div>
-                    ${new DonutChart({percentage: score, size: 150, strokeWidth: 12, colorVar: '--brand-secondary'}).render()}
-                    <button id="publishGoLiveActionBtn" class="btn btn-primary" ${blockers.length > 0 ? 'disabled' : ''} style="width:100%; padding:12px; font-weight:600; margin-top: 16px;${blockers.length > 0 ? ' opacity:0.5; cursor:not-allowed;' : ''}">
-                        ${this.state.published ? 'Published & Live' : 'Go Live to VCs'}
+                    <div style="font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); margin-bottom:10px;">Readiness Score</div>
+                    ${new DonutChart({percentage: score, size: 140, strokeWidth: 12, colorVar: '--brand-secondary'}).render()}
+                    <button id="publishGoLiveActionBtn" class="btn btn-primary" ${blockers.length > 0 ? 'disabled' : ''} style="width:100%; padding:10px 16px; font-weight:600; margin-top: 16px;${blockers.length > 0 ? ' opacity:0.5; cursor:not-allowed;' : ''}">
+                        ${this.state.published ? 'Published & Live' : 'Publish Profile'}
                     </button>
                 </div>
             </div>
@@ -1479,106 +1483,108 @@ export default class extends AbstractView {
 
     getProfileTabHtml() {
         const teamRowsHtml = this.state.company.team.map((t, idx) => `
-            <div class="founder-team-row" style="background:var(--bg-surface-2); padding:16px; border-radius:6px; margin-bottom:12px;">
+            <div class="founder-team-row" style="background:var(--bg-surface-2); padding:14px 16px; border-radius:8px; border:1px solid var(--border-subtle); margin-bottom:10px;">
                 <div style="font-size:0.875rem; font-weight:600; color:var(--text-primary);">${this.escapeHtml(t.name)}</div>
-                <div style="font-size:0.875rem; color:var(--text-secondary);">${this.escapeHtml(t.role)}</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">${this.escapeHtml(t.bio)}</div>
-                <button type="button" class="remove-team-btn" data-index="${idx}" aria-label="Remove ${this.escapeAttr(t.name)}" style="background:transparent; border:none; color:var(--danger); font-size:1.15rem; cursor:pointer;">✕</button>
+                <div style="font-size:0.85rem; color:var(--text-secondary);">${this.escapeHtml(t.role)}</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">${this.escapeHtml(t.bio)}</div>
+                <button type="button" class="remove-team-btn" data-index="${idx}" aria-label="Remove ${this.escapeAttr(t.name)}" style="background:transparent; border:none; color:var(--danger); font-size:1.05rem; cursor:pointer;">✕</button>
             </div>
         `).join('');
 
         return `
-            <div style="display: flex; gap: 24px; margin-bottom: 32px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; flex-wrap: wrap;">
-                <span class="subtab-trigger active" data-subtab="basic">Basic Info</span>
-                <span class="subtab-trigger" data-subtab="team">Founders & Team</span>
-                <span class="subtab-trigger" data-subtab="financials">Financials & Traction</span>
-                <span class="subtab-trigger" data-subtab="raise">Raise Goals & Narrative</span>
+            <div class="founder-subtab-bar" role="tablist">
+                <button type="button" class="subtab-trigger active" data-subtab="basic">Basic Info</button>
+                <button type="button" class="subtab-trigger" data-subtab="team">Founders &amp; Team</button>
+                <button type="button" class="subtab-trigger" data-subtab="financials">Financials &amp; Traction</button>
+                <button type="button" class="subtab-trigger" data-subtab="raise">Raise Goals</button>
             </div>
 
-            <form id="profileForm" style="background: var(--bg-surface); padding: 40px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+            <form id="profileForm" class="founder-card" style="padding: 28px 32px; margin-bottom: 0;">
                 
                 <div id="subtab-basic" class="profile-subtab active">
-                    <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 24px; color:var(--text-primary);">Basic Startup Metrics</h3>
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 4px 0; color:var(--text-primary); font-family: 'Lora', serif;">Company Overview</h3>
+                    <p style="font-size: 0.84rem; color:var(--text-muted); margin: 0 0 22px 0;">Core startup positioning presented to matched investors.</p>
                     <div class="founder-profile-grid">
                         <div>
-                            <label for="profName" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Startup Legal Name</label>
-                            <input type="text" id="profName" value="${this.escapeAttr(this.state.company.name)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profName" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Startup Legal Name</label>
+                            <input type="text" id="profName" value="${this.escapeAttr(this.state.company.name)}" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label for="profHq" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">HQ Location</label>
-                            <input type="text" id="profHq" value="${this.escapeAttr(this.state.company.hq)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profHq" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">HQ Location</label>
+                            <input type="text" id="profHq" value="${this.escapeAttr(this.state.company.hq)}" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div class="founder-span-2">
-                            <label for="profTagline" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Product One-Line Tagline</label>
-                            <input type="text" id="profTagline" value="${this.escapeAttr(this.state.company.tagline)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profTagline" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Product One-Line Tagline</label>
+                            <input type="text" id="profTagline" value="${this.escapeAttr(this.state.company.tagline)}" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label for="profSector" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Target Sector</label>
-                            <input type="text" id="profSector" value="${this.escapeAttr(this.state.company.sector)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profSector" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Target Sector</label>
+                            <input type="text" id="profSector" value="${this.escapeAttr(this.state.company.sector)}" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label for="profStage" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Company Round Stage</label>
-                            <select id="profStage" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profStage" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Company Round Stage</label>
+                            <select id="profStage" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                 <option ${this.state.company.stage === 'Pre-Seed' ? 'selected' : ''}>Pre-Seed</option>
                                 <option ${this.state.company.stage === 'Seed' ? 'selected' : ''}>Seed</option>
                                 <option ${this.state.company.stage === 'Series A' ? 'selected' : ''}>Series A</option>
                             </select>
                         </div>
                         <div class="founder-span-2">
-                            <label for="profUsp" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Unique Value Proposition (USP)</label>
-                            <input type="text" id="profUsp" value="${this.escapeAttr(this.state.company.usp)}" placeholder="What makes you 10x better than others?" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profUsp" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Unique Value Proposition (USP)</label>
+                            <input type="text" id="profUsp" value="${this.escapeAttr(this.state.company.usp)}" placeholder="What makes your product meaningfully stronger?" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div class="founder-span-2">
-                            <label for="profCompetition" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Competitors & Substitutes</label>
-                            <input type="text" id="profCompetition" value="${this.escapeAttr(this.state.company.competition)}" placeholder="Who are your primary competitors?" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profCompetition" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Competitors &amp; Alternatives</label>
+                            <input type="text" id="profCompetition" value="${this.escapeAttr(this.state.company.competition)}" placeholder="Primary market alternatives" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div class="founder-span-2">
-                            <label for="profGtm" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Go-To-Market (GTM) Strategy</label>
-                            <textarea id="profGtm" style="width: 100%; height: 80px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize:none;">${this.escapeHtml(this.state.company.gtm)}</textarea>
+                            <label for="profGtm" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Go-To-Market (GTM) Strategy</label>
+                            <textarea id="profGtm" style="width: 100%; height: 84px; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize:none;">${this.escapeHtml(this.state.company.gtm)}</textarea>
                         </div>
                     </div>
                 </div>
 
                 <div id="subtab-team" class="profile-subtab">
-                    <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 12px; color:var(--text-primary);">Founder Story & Team Structure</h3>
-                    <p style="font-size: 0.875rem; color:var(--text-secondary); margin-bottom:24px;">Highlight your background, drive, and co-founders.</p>
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 4px 0; color:var(--text-primary); font-family: 'Lora', serif;">Founders &amp; Leadership</h3>
+                    <p style="font-size: 0.84rem; color:var(--text-muted); margin: 0 0 22px 0;">Highlight founding background, domain expertise, and leadership roles.</p>
                     
-                    <div style="margin-bottom: 32px;">
-                        <label for="profStory" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">The Founder Story & Origin</label>
-                        <textarea id="profStory" style="width: 100%; height: 120px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.company.story)}</textarea>
+                    <div style="margin-bottom: 24px;">
+                        <label for="profStory" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Founder Story &amp; Origin</label>
+                        <textarea id="profStory" style="width: 100%; height: 110px; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.company.story)}</textarea>
                     </div>
 
-                    <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:12px;">Active Team Members</h4>
-                    <div id="teamContainer" style="margin-bottom:24px;">
+                    <h4 style="font-weight:600; color:var(--text-primary); margin:0 0 12px 0; font-size:0.95rem;">Active Team Members</h4>
+                    <div id="teamContainer" style="margin-bottom:20px;">
                         ${teamRowsHtml}
                     </div>
 
-                    <div style="background:var(--bg-surface-2); padding:24px; border-radius:8px; border:1px solid var(--border-subtle); margin-top:20px;">
-                        <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:16px; font-size:0.875rem;">+ Add Team Member</h4>
-                        <div class="founder-profile-grid" style="gap:16px; margin-bottom:16px;">
+                    <div style="background:var(--bg-surface-2); padding:20px; border-radius:10px; border:1px solid var(--border-subtle); margin-top:16px;">
+                        <h4 style="font-weight:600; color:var(--text-primary); margin:0 0 14px 0; font-size:0.875rem;">Add Team Member</h4>
+                        <div class="founder-profile-grid" style="gap:14px; margin-bottom:14px;">
                             <div>
-                                <label for="addTeamName" style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px;">Full Name</label>
-                                <input type="text" id="addTeamName" style="width: 100%; padding: 8px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size:0.875rem;">
+                                <label for="addTeamName" style="display: block; font-size: 0.78rem; font-weight:600; color: var(--text-secondary); margin-bottom: 6px;">Full Name</label>
+                                <input type="text" id="addTeamName" style="width: 100%; padding: 9px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size:0.875rem;">
                             </div>
                             <div>
-                                <label for="addTeamRole" style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px;">Role / Title</label>
-                                <input type="text" id="addTeamRole" style="width: 100%; padding: 8px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size:0.875rem;">
+                                <label for="addTeamRole" style="display: block; font-size: 0.78rem; font-weight:600; color: var(--text-secondary); margin-bottom: 6px;">Role / Title</label>
+                                <input type="text" id="addTeamRole" style="width: 100%; padding: 9px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size:0.875rem;">
                             </div>
                         </div>
-                        <div style="margin-bottom:16px;">
-                            <label for="addTeamBio" style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px;">Short Bio / Pedigree</label>
-                            <input type="text" id="addTeamBio" placeholder="e.g. Ex-Google, Stanford CS, 2x founder" style="width: 100%; padding: 8px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size:0.875rem;">
+                        <div style="margin-bottom:14px;">
+                            <label for="addTeamBio" style="display: block; font-size: 0.78rem; font-weight:600; color: var(--text-secondary); margin-bottom: 6px;">Background Summary</label>
+                            <input type="text" id="addTeamBio" placeholder="e.g. Ex-FinTech engineering lead, 2x founder" style="width: 100%; padding: 9px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size:0.875rem;">
                         </div>
-                        <button type="button" id="addTeamActionBtn" class="btn btn-secondary" style="font-size:0.875rem;">Add Co-founder / Executive</button>
+                        <button type="button" id="addTeamActionBtn" class="btn btn-secondary" style="font-size:0.85rem;">Add Member</button>
                     </div>
                 </div>
 
                 <div id="subtab-financials" class="profile-subtab">
-                    <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 24px; color:var(--text-primary);">Financial metrics & Traction</h3>
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 4px 0; color:var(--text-primary); font-family: 'Lora', serif;">Financial Metrics &amp; Traction</h3>
+                    <p style="font-size: 0.84rem; color:var(--text-muted); margin: 0 0 22px 0;">Provide accurate revenue, burn, and runway figures for investor evaluation.</p>
                     <div class="founder-profile-grid">
                         <div>
-                            <label for="profRevStatus" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Revenue Status <span style="color: var(--danger);">*</span></label>
-                            <select id="profRevStatus" required style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profRevStatus" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Revenue Status <span style="color: var(--danger);">*</span></label>
+                            <select id="profRevStatus" required style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                 <option value="">Select Status...</option>
                                 <option value="Pre-revenue" ${this.state.financials.status === 'Pre-revenue' ? 'selected' : ''}>Pre-revenue</option>
                                 <option value="Paid Pilots" ${this.state.financials.status === 'Paid Pilots' ? 'selected' : ''}>Paid Pilots</option>
@@ -1587,61 +1593,62 @@ export default class extends AbstractView {
                             </select>
                         </div>
                         <div>
-                            <label for="profMrr" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Monthly Recurring Revenue (MRR) <span style="color: var(--danger);">*</span></label>
-                            <input id="profMrr" required type="text" value="${this.escapeAttr(this.state.financials.mrr)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profMrr" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Monthly Recurring Revenue (MRR) <span style="color: var(--danger);">*</span></label>
+                            <input id="profMrr" required type="text" value="${this.escapeAttr(this.state.financials.mrr)}" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label for="profBurn" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Monthly Burn Rate <span style="color: var(--danger);">*</span></label>
-                            <input id="profBurn" required type="text" value="${this.escapeAttr(this.state.financials.burn)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profBurn" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Monthly Burn Rate <span style="color: var(--danger);">*</span></label>
+                            <input id="profBurn" required type="text" value="${this.escapeAttr(this.state.financials.burn)}" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label for="profRunway" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Runway Estimate (Months)</label>
-                            <input id="profRunway" type="number" value="${this.escapeAttr(this.state.financials.runway)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profRunway" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Runway Estimate (Months)</label>
+                            <input id="profRunway" type="number" value="${this.escapeAttr(this.state.financials.runway)}" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div class="founder-span-2">
-                            <label for="profTraction" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Traction Proof & Customer Growth Metrics</label>
-                            <textarea id="profTraction" style="width: 100%; height: 100px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.financials.traction)}</textarea>
+                            <label for="profTraction" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Traction &amp; Customer Growth Summary</label>
+                            <textarea id="profTraction" style="width: 100%; height: 96px; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.financials.traction)}</textarea>
                         </div>
                     </div>
                 </div>
 
                 <div id="subtab-raise" class="profile-subtab">
-                    <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 24px; color:var(--text-primary);">Raise Details & Growth Roadmap</h3>
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 4px 0; color:var(--text-primary); font-family: 'Lora', serif;">Raise Details &amp; Growth Plan</h3>
+                    <p style="font-size: 0.84rem; color:var(--text-muted); margin: 0 0 22px 0;">Define your capital target, round structure, and deployment plan.</p>
                     <div class="founder-profile-grid">
                         <div>
-                            <label for="profRaiseTarget" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Target Round Amount <span style="color: var(--danger);">*</span></label>
-                            <input id="profRaiseTarget" required type="text" value="${this.escapeAttr(this.state.raise.target)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profRaiseTarget" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Target Round Amount <span style="color: var(--danger);">*</span></label>
+                            <input id="profRaiseTarget" required type="text" value="${this.escapeAttr(this.state.raise.target)}" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label for="profRaiseType" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Round Structuring</label>
-                            <select id="profRaiseType" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profRaiseType" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Round Stage</label>
+                            <select id="profRaiseType" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                 <option ${this.state.raise.roundType === 'Pre-Seed' ? 'selected' : ''}>Pre-Seed</option>
                                 <option ${this.state.raise.roundType === 'Seed' ? 'selected' : ''}>Seed</option>
                                 <option ${this.state.raise.roundType === 'Series A' ? 'selected' : ''}>Series A</option>
                             </select>
                         </div>
                         <div>
-                            <label for="profValuation" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Pre-money Valuation Range</label>
-                            <input id="profValuation" type="text" value="${this.escapeAttr(this.state.raise.valuation)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profValuation" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Pre-Money Valuation</label>
+                            <input id="profValuation" type="text" value="${this.escapeAttr(this.state.raise.valuation)}" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div>
-                            <label for="profEquity" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Equity Offered</label>
-                            <input id="profEquity" type="text" value="${this.escapeAttr(this.state.raise.equity)}" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            <label for="profEquity" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Equity Offered</label>
+                            <input id="profEquity" type="text" value="${this.escapeAttr(this.state.raise.equity)}" style="width: 100%; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                         </div>
                         <div class="founder-span-2">
-                            <label for="profUseOfFunds" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Detailed Use of Funds</label>
-                            <textarea id="profUseOfFunds" style="width: 100%; height: 80px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.raise.useOfFunds)}</textarea>
+                            <label for="profUseOfFunds" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Use of Funds</label>
+                            <textarea id="profUseOfFunds" style="width: 100%; height: 80px; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.raise.useOfFunds)}</textarea>
                         </div>
                         <div class="founder-span-2">
-                            <label for="profRaiseNarrative" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Milestone Growth Narrative</label>
-                            <textarea id="profRaiseNarrative" placeholder="What milestones will this raise unlock over the next 18 months?" style="width: 100%; height: 100px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.raise.narrative)}</textarea>
+                            <label for="profRaiseNarrative" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Milestone Growth Narrative</label>
+                            <textarea id="profRaiseNarrative" placeholder="Key milestones unlocked over the next 18 months" style="width: 100%; height: 96px; padding: 11px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none;">${this.escapeHtml(this.state.raise.narrative)}</textarea>
                         </div>
                     </div>
                 </div>
 
-                <div style="display: flex; justify-content: flex-end; gap: 16px; border-top:1px solid var(--divider); padding-top:24px; margin-top:24px; flex-wrap: wrap;">
-                    <button type="button" id="saveDraftProfileBtn" class="btn btn-secondary" style="padding: 10px 24px; min-height: 40px;">Save Draft</button>
-                    <button type="submit" class="btn btn-primary" style="padding: 10px 24px; min-height: 40px;">Save & Validate Details</button>
+                <div style="display: flex; justify-content: flex-end; gap: 12px; border-top:1px solid var(--divider); padding-top:20px; margin-top:24px; flex-wrap: wrap;">
+                    <button type="button" id="saveDraftProfileBtn" class="btn btn-secondary" style="padding: 10px 22px; min-height: 40px;">Save Draft</button>
+                    <button type="submit" class="btn btn-primary" style="padding: 10px 22px; min-height: 40px;">Save &amp; Validate</button>
                 </div>
             </form>
         `;
@@ -1651,138 +1658,104 @@ export default class extends AbstractView {
         const hasPitch = !!this.state.pitch.videoFile;
 
         const uploadStateView = !hasPitch ? `
-            <div class="founder-card founder-pitch-grid" style="padding: 32px; margin-bottom: 32px;">
+            <div class="founder-card founder-pitch-grid" style="padding: 28px 32px; margin-bottom: 24px;">
                 <div>
-                    <h3 style="font-size: 1.3rem; font-weight: 600; margin-bottom: 8px; color: var(--text-primary); font-family: 'Lora', serif;">Upload Pitch Video</h3>
-                    <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 24px; line-height: 1.5;">Upload a required 9:16 founder elevator pitch video to publish your profile for investor discovery. This video is <strong>only</strong> visible to matched investors who have passed the double opt-in phase.</p>
+                    <h3 style="font-size: 1.2rem; font-weight: 600; margin: 0 0 8px 0; color: var(--text-primary); font-family: 'Lora', serif;">Upload 9:16 Elevator Pitch</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.875rem; margin: 0 0 20px 0; line-height: 1.5;">Upload your vertical founder pitch video. Uploaded videos remain unlisted until your KYC verification and profile are published to the investor feed.</p>
                     
-                    <div id="pitchUploadCard" style="border: 2px dashed var(--border-subtle); background: var(--bg-base); padding: 32px; border-radius: 12px; text-align: center; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--brand-secondary)'" onmouseout="this.style.borderColor='var(--border-subtle)'">
+                    <div id="pitchUploadCard" style="border: 2px dashed var(--border-subtle); background: var(--bg-base); padding: 28px; border-radius: 12px; text-align: center; cursor: pointer; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--brand-secondary)'" onmouseout="this.style.borderColor='var(--border-subtle)'">
                         <input type="file" id="pitchVideoUploader" style="display: none;" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" aria-label="Upload founder pitch video">
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--brand-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 12px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                        <h4 style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin: 0 0 4px 0;">Drag & drop video here</h4>
-                        <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0 0 16px 0;">or click to browse local files</p>
-                        <button id="browseVideoBtn" type="button" class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 14px; min-height: 32px;">Browse Files</button>
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--brand-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 10px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <h4 style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary); margin: 0 0 4px 0;">Drag &amp; drop your vertical pitch</h4>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 14px 0;">MP4, MOV, or WebM · Under 3 minutes · Max 500MB</p>
+                        <button id="browseVideoBtn" type="button" class="btn btn-secondary" style="font-size: 0.82rem; padding: 7px 16px; min-height: 34px;">Browse Files</button>
                     </div>
-                    <div id="pitchUploadError" role="alert" style="display: none; margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: var(--danger-soft); border: 1px solid var(--danger); color: #f5b5b5; font-size: 0.82rem; font-weight: 500;"></div>
-                    
-                    <div style="display: flex; gap: 24px; margin-top: 20px; font-size: 0.75rem; color: var(--text-muted); flex-wrap: wrap;">
-                        <div><strong>Formats:</strong> MP4, MOV, WebM (9:16 vertical)</div>
-                        <div><strong>Duration:</strong> &lt; 3 mins</div>
-                        <div><strong>Max Size:</strong> 500MB</div>
-                    </div>
+                    <div id="pitchUploadError" role="alert" style="display: none; margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); font-size: 0.82rem; font-weight: 500;"></div>
                 </div>
                 <div class="founder-pitch-preview-pane">
-                    <div style="width: 130px; height: 210px; background: #eef4f1; border: 2px dashed rgba(46,107,89,0.28); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
-                        <span style="font-size: 0.65rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Preview</span>
+                    <div style="width: 132px; height: 224px; background: #eef4f1; border: 2px dashed rgba(46,107,89,0.28); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+                        <span style="font-size: 0.68rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">9:16 Frame</span>
                     </div>
-                    <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 12px; font-weight: 500;">No video uploaded yet</span>
+                    <span style="font-size: 0.78rem; color: var(--text-muted); margin-top: 12px; font-weight: 500;">No video uploaded yet</span>
                 </div>
             </div>
         ` : `
-            <div class="founder-pitch-uploaded-grid">
+            <div class="founder-pitch-uploaded-grid" style="margin-bottom: 24px;">
                 <div class="founder-card" style="padding:24px; display:flex; flex-direction:column; align-items:center; margin-bottom: 0;">
-                    <div style="position:relative; width:100%; max-width:280px; aspect-ratio:9/16; background:#000; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; border:2px solid var(--brand-secondary); box-shadow:var(--shadow-glow);">
-                        <div id="mockVideoPlayBtn" style="width:64px; height:64px; border-radius:50%; background:rgba(15,107,111,0.9); display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#000; cursor:pointer; z-index:10; border:2px solid #fff;">▶</div>
-                        
-                        <div style="position:absolute; bottom:12px; left:12px; right:12px; z-index:5; background:rgba(0,0,0,0.5); padding:8px; border-radius:6px; display:flex; flex-direction:column; gap:4px;">
-                            <div style="font-size:0.75rem; font-weight:600; color:#fff;">${this.state.company.name} Pitch</div>
-                            <div style="width:100%; height:4px; background:#fff; border-radius:2px; overflow:hidden;">
-                                <div style="width:30%; height:100%; background:var(--brand-secondary);"></div>
-                            </div>
-                            <div style="display:flex; justify-content:space-between; font-size:0.65rem; color:#ccc;">
-                                <span>0:40</span><span>2:15</span>
+                    <div style="position:relative; width:100%; max-width:260px; aspect-ratio:9/16; background:#111827; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; border:2px solid var(--brand-secondary);">
+                        <div id="mockVideoPlayBtn" style="width:60px; height:60px; border-radius:50%; background:var(--brand-secondary); display:flex; align-items:center; justify-content:center; font-size:1.35rem; color:#ffffff; cursor:pointer; z-index:10; border:2px solid #fff;">▶</div>
+                        <div style="position:absolute; bottom:12px; left:12px; right:12px; z-index:5; background:rgba(17,24,39,0.78); padding:8px 10px; border-radius:6px; display:flex; flex-direction:column; gap:4px;">
+                            <div style="font-size:0.75rem; font-weight:600; color:#fff;">${this.escapeHtml(this.state.company.name)} Pitch</div>
+                            <div style="width:100%; height:4px; background:rgba(255,255,255,0.28); border-radius:2px; overflow:hidden;">
+                                <div style="width:30%; height:100%; background:#48c78e;"></div>
                             </div>
                         </div>
                     </div>
                     <div style="margin-top:16px; text-align:center;">
                         <div style="font-weight:600; font-size:0.875rem; color:var(--text-primary);">${this.escapeHtml(this.state.pitch.videoFile.name)}</div>
                         <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">${this.escapeHtml(this.state.pitch.videoFile.size)} • Uploaded ${this.escapeHtml(this.state.pitch.videoFile.date)}</div>
-                        <button id="deletePitchBtn" class="btn btn-secondary" style="margin-top:16px; color:var(--danger); border-color:var(--danger-soft); font-size:0.75rem; padding:6px 12px; min-height: 32px;">Delete Pitch</button>
+                        <button id="deletePitchBtn" class="btn btn-secondary" style="margin-top:14px; color:var(--danger); border-color:var(--danger-soft); font-size:0.78rem; padding:6px 14px; min-height: 32px;">Remove Video</button>
                     </div>
                 </div>
 
-                <div style="display:flex; flex-direction:column; gap:24px;">
+                <div style="display:flex; flex-direction:column; gap:20px;">
                     <div class="founder-card" style="padding:24px; margin-bottom: 0;">
-                        <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:12px;">Cover / Thumbnail Setup</h4>
+                        <h4 style="font-weight:600; color:var(--text-primary); margin:0 0 12px 0;">Thumbnail Frame</h4>
                         <div style="display:flex; gap:12px;">
-                            <div class="thumb-opt ${this.state.pitch.thumbnail === 'mock_cover_1.jpg' ? 'selected' : ''}" data-thumb="mock_cover_1.jpg" style="width:64px; aspect-ratio:9/16; background:#222; border-radius:4px; border:2px solid ${this.state.pitch.thumbnail === 'mock_cover_1.jpg' ? 'var(--brand-secondary)' : 'transparent'}; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.65rem;">Cover 1</div>
-                            <div class="thumb-opt ${this.state.pitch.thumbnail === 'mock_cover_2.jpg' ? 'selected' : ''}" data-thumb="mock_cover_2.jpg" style="width:64px; aspect-ratio:9/16; background:#333; border-radius:4px; border:2px solid ${this.state.pitch.thumbnail === 'mock_cover_2.jpg' ? 'var(--brand-secondary)' : 'transparent'}; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.65rem;">Cover 2</div>
-                            <div class="thumb-opt ${this.state.pitch.thumbnail === 'mock_cover_3.jpg' ? 'selected' : ''}" data-thumb="mock_cover_3.jpg" style="width:64px; aspect-ratio:9/16; background:#444; border-radius:4px; border:2px solid ${this.state.pitch.thumbnail === 'mock_cover_3.jpg' ? 'var(--brand-secondary)' : 'transparent'}; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.65rem;">Cover 3</div>
+                            <div class="thumb-opt ${this.state.pitch.thumbnail === 'mock_cover_1.jpg' ? 'selected' : ''}" data-thumb="mock_cover_1.jpg" style="width:64px; aspect-ratio:9/16; background:#1c4b3d; color:#ffffff; border-radius:6px; border:2px solid ${this.state.pitch.thumbnail === 'mock_cover_1.jpg' ? 'var(--brand-secondary)' : 'transparent'}; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:600;">Cover 1</div>
+                            <div class="thumb-opt ${this.state.pitch.thumbnail === 'mock_cover_2.jpg' ? 'selected' : ''}" data-thumb="mock_cover_2.jpg" style="width:64px; aspect-ratio:9/16; background:#2e6b59; color:#ffffff; border-radius:6px; border:2px solid ${this.state.pitch.thumbnail === 'mock_cover_2.jpg' ? 'var(--brand-secondary)' : 'transparent'}; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:600;">Cover 2</div>
+                            <div class="thumb-opt ${this.state.pitch.thumbnail === 'mock_cover_3.jpg' ? 'selected' : ''}" data-thumb="mock_cover_3.jpg" style="width:64px; aspect-ratio:9/16; background:#374151; color:#ffffff; border-radius:6px; border:2px solid ${this.state.pitch.thumbnail === 'mock_cover_3.jpg' ? 'var(--brand-secondary)' : 'transparent'}; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:600;">Cover 3</div>
                         </div>
                     </div>
 
                     <div class="founder-card" style="padding:24px; flex:1; display:flex; flex-direction:column; margin-bottom: 0;">
-                        <label for="profTranscript" style="font-weight:600; color:var(--text-primary); margin-bottom:12px; display:block;">Auto-generated Audio Transcript</label>
+                        <label for="profTranscript" style="font-weight:600; color:var(--text-primary); margin-bottom:10px; display:block;">Pitch Summary &amp; Transcript</label>
                         <textarea id="profTranscript" style="width: 100%; flex:1; min-height: 120px; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); resize: none; font-size:0.875rem; font-family:inherit; line-height:1.5;">${this.escapeHtml(this.state.pitch.transcript)}</textarea>
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
-                            <span style="font-size:0.75rem; color:var(--text-muted);">Verify and edit transcript for automated search queries.</span>
-                            <button id="saveTranscriptBtn" class="btn btn-secondary" style="font-size:0.75rem; padding:6px 12px; min-height: 32px;">Update Transcript</button>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:12px; flex-wrap:wrap;">
+                            <span style="font-size:0.75rem; color:var(--text-muted);">Shown alongside your pitch in investor review views.</span>
+                            <button id="saveTranscriptBtn" class="btn btn-secondary" style="font-size:0.78rem; padding:6px 14px; min-height: 32px;">Save Transcript</button>
                         </div>
                     </div>
                 </div>
             </div>
         `;
 
-        const checklistPercent = hasPitch ? 100 : 80;
-        const checklistCountText = hasPitch ? '5/5 checklist tasks complete' : '4/5 checklist tasks complete';
-
         return `
-            ${this.getGlobalBannerHtml()}
             ${uploadStateView}
 
-            <div class="founder-pitch-grid" style="align-items: start; margin-top: 32px;">
-                <div class="founder-card" style="margin-bottom: 0; padding: 32px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <h3 style="font-size: 1.15rem; font-weight: 600; color: var(--text-primary); font-family: 'Lora', serif; margin: 0;">Pitch Checklist & Validation</h3>
-                        <span style="font-size: 0.8rem; color: var(--brand-secondary); font-weight: 600;">${checklistCountText}</span>
+            <div class="founder-pitch-grid" style="align-items: start;">
+                <div class="founder-card" style="margin-bottom: 0; padding: 28px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap;">
+                        <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--text-primary); font-family: 'Lora', serif; margin: 0;">Submission Status</h3>
+                        <span class="${hasPitch ? 'status-success' : 'status-warning'}" style="font-weight: 600;">${hasPitch ? 'Video Uploaded' : 'Upload Required'}</span>
                     </div>
-                    <div style="width: 100%; height: 6px; background: rgba(17,24,39,0.10); border-radius: 3px; overflow: hidden; margin-bottom: 24px;">
-                        <div style="width: ${checklistPercent}%; height: 100%; background: var(--brand-secondary); border-radius: 3px;"></div>
-                    </div>
-                    
                     <div style="display: flex; flex-direction: column; gap: 10px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
-                            <span style="font-weight: 500;">Vertical 9:16 video</span>
-                            <span class="badge ${hasPitch ? 'badge-success' : 'badge-danger'}" style="font-size: 9px; padding: 2px 6px;">${hasPitch ? 'Complete' : 'Incomplete'}</span>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.86rem;">
+                            <span style="font-weight: 500; color: var(--text-primary);">Vertical 9:16 video asset</span>
+                            <span class="${hasPitch ? 'status-success' : 'status-danger'}">${hasPitch ? 'Ready' : 'Missing'}</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
-                            <span style="font-weight: 500;">10-second hook</span>
-                            <span class="badge badge-success" style="font-size: 9px; padding: 2px 6px;">Complete</span>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.86rem;">
+                            <span style="font-weight: 500; color: var(--text-primary);">KYC publish eligibility</span>
+                            <span class="${this.state.kycVerified ? 'status-success' : 'status-warning'}">${this.state.kycVerified ? 'Verified' : 'KYC Pending'}</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
-                            <span style="font-weight: 500;">Traction metric</span>
-                            <span class="badge badge-success" style="font-size: 9px; padding: 2px 6px;">Complete</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
-                            <span style="font-weight: 500;">Under 3 minutes</span>
-                            <span class="badge badge-success" style="font-size: 9px; padding: 2px 6px;">Complete</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.875rem;">
-                            <span style="font-weight: 500;">Ask & round fit</span>
-                            <span class="badge badge-success" style="font-size: 9px; padding: 2px 6px;">Complete</span>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.86rem;">
+                            <span style="font-weight: 500; color: var(--text-primary);">Investor feed visibility</span>
+                            <span class="${this.state.published ? 'status-success' : 'status-warning'}">${this.state.published ? 'Live on Feed' : 'Unlisted Draft'}</span>
                         </div>
                     </div>
                 </div>
                 
-                <div class="founder-card" style="margin-bottom: 0; padding: 32px;">
-                    <h3 style="font-size: 1.15rem; font-weight: 600; color: var(--text-primary); font-family: 'Lora', serif; margin: 0 0 16px 0;">Recording Guidelines</h3>
-                    <div style="display: flex; flex-direction: column; gap: 16px;">
-                        <div style="background: #f9fbfa; border: 1px solid var(--border-subtle); padding: 16px; border-radius: 8px;">
-                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
-                                <h4 style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin: 0;">Lighting & Audio</h4>
-                            </div>
-                            <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0 0 8px 0; line-height: 1.4;">Clear audio and framing improve pitch completion and comprehension. Record in a quiet room with light facing you.</p>
-                            <a href="#" style="font-size: 0.7rem; color: var(--brand-secondary); font-weight: 600;">Learn more</a>
+                <div class="founder-card" style="margin-bottom: 0; padding: 28px;">
+                    <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--text-primary); font-family: 'Lora', serif; margin: 0 0 16px 0;">Recording Best Practices</h3>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div style="background: #f9fbfa; border: 1px solid var(--border-subtle); padding: 14px 16px; border-radius: 8px;">
+                            <h4 style="font-size: 0.86rem; font-weight: 600; color: var(--text-primary); margin: 0 0 4px 0;">Clear Hook &amp; Ask</h4>
+                            <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 0; line-height: 1.45;">Open with the core problem, state traction metrics within the first 20 seconds, and close with your round target.</p>
                         </div>
-                        <div style="background: #f9fbfa; border: 1px solid var(--border-subtle); padding: 16px; border-radius: 8px;">
-                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
-                                <h4 style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin: 0;">Deck Synchronization</h4>
-                            </div>
-                            <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0 0 8px 0; line-height: 1.4;">Place visual widgets/charts next to your face; our editor overlays Cap Table summaries automatically.</p>
-                            <a href="#" style="font-size: 0.7rem; color: var(--brand-secondary); font-weight: 600;">Learn more</a>
+                        <div style="background: #f9fbfa; border: 1px solid var(--border-subtle); padding: 14px 16px; border-radius: 8px;">
+                            <h4 style="font-size: 0.86rem; font-weight: 600; color: var(--text-primary); margin: 0 0 4px 0;">Framing &amp; Audio</h4>
+                            <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 0; line-height: 1.45;">Record vertically (9:16) in a quiet, well-lit room under 3 minutes for optimal completion by reviewing investors.</p>
                         </div>
                     </div>
                 </div>
@@ -1791,16 +1764,20 @@ export default class extends AbstractView {
     }
 
     getDocumentsTabHtml() {
+        const totalDocs = this.state.documents.length;
+        const approvedDocs = this.state.documents.filter(d => d.status === 'Approved').length;
+        const sharedDocs = this.state.documents.filter(d => Array.isArray(d.sharedWith) && d.sharedWith.length > 0).length;
+
         const rowsHtml = this.state.documents.map(d => {
             const statusBadge = d.status === 'Approved' ? 
-                `<span class="badge badge-success">Approved</span>` : 
-                `<span class="badge badge-warning">Pending Review</span>`;
+                `<span class="status-success">Approved</span>` : 
+                `<span class="status-warning">Pending Review</span>`;
                 
             const matchedDeals = this.state.pipeline.filter(deal => deal.stage !== 'Closed Lost');
             const shareCheckboxesHtml = matchedDeals.map(deal => {
                 const isShared = d.sharedWith.includes(deal.investor);
                 return `
-                    <label style="display:flex; align-items:center; gap:8px; font-size:0.75rem; color:var(--text-primary); padding:6px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.02); cursor:pointer; width: 100%; transition: background 0.2s;" onmouseover="this.style.background='var(--bg-hover)';" onmouseout="this.style.background='transparent';">
+                    <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--text-primary); padding:6px 10px; border-radius:6px; cursor:pointer; width: 100%; transition: background 0.15s;" onmouseover="this.style.background='#edf3f0';" onmouseout="this.style.background='transparent';">
                         <input type="checkbox" class="doc-share-toggle" data-doc-id="${d.id}" data-investor="${deal.investor}" ${isShared ? 'checked' : ''} style="accent-color: var(--brand-secondary); cursor: pointer; width: 14px; height: 14px;">
                         <span>${deal.investor}</span>
                     </label>
@@ -1809,16 +1786,15 @@ export default class extends AbstractView {
 
             const sharedCount = d.sharedWith.length;
             const accessTriggerHtml = sharedCount === 0 ? `
-                <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; color:var(--text-muted); background:var(--bg-surface-2); border:1px solid var(--border-subtle); padding:6px 12px; border-radius:6px; font-weight:500; min-height:32px; transition: border-color 0.2s, background 0.2s;" onmouseover="this.style.borderColor='rgba(15, 107, 111, 0.3)'; this.style.background='var(--bg-hover)';" onmouseout="this.style.borderColor='var(--border-subtle)'; this.style.background='var(--bg-surface-2)';">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.6;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                    <span>Private (No Access)</span>
-                    <span style="font-size: 8px; color: var(--text-muted); opacity: 0.5; margin-left: 2px;">▼</span>
+                <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; color:var(--text-muted); background:var(--bg-surface-2); border:1px solid var(--border-subtle); padding:6px 12px; border-radius:6px; font-weight:500; min-height:32px;">
+                    ${ICONS.lock}
+                    <span>Private</span>
+                    <span style="font-size: 9px; color: var(--text-muted); opacity: 0.6;">▼</span>
                 </div>
             ` : `
-                <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; color:var(--brand-secondary); background:var(--brand-secondary-soft); border:1px solid rgba(15, 107, 111, 0.2); padding:6px 12px; border-radius:6px; font-weight:600; min-height:32px; transition: border-color 0.2s, background 0.2s;" onmouseover="this.style.borderColor='rgba(15, 107, 111, 0.4)'; this.style.background='rgba(15, 107, 111, 0.12)';" onmouseout="this.style.borderColor='rgba(15, 107, 111, 0.2)'; this.style.background='var(--brand-secondary-soft)';">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                    <span>Shared with ${sharedCount} VC${sharedCount === 1 ? '' : 's'}</span>
-                    <span style="font-size: 8px; color: var(--brand-secondary); opacity: 0.8; margin-left: 2px;">▼</span>
+                <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; color:var(--brand-secondary); background:var(--brand-secondary-soft); border:1px solid rgba(46, 107, 89, 0.25); padding:6px 12px; border-radius:6px; font-weight:600; min-height:32px;">
+                    <span>Shared (${sharedCount} VC${sharedCount === 1 ? '' : 's'})</span>
+                    <span style="font-size: 9px; color: var(--brand-secondary); opacity: 0.8;">▼</span>
                 </div>
             `;
 
@@ -1827,8 +1803,8 @@ export default class extends AbstractView {
                     <summary style="list-style: none; outline: none; cursor: pointer;">
                         ${accessTriggerHtml}
                     </summary>
-                    <div class="access-popover" style="position: absolute; right: 0; top: calc(100% + 8px); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 100; min-width: 220px; box-shadow: var(--shadow-lg);">
-                        <div style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px; letter-spacing: 0.05em;">Investor Access Control</div>
+                    <div class="access-popover" style="position: absolute; right: 0; top: calc(100% + 6px); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px; z-index: 100; min-width: 220px; box-shadow: 0 12px 28px rgba(17,24,39,0.12);">
+                        <div style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px; letter-spacing: 0.05em;">Investor Access Control</div>
                         ${shareCheckboxesHtml || '<span style="font-size:0.75rem; color:var(--text-muted); padding: 4px;">No active matches</span>'}
                     </div>
                 </details>
@@ -1836,38 +1812,50 @@ export default class extends AbstractView {
 
             return `
                 <tr style="border-bottom: 1px solid var(--border-subtle);">
-                    <td style="padding: 16px 24px; font-size: 0.875rem; font-weight: 500; color:var(--text-primary);">📄 ${this.escapeHtml(d.name)} <span style="font-size:0.75rem; color:var(--text-muted); margin-left:4px;">(${this.escapeHtml(d.size)})</span></td>
-                    <td style="padding: 16px 24px; font-size: 0.875rem; color: var(--text-secondary);">${this.escapeHtml(d.category)}</td>
-                    <td style="padding: 16px 24px; font-size: 0.875rem; color: var(--text-secondary);">${this.escapeHtml(d.type)}</td>
-                    <td style="padding: 16px 24px;">${statusBadge}</td>
-                    <td style="padding: 16px 24px;">
-                        ${dropdownMatrixHtml}
-                    </td>
+                    <td style="padding: 16px 20px; font-size: 0.875rem; font-weight: 600; color:var(--text-primary);">${this.escapeHtml(d.name)} <span style="font-size:0.75rem; font-weight:400; color:var(--text-muted); margin-left:4px;">(${this.escapeHtml(d.size)})</span></td>
+                    <td style="padding: 16px 20px; font-size: 0.85rem; color: var(--text-secondary);">${this.escapeHtml(d.category)}</td>
+                    <td style="padding: 16px 20px; font-size: 0.85rem; color: var(--text-secondary);">${this.escapeHtml(d.type)}</td>
+                    <td style="padding: 16px 20px;">${statusBadge}</td>
+                    <td style="padding: 16px 20px;">${dropdownMatrixHtml}</td>
                 </tr>
             `;
         }).join('');
 
         return `
-            ${this.getGlobalBannerHtml()}
-            <div class="file-upload-card" id="docDropZone" style="background: linear-gradient(135deg, var(--bg-surface) 0%, rgba(15, 107, 111, 0.04) 100%); border: 1px dashed rgba(15, 107, 111, 0.3); padding: 48px; border-radius: 16px; text-align: center; margin-bottom: 32px; transition: border-color 0.2s, background 0.2s; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);" onmouseover="this.style.borderColor='var(--brand-secondary)'; this.style.background='linear-gradient(135deg, var(--bg-surface) 0%, rgba(15, 107, 111, 0.08) 100%)';" onmouseout="this.style.borderColor='rgba(15, 107, 111, 0.3)'; this.style.background='linear-gradient(135deg, var(--bg-surface) 0%, rgba(15, 107, 111, 0.04) 100%)';">
-                <div style="width: 48px; height: 48px; border-radius: 12px; background: var(--brand-secondary-soft); display: flex; align-items: center; justify-content: center; color: var(--brand-secondary); border: 1px solid rgba(15, 107, 111, 0.2); margin-bottom: 4px;">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <div class="founder-kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 24px;">
+                <div class="founder-kpi-card" style="cursor: default;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Vault Files</span>
+                    <span style="font-size: 1.65rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums;">${totalDocs}</span>
                 </div>
-                <h4 style="font-size:1.15rem; font-weight:600; color:var(--text-primary); margin:0;">Upload Diligence Files to Vault</h4>
-                <p style="font-size:0.875rem; color:var(--text-secondary); margin:0; max-width: 480px; line-height: 1.5;">Drag & drop your files here, or click to browse. Supported formats: PDF, XLSX, CSV, ZIP. Max file size 100MB.</p>
-                <input type="file" id="vaultDocUploader" style="display:none;" accept=".pdf,.xlsx,.csv,.zip" aria-label="Upload diligence vault document">
-                <button type="button" id="browseVaultBtn" class="btn btn-secondary" style="min-height: 40px; margin-top: 8px;">Select Files</button>
+                <div class="founder-kpi-card" style="cursor: default;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Verified Documents</span>
+                    <span style="font-size: 1.65rem; font-weight: 700; color: var(--success); font-variant-numeric: tabular-nums;">${approvedDocs}</span>
+                </div>
+                <div class="founder-kpi-card" style="cursor: default;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Actively Shared</span>
+                    <span style="font-size: 1.65rem; font-weight: 700; color: var(--brand-secondary); font-variant-numeric: tabular-nums;">${sharedDocs}</span>
+                </div>
             </div>
 
-            <div class="founder-table-wrap" style="background: var(--bg-surface); border-radius: 12px; border: 1px solid var(--border-subtle);">
+            <div class="file-upload-card" id="docDropZone" style="background: var(--bg-surface); border: 1.5px dashed rgba(46, 107, 89, 0.35); padding: 28px 24px; border-radius: 14px; text-align: center; margin-bottom: 24px; transition: border-color 0.2s, background 0.2s; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px;" onmouseover="this.style.borderColor='var(--brand-secondary)'; this.style.background='#f9fbfa';" onmouseout="this.style.borderColor='rgba(46, 107, 89, 0.35)'; this.style.background='var(--bg-surface)';">
+                <div style="width: 42px; height: 42px; border-radius: 10px; background: var(--brand-secondary-soft); display: flex; align-items: center; justify-content: center; color: var(--brand-secondary); margin-bottom: 4px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                </div>
+                <h4 style="font-size:1rem; font-weight:600; color:var(--text-primary); margin:0;">Upload Diligence Documents</h4>
+                <p style="font-size:0.84rem; color:var(--text-secondary); margin:0; max-width: 460px;">Supported formats: PDF, XLSX, CSV, or ZIP up to 100MB.</p>
+                <input type="file" id="vaultDocUploader" style="display:none;" accept=".pdf,.xlsx,.csv,.zip" aria-label="Upload diligence vault document">
+                <button type="button" id="browseVaultBtn" class="btn btn-secondary" style="min-height: 36px; margin-top: 6px; padding: 7px 16px; font-size: 0.84rem;">Select File</button>
+            </div>
+
+            <div class="founder-table-wrap founder-card" style="padding: 0; overflow-x: auto; margin-bottom: 0;">
                 <table style="width: 100%; min-width: 640px; text-align: left; border-collapse: collapse;">
                     <thead>
-                        <tr style="border-bottom: 1px solid var(--border-subtle); background: var(--bg-hover);">
-                            <th style="padding: 16px 24px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Document Name</th>
-                            <th style="padding: 16px 24px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Category</th>
-                            <th style="padding: 16px 24px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Requirements</th>
-                            <th style="padding: 16px 24px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Verification</th>
-                            <th style="padding: 16px 24px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Secure Sharing Access Controls</th>
+                        <tr style="border-bottom: 1px solid var(--border-subtle); background: #edf3f0;">
+                            <th style="padding: 14px 20px; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em;">Document</th>
+                            <th style="padding: 14px 20px; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em;">Category</th>
+                            <th style="padding: 14px 20px; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em;">Requirement</th>
+                            <th style="padding: 14px 20px; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em;">Verification</th>
+                            <th style="padding: 14px 20px; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em;">Investor Access</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1891,158 +1879,141 @@ export default class extends AbstractView {
         };
 
         const blockers = this.getOpenBlockers();
-        let pipelineAlertHtml = '';
-        if (!this.state.published) {
-            const hasBlockers = blockers.length > 0;
-            const alertText = hasBlockers ? 
-                `Publishing Blocked: ${blockers[0]}. Complete all checklist items to unlock investor matchmaking.` : 
-                `Startup profile is ready to go live. Publish now to launch matched investor loops.`;
-            const alertBg = hasBlockers ? 'rgba(183, 80, 80, 0.1)' : 'rgba(63, 138, 87, 0.1)';
-            const alertBorder = hasBlockers ? 'var(--danger)' : 'var(--success)';
-            const alertColor = hasBlockers ? 'var(--danger)' : 'var(--success)';
-            const btnText = hasBlockers ? 'Complete Checklist' : 'Publish Profile';
-            
-            pipelineAlertHtml = `
-                <div style="background: ${alertBg}; border: 1px solid ${alertBorder}; color: var(--text-primary); padding: 12px 20px; border-radius: 8px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 0.85rem;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="color: ${alertColor}; font-weight: 700;">●</span>
-                        <span>${alertText}</span>
-                    </div>
-                    <button class="btn btn-primary nav-trigger" data-target="readiness" style="font-size: 0.75rem; padding: 6px 12px; height: 28px; min-height: 28px; background: ${hasBlockers ? 'var(--brand-secondary)' : 'var(--success)'}; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">${btnText}</button>
+        const activePipeline = this.state.pipeline.filter(d => d.stage !== 'Closed Lost');
+        const diligenceCount = activePipeline.filter(d => d.stage === 'Diligence').length;
+        const totalPipelineVal = activePipeline.reduce((sum, d) => sum + parseAmount(d.potentialAmount), 0);
+
+        const coordinationNotice = !this.state.published ? `
+            <div style="background: #edf3f0; border: 1px solid var(--border-subtle); border-left: 4px solid var(--brand-secondary); color: var(--text-primary); padding: 14px 20px; border-radius: 10px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.85rem;">
+                <div>
+                    <strong style="color: var(--brand-secondary);">Draft Preview:</strong>
+                    <span style="color: var(--text-secondary); margin-left: 4px;">${blockers.length > 0 ? `Resolve ${blockers.length} readiness item${blockers.length === 1 ? '' : 's'} to unlock live investor matchmaking.` : 'All checks passed. Your startup is ready to publish.'}</span>
                 </div>
-            `;
-        } else {
-            pipelineAlertHtml = `
-                <div style="background: rgba(200, 164, 93, 0.1); border: 1px solid rgba(200, 164, 93, 0.3); color: var(--text-primary); padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-size: 0.9rem;">
-                    <span style="color: var(--accent); font-weight: 700; font-size: 1.2rem;">ℹ</span>
-                    <span><strong>Double Opt-In Required:</strong> Investors are reviewing your anonymous profile. You must explicitly approve requests before contact information is shared.</span>
-                </div>
-            `;
-        }
+                <button class="btn btn-secondary nav-trigger" data-target="readiness" style="font-size: 0.78rem; padding: 6px 14px; min-height: 32px;">View Readiness</button>
+            </div>
+        ` : `
+            <div style="background: var(--brand-secondary-soft); border: 1px solid rgba(46, 107, 89, 0.28); color: var(--text-primary); padding: 14px 20px; border-radius: 10px; margin-bottom: 24px; font-size: 0.85rem;">
+                <strong style="color: var(--brand-secondary);">Platform-Coordinated Opt-In:</strong>
+                <span style="color: var(--text-secondary); margin-left: 4px;">Investors review your verified profile privately. Introductions and vault sharing proceed only after explicit mutual approval.</span>
+            </div>
+        `;
 
         const stages = ['Matched', 'Requested Intro', 'Intro Approved', 'Meeting Scheduled', 'Diligence', 'Closed Won', 'Closed Lost'];
-        const stageColumnsHtml = stages.map(stage => {
+        const visibleStages = stages.filter(stage => this.state.pipeline.some(d => d.stage === stage));
+        const stageColumnsHtml = visibleStages.map(stage => {
             const deals = this.state.pipeline.filter(d => d.stage === stage);
             const totalVal = deals.reduce((sum, d) => sum + parseAmount(d.potentialAmount), 0);
             const totalPotentialStr = totalVal > 0 ? formatAmount(totalVal) : '';
-            const highUrgencyCount = deals.filter(d => d.urgency === 'high').length;
 
             const cardsHtml = deals.map(d => {
-                const actionButtonText = d.nextAction;
                 const isActionable = d.urgency === 'high';
                 const actionBtnClass = isActionable ? 'btn-primary' : 'btn-secondary';
-                const actionBtnStyle = isActionable 
-                    ? 'flex: 1; font-size: 0.75rem; font-weight: 600; min-height: 32px; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer;' 
-                    : 'flex: 1; font-size: 0.75rem; font-weight: 500; min-height: 32px; padding: 6px 12px; border: 1px solid var(--border-subtle); border-radius: 6px; cursor: pointer; opacity: 0.75;';
-
-                const actionRowHtml = `
-                    <div class="task-card-inline-actions">
-                        <button class="deal-action-trigger-btn btn ${actionBtnClass}" data-deal-id="${d.id}" style="${actionBtnStyle}">
-                            ${actionButtonText}
-                        </button>
-                        <button class="view-deal-details-btn btn btn-secondary" data-deal-id="${d.id}" title="View Details & Vault" style="width: 32px; height: 32px; min-height: 32px; min-width: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border-color: var(--border-subtle); background: var(--bg-base); cursor: pointer; flex-shrink: 0;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        </button>
-                    </div>
-                `;
 
                 return `
-                    <div class="investor-card" style="background: var(--bg-surface-2); border: 1px solid var(--border-subtle); padding: 16px; border-radius: 12px; border-top: 2px solid ${stage === 'Closed Won' ? 'var(--success)' : stage === 'Closed Lost' ? 'var(--danger)' : 'var(--border-subtle)'}; box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px;">
-                            <h4 style="font-size: 0.9rem; font-weight: 600; color:var(--text-primary); margin:0;">${d.investor}</h4>
-                            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary); white-space: nowrap;">${d.potentialAmount}</span>
+                    <div class="investor-card" style="background: #f9fbfa; border: 1px solid var(--border-subtle); padding: 16px; border-radius: 10px; border-top: 2px solid ${stage === 'Closed Won' ? 'var(--success)' : stage === 'Closed Lost' ? 'var(--danger)' : 'var(--brand-secondary)'};">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 8px;">
+                            <h4 style="font-size: 0.92rem; font-weight: 600; color:var(--text-primary); margin:0;">${this.escapeHtml(d.investor)}</h4>
+                            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; font-variant-numeric: tabular-nums;">${this.escapeHtml(d.potentialAmount)}</span>
                         </div>
                         
                         <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
-                            <span style="font-size: 0.65rem; font-weight: 700; color: var(--brand-secondary); background: var(--brand-secondary-soft); border: 1px solid rgba(15, 107, 111, 0.3); padding: 2px 6px; border-radius: 4px;">${d.score}% Fit</span>
-                            <span style="font-size: 0.65rem; font-weight: 500; color: var(--text-muted); background: var(--bg-hover); padding: 2px 6px; border-radius: 4px;">${d.firmType}</span>
+                            <span style="font-size: 0.7rem; font-weight: 600; color: var(--brand-secondary); background: var(--brand-secondary-soft); padding: 2px 8px; border-radius: 4px;">${d.score}% Fit</span>
+                            <span style="font-size: 0.7rem; font-weight: 500; color: var(--text-muted);">${this.escapeHtml(d.firmType)}</span>
                         </div>
  
-                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0 0 12px 0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.8em;">
-                            ${d.notes}
+                        <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 0 0 12px 0; line-height: 1.45;">
+                            ${this.escapeHtml(d.notes)}
                         </p>
  
-                        <div style="font-size: 0.65rem; color: var(--text-muted); margin-bottom: 12px; border-top: 1px solid var(--border-subtle); padding-top: 8px; display: flex; justify-content: space-between; align-items: center;">
-                            <span>🕒 ${d.lastUpdated}</span>
-                            <span>👤 Owner: ${d.owner}</span>
+                        <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 12px; border-top: 1px solid var(--border-subtle); padding-top: 8px;">
+                            Updated ${this.escapeHtml(d.lastUpdated)}
                         </div>
  
-                        ${actionRowHtml}
+                        <div class="task-card-inline-actions">
+                            <button class="deal-action-trigger-btn btn ${actionBtnClass}" data-deal-id="${d.id}" style="flex: 1; font-size: 0.78rem; font-weight: 600; min-height: 34px; padding: 6px 12px; border-radius: 6px;">
+                                ${this.escapeHtml(d.nextAction)}
+                            </button>
+                            <button class="view-deal-details-btn btn btn-secondary" data-deal-id="${d.id}" title="View Details" aria-label="View deal details" style="width: 34px; height: 34px; min-height: 34px; min-width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; flex-shrink: 0;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
 
-            const potentialBadge = totalPotentialStr ? `<span style="font-size:0.7rem; color:var(--text-muted); background:var(--bg-hover); border:1px solid var(--border-subtle); padding:1px 6px; border-radius:3px;">${totalPotentialStr}</span>` : '';
-            const urgencyWarningBadge = highUrgencyCount > 0 ? `<span style="font-size:0.65rem; color:#ef4444; background:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.2); padding:1px 5px; border-radius:3px; font-weight:700; animation: pulse 2s infinite;">Urgent: ${highUrgencyCount}</span>` : '';
+            const potentialBadge = totalPotentialStr ? `<span style="font-size:0.72rem; color:var(--text-secondary); background:var(--bg-surface); border:1px solid var(--border-subtle); padding:2px 8px; border-radius:999px; font-weight:600; font-variant-numeric: tabular-nums;">${totalPotentialStr}</span>` : '';
 
-            let colBorder = 'var(--border-subtle)';
+            let colBorder = 'var(--brand-secondary)';
             if (stage === 'Closed Won') colBorder = 'var(--success)';
             else if (stage === 'Closed Lost') colBorder = 'var(--danger)';
 
-            const colStyle = `background: var(--bg-surface); border: 1px solid var(--border-subtle); border-top: 3px solid ${colBorder}; box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05);`;
-
             return `
-                <div class="kanban-col" style="${colStyle} min-width: 320px; border-radius: 12px; display: flex; flex-direction: column; max-height: 800px;">
-                    <div class="kanban-header" style="padding: 16px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--bg-surface-2); border-top-left-radius: 9px; border-top-right-radius: 9px;">
-                        <div style="display: flex; flex-direction: column; gap: 2px;">
-                            <span style="color:var(--text-primary); font-size:0.875rem; font-weight:600;">${stage}</span>
-                            <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 500;">${deals.length} active deal${deals.length === 1 ? '' : 's'}</span>
+                <div class="kanban-col" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-top: 3px solid ${colBorder}; min-width: 290px; flex: 1; border-radius: 12px; display: flex; flex-direction: column; max-height: 760px;">
+                    <div class="kanban-header" style="padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #edf3f0; border-top-left-radius: 9px; border-top-right-radius: 9px;">
+                        <div>
+                            <div style="color:var(--text-primary); font-size:0.875rem; font-weight:600;">${stage}</div>
+                            <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 500;">${deals.length} investor${deals.length === 1 ? '' : 's'}</div>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            ${potentialBadge}
-                            ${urgencyWarningBadge}
-                        </div>
+                        ${potentialBadge}
                     </div>
-                    <div class="kanban-cards" style="padding: 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px;">
-                        ${cardsHtml || '<div style="text-align:center; padding:48px 0; color:var(--text-muted); font-size:0.75rem; border: 1px dashed var(--border-subtle); border-radius: 8px; background: #f4f7f5;">No deals in this stage.</div>'}
+                    <div class="kanban-cards" style="padding: 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px;">
+                        ${cardsHtml}
                     </div>
                 </div>
             `;
         }).join('');
 
         return `
-            ${pipelineAlertHtml}
-            <style>
-                @keyframes pulse {
-                    0% { transform: scale(1); }
-                    50% { transform: scale(1.05); opacity: 0.8; }
-                    100% { transform: scale(1); }
-                }
-            </style>
+            <div class="founder-kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 20px;">
+                <div class="founder-kpi-card" style="cursor: default;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Active Matches</span>
+                    <span style="font-size: 1.65rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums;">${activePipeline.length}</span>
+                </div>
+                <div class="founder-kpi-card" style="cursor: default;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">In Diligence</span>
+                    <span style="font-size: 1.65rem; font-weight: 700; color: var(--brand-secondary); font-variant-numeric: tabular-nums;">${diligenceCount}</span>
+                </div>
+                <div class="founder-kpi-card" style="cursor: default;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Indicated Capital</span>
+                    <span style="font-size: 1.65rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums;">${formatAmount(totalPipelineVal)}</span>
+                </div>
+            </div>
+
+            ${coordinationNotice}
+
             <div class="kanban-board">
-                ${stageColumnsHtml}
+                ${stageColumnsHtml || '<div class="founder-card" style="width:100%; text-align:center; padding:48px; color:var(--text-muted);">No active investor matches yet.</div>'}
             </div>
         `;
     }
 
     getMeetingsTabHtml() {
-        const hasMeetings = this.state.meetings.length > 0;
         const listHtml = this.state.meetings.map(m => {
             const checklistHtml = m.deliverables.map((d, idx) => `
-                <label style="display:flex; align-items:center; gap:12px; padding:12px 16px; background: #f9fbfa; border: 1px solid rgba(17,24,39,0.08); border-radius: 8px; margin-bottom: 10px; cursor:pointer; transition: all 0.2s ease;" onmouseover="this.style.background='#edf3f0'; this.style.borderColor='rgba(46,107,89,0.25)';" onmouseout="this.style.background='#f9fbfa'; this.style.borderColor='rgba(17,24,39,0.08)';">
+                <label style="display:flex; align-items:center; gap:12px; padding:11px 14px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; margin-bottom: 8px; cursor:pointer; transition: background 0.15s;" onmouseover="this.style.background='#edf3f0';" onmouseout="this.style.background='#f9fbfa';">
                     <input type="checkbox" class="deliverable-check" data-meet-id="${m.id}" data-idx="${idx}" ${d.done ? 'checked' : ''} style="width: 16px; height: 16px; accent-color: var(--brand-secondary); cursor: pointer;">
-                    <span style="font-size:0.875rem; font-weight:500; color:var(--text-primary); ${d.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${d.task}</span>
+                    <span style="font-size:0.86rem; font-weight:500; color:var(--text-primary); ${d.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${this.escapeHtml(d.task)}</span>
                 </label>
             `).join('');
 
             return `
-                <div class="founder-meeting-grid" style="background:var(--bg-surface); border:1px solid rgba(17, 24, 39, 0.09); border-radius:18px; padding:32px; margin-bottom:32px; box-shadow: 0 4px 18px rgba(17, 24, 39, 0.045);">
+                <div class="founder-card founder-meeting-grid" style="padding:28px; margin-bottom:24px;">
                     <div>
-                        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap;">
-                            <span class="badge badge-success">${m.status}</span>
-                            <span style="font-size:0.875rem; color:var(--text-muted);">${m.date}</span>
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+                            <span class="status-success">${this.escapeHtml(m.status)}</span>
+                            <span style="font-size:0.85rem; color:var(--text-muted); font-weight:500;">${this.escapeHtml(m.date)}</span>
                         </div>
-                        <h3 style="font-size:1.25rem; font-weight:600; color:var(--text-primary); margin-bottom:8px;">${m.title}</h3>
-                        <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:20px;">${m.notes || 'No notes prep logged yet.'}</p>
+                        <h3 style="font-size:1.2rem; font-weight:600; color:var(--text-primary); margin: 0 0 8px 0; font-family:'Lora', serif;">${this.escapeHtml(m.title)}</h3>
+                        <p style="font-size:0.875rem; color:var(--text-secondary); margin: 0 0 20px 0; line-height:1.5;">${this.escapeHtml(m.notes || 'No prep notes added yet.')}</p>
                         
-                        <div style="display:flex; gap:16px; flex-wrap:wrap;">
-                            <a href="${m.zoomUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="font-size:0.875rem; padding:10px 20px; min-height: 40px;">Join Zoom Meeting</a>
-                            <button class="edit-meeting-notes-btn btn btn-secondary" data-meet-id="${m.id}" style="font-size:0.875rem; padding:10px 20px; min-height: 40px;">Edit Prep Notes & Outcome</button>
+                        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                            <a href="${this.escapeAttr(m.zoomUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="font-size:0.85rem; padding:9px 18px; min-height: 38px;">Join Call</a>
+                            <button class="edit-meeting-notes-btn btn btn-secondary" data-meet-id="${m.id}" style="font-size:0.85rem; padding:9px 18px; min-height: 38px;">Notes &amp; Outcome</button>
                         </div>
                     </div>
                     
                     <div class="founder-meeting-deliverables">
-                        <h4 style="font-weight:600; color:var(--text-primary); margin-bottom:16px; font-size:0.95rem; letter-spacing: -0.01em;">Meeting Deliverables Checklist</h4>
+                        <h4 style="font-weight:600; color:var(--text-primary); margin: 0 0 14px 0; font-size:0.92rem;">Action Deliverables</h4>
                         ${checklistHtml}
                     </div>
                 </div>
@@ -2050,110 +2021,102 @@ export default class extends AbstractView {
         }).join('');
 
         return `
-            ${this.getGlobalBannerHtml()}
-            <div style="background:var(--bg-surface); padding:24px; border-radius:12px; border:1px solid var(--border-subtle); margin-bottom:24px; display:flex; justify-content:space-between; align-items:center;">
-                <div>
-                    <h3 style="font-size:1rem; font-weight:600; color:var(--text-primary); margin:0 0 4px 0;">Zoom & Calendar Integrations</h3>
-                    <p style="font-size:0.875rem; color:var(--text-secondary); margin:0;">Platform coordinator automatically generates calendar files and links.</p>
-                </div>
-                <button id="OutlookSyncBtn" class="btn btn-secondary" style="min-height: 40px;">Sync Integrations</button>
-            </div>
-
-            ${listHtml || '<div style="background:var(--bg-surface); padding:48px; text-align:center; border-radius:12px; border:1px solid var(--border-subtle); color:var(--text-muted);">No coordinated meetings scheduled. Match loops are processing.</div>'}
+            ${listHtml || '<div class="founder-card" style="padding:48px; text-align:center; color:var(--text-muted);">No coordinated meetings scheduled yet. Confirmed investor introductions appear here automatically.</div>'}
         `;
     }
 
     getInsightsTabHtml() {
+        const activeShareCount = this.state.documents.reduce((acc, d) => acc + (Array.isArray(d.sharedWith) ? d.sharedWith.length : 0), 0);
+        const sharedDocsCount = this.state.documents.filter(d => Array.isArray(d.sharedWith) && d.sharedWith.length > 0).length;
+        const activePipelineCount = this.state.pipeline.filter(d => d.stage !== 'Closed Lost').length;
+        const approvedIntros = this.state.pipeline.filter(d => d.stage !== 'Matched').length;
+        const acceptancePct = this.state.pipeline.length > 0 ? Math.round((approvedIntros / this.state.pipeline.length) * 100) : 0;
+
         return `
-            ${this.getGlobalBannerHtml()}
             <div class="founder-insights-grid">
-                <!-- Card 1 -->
-                <div class="founder-card metric-click-trigger" data-metric="profile-views" style="cursor:pointer; margin-bottom: 0;">
-                    <h4 style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin-bottom:12px;">Profile Discovery Impressions</h4>
-                    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div class="founder-card metric-click-trigger" data-metric="profile-views" style="cursor:pointer; margin-bottom: 0; padding: 24px;">
+                    <h4 style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin: 0 0 10px 0;">Investor Pitch Views</h4>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap: 12px;">
                         <div>
-                            <h2 style="font-size:2.25rem; font-weight:500; color:var(--text-primary); margin-bottom:4px; font-variant-numeric: tabular-nums;">45</h2>
-                            <p style="font-size:0.75rem; color:var(--success); margin:0;">📈 +15% views this week</p>
+                            <div style="font-size:2rem; font-weight:600; color:var(--text-primary); line-height:1.1; margin-bottom:4px; font-variant-numeric: tabular-nums;">45</div>
+                            <p style="font-size:0.8rem; color:var(--success); margin:0;">+15% vs last 7 days</p>
                         </div>
-                        <span style="font-size:0.75rem; color:var(--brand-secondary); text-decoration:underline;">Audit Views Log</span>
+                        <span style="font-size:0.78rem; font-weight:600; color:var(--brand-secondary);">Inspect →</span>
                     </div>
                 </div>
 
-                <!-- Card 2 -->
-                <div class="founder-card metric-click-trigger" data-metric="pitch-views" style="cursor:pointer; margin-bottom: 0;">
-                    <h4 style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin-bottom:12px;">Pitch Video Retention Rate</h4>
-                    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div class="founder-card metric-click-trigger" data-metric="pitch-views" style="cursor:pointer; margin-bottom: 0; padding: 24px;">
+                    <h4 style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin: 0 0 10px 0;">Pitch Completion Rate</h4>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap: 12px;">
                         <div>
-                            <h2 style="font-size:2.25rem; font-weight:500; color:var(--text-primary); margin-bottom:4px; font-variant-numeric: tabular-nums;">72%</h2>
-                            <p style="font-size:0.75rem; color:var(--success); margin:0;">📈 Top 15% of active startups</p>
+                            <div style="font-size:2rem; font-weight:600; color:var(--text-primary); line-height:1.1; margin-bottom:4px; font-variant-numeric: tabular-nums;">72%</div>
+                            <p style="font-size:0.8rem; color:var(--text-secondary); margin:0;">Average investor watch depth</p>
                         </div>
-                        <span style="font-size:0.75rem; color:var(--brand-secondary); text-decoration:underline;">Inspect Watchtimes</span>
+                        <span style="font-size:0.78rem; font-weight:600; color:var(--brand-secondary);">Inspect →</span>
                     </div>
                 </div>
 
-                <!-- Card 3 -->
-                <div class="founder-card metric-click-trigger" data-metric="dataroom-requests" style="cursor:pointer; margin-bottom: 0;">
-                    <h4 style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin-bottom:12px;">Active Vault Key Shares</h4>
-                    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div class="founder-card metric-click-trigger" data-metric="dataroom-requests" style="cursor:pointer; margin-bottom: 0; padding: 24px;">
+                    <h4 style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin: 0 0 10px 0;">Active Vault Shares</h4>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap: 12px;">
                         <div>
-                            <h2 style="font-size:2.25rem; font-weight:500; color:var(--text-primary); margin-bottom:4px; font-variant-numeric: tabular-nums;">3</h2>
-                            <p style="font-size:0.75rem; color:var(--text-secondary); margin:0;">Hold secure diligence permissions</p>
+                            <div style="font-size:2rem; font-weight:600; color:var(--text-primary); line-height:1.1; margin-bottom:4px; font-variant-numeric: tabular-nums;">${activeShareCount}</div>
+                            <p style="font-size:0.8rem; color:var(--text-secondary); margin:0;">Across ${sharedDocsCount} shared document${sharedDocsCount === 1 ? '' : 's'}</p>
                         </div>
-                        <span style="font-size:0.75rem; color:var(--brand-secondary); text-decoration:underline;">Manage Vault Keys</span>
+                        <span style="font-size:0.78rem; font-weight:600; color:var(--brand-secondary);">Manage →</span>
                     </div>
                 </div>
 
-                <!-- Card 4 -->
-                <div class="founder-card metric-click-trigger" data-metric="acceptance-rate" style="cursor:pointer; margin-bottom: 0;">
-                    <h4 style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin-bottom:12px;">Co-Investment Match Rate</h4>
-                    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div class="founder-card metric-click-trigger" data-metric="acceptance-rate" style="cursor:pointer; margin-bottom: 0; padding: 24px;">
+                    <h4 style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin: 0 0 10px 0;">Intro Acceptance Rate</h4>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap: 12px;">
                         <div>
-                            <h2 style="font-size:2.25rem; font-weight:500; color:var(--text-primary); margin-bottom:4px; font-variant-numeric: tabular-nums;">85%</h2>
-                            <p style="font-size:0.75rem; color:var(--text-secondary); margin:0;">Introduce requests approved</p>
+                            <div style="font-size:2rem; font-weight:600; color:var(--text-primary); line-height:1.1; margin-bottom:4px; font-variant-numeric: tabular-nums;">${acceptancePct}%</div>
+                            <p style="font-size:0.8rem; color:var(--text-secondary); margin:0;">${approvedIntros} of ${this.state.pipeline.length} matched VCs</p>
                         </div>
-                        <span style="font-size:0.75rem; color:var(--brand-secondary); text-decoration:underline;">Acceptance Details</span>
+                        <span style="font-size:0.78rem; font-weight:600; color:var(--brand-secondary);">Details →</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Custom Spec Analytics Graphics -->
-            <div class="founder-card" style="margin-bottom: 0; padding: 32px;">
-                <h3 style="font-size:1.15rem; font-weight:500; color:var(--text-primary); margin-bottom:24px; font-family: 'Lora', Georgia, serif;">Weekly Funnel Traction Activity</h3>
+            <div class="founder-card" style="margin-bottom: 0; padding: 28px 32px;">
+                <h3 style="font-size:1.15rem; font-weight:600; color:var(--text-primary); margin: 0 0 6px 0; font-family: 'Lora', Georgia, serif;">Investor Discovery Funnel</h3>
+                <p style="font-size:0.84rem; color:var(--text-muted); margin: 0 0 22px 0;">Progression from initial investor review through formal diligence access.</p>
                 <div style="display:flex; flex-direction:column; gap:16px;">
                     <div>
-                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:6px;">
-                            <span>1. Profile Swipe Impressions</span>
-                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">120 VCs</span>
+                        <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px; color:var(--text-primary);">
+                            <span>Profile &amp; Pitch Impressions</span>
+                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">45 VCs</span>
                         </div>
-                        <div style="height:8px; background:var(--bg-base); border-radius:4px; overflow:hidden;">
+                        <div style="height:8px; background:#e6ede9; border-radius:4px; overflow:hidden;">
                             <div style="width:100%; height:100%; background:var(--brand-secondary); border-radius:4px;"></div>
                         </div>
                     </div>
                     <div>
-                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:6px;">
-                            <span>2. 10s Hook Watch Completion</span>
-                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">45 VCs (37%)</span>
+                        <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px; color:var(--text-primary);">
+                            <span>Full Pitch Watched</span>
+                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">32 VCs (72%)</span>
                         </div>
-                        <div style="height:8px; background:var(--bg-base); border-radius:4px; overflow:hidden;">
-                            <div style="width:37%; height:100%; background:var(--brand-secondary); border-radius:4px;"></div>
-                        </div>
-                    </div>
-                    <div>
-                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:6px;">
-                            <span>3. Deck / Story Downloads</span>
-                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">12 VCs (10%)</span>
-                        </div>
-                        <div style="height:8px; background:var(--bg-base); border-radius:4px; overflow:hidden;">
-                            <div style="width:10%; height:100%; background:var(--success); border-radius:4px;"></div>
+                        <div style="height:8px; background:#e6ede9; border-radius:4px; overflow:hidden;">
+                            <div style="width:72%; height:100%; background:var(--brand-secondary); border-radius:4px;"></div>
                         </div>
                     </div>
                     <div>
-                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:6px;">
-                            <span>4. Diligence Introduction Requests</span>
-                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">4 VCs (3%)</span>
+                        <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px; color:var(--text-primary);">
+                            <span>Active Pipeline Matches</span>
+                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">${activePipelineCount} VCs</span>
                         </div>
-                        <div style="height:8px; background:var(--bg-base); border-radius:4px; overflow:hidden;">
-                            <div style="width:3%; height:100%; background:var(--brand-secondary); border-radius:4px;"></div>
+                        <div style="height:8px; background:#e6ede9; border-radius:4px; overflow:hidden;">
+                            <div style="width:${Math.min(100, activePipelineCount * 8)}%; height:100%; background:var(--success); border-radius:4px;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px; color:var(--text-primary);">
+                            <span>Vault Access Granted</span>
+                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">${sharedDocsCount} Document${sharedDocsCount === 1 ? '' : 's'} Shared</span>
+                        </div>
+                        <div style="height:8px; background:#e6ede9; border-radius:4px; overflow:hidden;">
+                            <div style="width:${Math.min(100, Math.max(8, sharedDocsCount * 15))}%; height:100%; background:var(--brand-secondary); border-radius:4px;"></div>
                         </div>
                     </div>
                 </div>
@@ -2162,78 +2125,71 @@ export default class extends AbstractView {
     }
 
     getSettingsTabHtml() {
+        const kycPill = this.state.kycVerified
+            ? `<span class="status-success" style="font-weight:600; padding:5px 12px;">Verified</span>`
+            : `<span class="status-danger" style="font-weight:600; padding:5px 12px;">Action Required</span>`;
+
+        const kycCopy = this.state.kycVerified
+            ? 'Founder identity and business entity screening completed.'
+            : 'Complete KYC verification so your video pitch can go live to investors.';
+
         return `
-            <div style="display: flex; gap: 24px; margin-bottom: 32px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px;">
-                <span class="settings-trigger active" data-subtab="general">Security & Privacy Settings</span>
-                <span class="settings-trigger" data-subtab="billing">Subscription Plan & Billing</span>
+            <div class="founder-subtab-bar" role="tablist">
+                <button type="button" class="settings-trigger active" data-subtab="general">Privacy &amp; Verification</button>
+                <button type="button" class="settings-trigger" data-subtab="billing">Plan &amp; Terms</button>
             </div>
 
-            <!-- Tab: Security & General -->
-            <div id="settings-general" class="settings-subtab active" style="display:flex; flex-direction:column; gap:24px;">
-                <div style="background: var(--bg-surface); padding: 40px; border-radius: 12px; border: 1px solid var(--border-subtle);">
-                    <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 12px; color:var(--text-primary);">Network Privacy Settings</h3>
-                    <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:24px;">Configure how matching VCs inspect your round on discovery timelines.</p>
+            <!-- Tab: Security & Privacy -->
+            <div id="settings-general" class="settings-subtab active">
+                <div class="founder-card" style="padding: 28px 32px; margin-bottom: 0;">
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 4px 0; color:var(--text-primary); font-family: 'Lora', serif;">Visibility &amp; Confidentiality</h3>
+                    <p style="font-size:0.84rem; color:var(--text-muted); margin: 0 0 20px 0;">Control how verified investors access your company name and data room files.</p>
 
-                    <div style="display:flex; flex-direction:column; gap:20px;">
-                        <label style="display:flex; align-items:flex-start; gap:12px; cursor:pointer;">
-                            <input type="checkbox" id="settMaskToggle" ${this.state.identityMasking ? 'checked' : ''} style="margin-top:4px;">
+                    <div style="display:flex; flex-direction:column; gap:16px;">
+                        <label style="display:flex; align-items:flex-start; gap:12px; cursor:pointer; padding: 14px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 10px;">
+                            <input type="checkbox" id="settMaskToggle" ${this.state.identityMasking ? 'checked' : ''} style="margin-top:3px; accent-color: var(--brand-secondary); width: 16px; height: 16px;">
                             <div>
-                                <span style="font-size:0.875rem; font-weight:600; color:var(--text-primary); display:block;">Secure Startup Identity Masking</span>
-                                <span style="font-size:0.75rem; color:var(--text-muted);">Mask startup name as "FinTech compliance automation tool" until mutual introduction handshake occurs.</span>
+                                <span style="font-size:0.9rem; font-weight:600; color:var(--text-primary); display:block;">Identity Masking Until Opt-In</span>
+                                <span style="font-size:0.8rem; color:var(--text-secondary);">Display anonymized category details until a mutual introduction is approved.</span>
                             </div>
                         </label>
 
-                        <label style="display:flex; align-items:flex-start; gap:12px; cursor:pointer;">
-                            <input type="checkbox" id="settNdaToggle" ${this.state.requireNDA ? 'checked' : ''} style="margin-top:4px;">
+                        <label style="display:flex; align-items:flex-start; gap:12px; cursor:pointer; padding: 14px 16px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 10px;">
+                            <input type="checkbox" id="settNdaToggle" ${this.state.requireNDA ? 'checked' : ''} style="margin-top:3px; accent-color: var(--brand-secondary); width: 16px; height: 16px;">
                             <div>
-                                <span style="font-size:0.875rem; font-weight:600; color:var(--text-primary); display:block;">Automated NDA Enforcement</span>
-                                <span style="font-size:0.75rem; color:var(--text-muted);">Require VC partners to agree to our standard mutual platform NDA before unlock files keys.</span>
+                                <span style="font-size:0.9rem; font-weight:600; color:var(--text-primary); display:block;">Mutual Platform NDA Requirement</span>
+                                <span style="font-size:0.8rem; color:var(--text-secondary);">Require investors to accept standard confidentiality terms before viewing vault documents.</span>
                             </div>
                         </label>
                     </div>
                 </div>
 
-                <div style="background: var(--bg-surface); padding: 40px; border-radius: 12px; border: 1px solid var(--border-subtle);">
-                    <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 12px; color:var(--text-primary);">KYC Compliance Certification</h3>
-                    <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:24px;">Verification logs synced to identity registry logs.</p>
-                    
-                    <div style="background:var(--bg-base); padding:20px; border-radius:6px; border:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center;">
+                <div class="founder-card" style="padding: 28px 32px; margin-bottom: 0;">
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 14px 0; color:var(--text-primary); font-family: 'Lora', serif;">KYC Verification Status</h3>
+                    <div style="background:#f9fbfa; padding:18px 20px; border-radius:10px; border:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap: 16px; flex-wrap: wrap;">
                         <div>
-                            <div style="font-size:0.875rem; font-weight:600; color:var(--text-primary);">Verification Registry: Plaid Check status</div>
-                            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">Last checked: Just now &middot; Reference: PLD-998822</div>
+                            <div style="font-size:0.92rem; font-weight:600; color:var(--text-primary);">Founder &amp; Entity KYC</div>
+                            <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:2px;">${kycCopy}</div>
                         </div>
-                        <span class="badge badge-success" style="padding:6px 12px;">VERIFIED SUCCESS</span>
+                        ${kycPill}
                     </div>
                 </div>
             </div>
 
-            <!-- Tab: Billing -->
-            <div id="settings-billing" class="settings-subtab" style="display:flex; flex-direction:column; gap:24px;">
-                <div style="background: var(--bg-surface); padding: 40px; border-radius: 12px; border: 1px solid var(--border-subtle);">
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--divider); padding-bottom:20px; margin-bottom:20px;">
+            <!-- Tab: Plan & Terms -->
+            <div id="settings-billing" class="settings-subtab">
+                <div class="founder-card" style="padding: 28px 32px; margin-bottom: 0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:18px; margin-bottom:20px; gap: 12px; flex-wrap: wrap;">
                         <div>
-                            <h3 style="font-size:1.25rem; font-weight:600; color:var(--text-primary); margin:0 0 6px 0;">Subscription tier: ${this.state.settingsPlan}</h3>
-                            <p style="font-size:0.875rem; color:var(--text-secondary); margin:0;">Comprehensive profile matchmaking loops unlocked.</p>
+                            <h3 style="font-size:1.15rem; font-weight:600; color:var(--text-primary); margin:0 0 4px 0; font-family: 'Lora', serif;">Account Plan: ${this.escapeHtml(this.state.settingsPlan)}</h3>
+                            <p style="font-size:0.85rem; color:var(--text-secondary); margin:0;">Full access to pitch publishing, curated investor introductions, and permissioned diligence.</p>
                         </div>
-                        <span class="badge badge-success" style="padding:6px 12px; font-weight:600;">ACTIVE PLAN</span>
+                        <span class="status-success" style="padding:5px 12px; font-weight:600;">Active</span>
                     </div>
 
-                    <div class="founder-insights-grid" style="margin-bottom:32px;">
-                        <div style="background:var(--bg-surface-2); padding:16px; border-radius:6px; border:1px solid var(--divider);">
-                            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px; text-transform:uppercase; font-weight:600;">Matchmaking Intro Credits</div>
-                            <div style="font-size:1.5rem; font-weight:700; color:var(--text-primary);">${this.state.creditsIntros} remaining</div>
-                            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Resets on next calendar month.</div>
-                        </div>
-                        <div style="background:var(--bg-surface-2); padding:16px; border-radius:6px; border:1px solid var(--divider);">
-                            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px; text-transform:uppercase; font-weight:600;">Active Diligence vaults</div>
-                            <div style="font-size:1.5rem; font-weight:700; color:var(--text-primary);">${this.state.creditsVaults} unlocked</div>
-                            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Permits separate secure share loops.</div>
-                        </div>
-                    </div>
-
-                    <div style="background:var(--brand-secondary-soft); border: 1px solid var(--brand-secondary); padding:20px; border-radius:6px;">
-                        <h4 style="font-weight:600; color:var(--brand-secondary); margin-bottom:8px; font-size:0.95rem;">Success Fee Agreement</h4>
-                        <p style="font-size:0.875rem; color:var(--text-secondary); margin:0; line-height:1.5;">Funding Easy operates under a transparent success fee calculated upon closure of coordinated capital allocations. There are zero listing or listing-gated pipeline listing charges.</p>
+                    <div style="background:#edf3f0; border: 1px solid rgba(46, 107, 89, 0.25); border-left: 4px solid var(--brand-secondary); padding:18px 20px; border-radius:10px;">
+                        <h4 style="font-weight:600; color:var(--brand-secondary); margin:0 0 6px 0; font-size:0.95rem;">Success-Fee Alignment</h4>
+                        <p style="font-size:0.85rem; color:var(--text-secondary); margin:0; line-height:1.5;">Funding Easy operates on a transparent success-fee agreement triggered only upon completed capital closures, with zero upfront platform listing charges.</p>
                     </div>
                 </div>
             </div>
@@ -2383,17 +2339,10 @@ export default class extends AbstractView {
                     </div>
                 </div>
 
-                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--divider); padding-top:20px;">
-                    <div>
-                        <select id="dealStageSelector" style="padding:8px 12px; background:var(--bg-base); border:1px solid var(--border-subtle); border-radius:4px; color:var(--text-primary); font-size:0.8rem; cursor:pointer;">
-                            <option value="">Move Deal stage...</option>
-                            ${steps.map(s => `<option value="${s}" ${deal.stage === s ? 'selected' : ''}>${s}</option>`).join('')}
-                            <option value="Closed Lost" ${deal.stage === 'Closed Lost' ? 'selected' : ''}>Closed Lost</option>
-                        </select>
-                    </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--divider); padding-top:20px; gap:12px; flex-wrap:wrap;">
+                    <span style="font-size:0.78rem; color:var(--text-muted);">Stage updates and introductions are coordinated by Funding Easy.</span>
                     <div style="display:flex; gap:12px;">
-                        <button id="dealCloseLostBtn" class="btn btn-secondary" style="color:var(--danger); border-color:var(--danger-soft); min-height: 36px;">Close (Lost)</button>
-                        <button id="dealNudgeBtn" class="btn btn-primary" style="min-height: 36px;">Nudge Admin Assistant</button>
+                        <button id="dealCloseLostBtn" class="btn btn-secondary" style="color:var(--danger); border-color:var(--danger-soft); min-height: 36px;">Decline Match</button>
                     </div>
                 </div>
             </div>
@@ -2498,8 +2447,8 @@ export default class extends AbstractView {
                 </div>
             `;
         } else if (metricKey === 'profile-views') {
-            title = 'Profile Views Audit Log';
-            subtitle = 'Trace VCs who viewed your startup in their swipe discovery feed.';
+            title = 'Investor Discovery Views';
+            subtitle = 'Verified investors who reviewed your startup profile.';
             
             bodyHtml = `
                 <div style="margin-bottom:20px;">
@@ -2508,8 +2457,8 @@ export default class extends AbstractView {
                             <tr style="border-bottom:1px solid var(--border-subtle); color:var(--text-muted); font-size:0.75rem; text-transform:uppercase;">
                                 <th style="padding:10px 0;">Investor Firm</th>
                                 <th style="padding:10px 0;">Fit Score</th>
-                                <th style="padding:10px 0;">Timestamp</th>
-                                <th style="padding:10px 0; text-align:right;">Action</th>
+                                <th style="padding:10px 0;">Reviewed</th>
+                                <th style="padding:10px 0; text-align:right;">Status</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -2517,33 +2466,33 @@ export default class extends AbstractView {
                                 <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Bessemer Venture Partners</td>
                                 <td style="padding:12px 0; color:var(--brand-secondary); font-weight:700;">90% Fit</td>
                                 <td style="padding:12px 0; color:var(--text-secondary);">4 hours ago</td>
-                                <td style="padding:12px 0; text-align:right;"><button class="btn btn-secondary nudge-vc-btn" data-vc="Bessemer" style="font-size:0.7rem; padding:4px 8px;">Nudge Intro</button></td>
+                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-muted);">Under Review</span></td>
                             </tr>
                             <tr style="border-bottom:1px solid var(--divider);">
                                 <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Benchmark Capital</td>
                                 <td style="padding:12px 0; color:var(--brand-secondary); font-weight:700;">88% Fit</td>
                                 <td style="padding:12px 0; color:var(--text-secondary);">Yesterday</td>
-                                <td style="padding:12px 0; text-align:right;"><button class="btn btn-secondary nudge-vc-btn" data-vc="Benchmark" style="font-size:0.7rem; padding:4px 8px;">Nudge Intro</button></td>
+                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-muted);">Under Review</span></td>
                             </tr>
                             <tr style="border-bottom:1px solid var(--divider);">
                                 <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Founders Fund</td>
                                 <td style="padding:12px 0; color:var(--brand-secondary); font-weight:700;">92% Fit</td>
                                 <td style="padding:12px 0; color:var(--text-secondary);">2 days ago</td>
-                                <td style="padding:12px 0; text-align:right;"><button class="btn btn-secondary nudge-vc-btn" data-vc="Founders Fund" style="font-size:0.7rem; padding:4px 8px;">Nudge Intro</button></td>
+                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-muted);">Under Review</span></td>
                             </tr>
                             <tr style="border-bottom:1px solid var(--divider);">
                                 <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Accel Partners</td>
                                 <td style="padding:12px 0; color:var(--brand-secondary); font-weight:700;">94% Fit</td>
                                 <td style="padding:12px 0; color:var(--text-secondary);">June 1, 2:15 PM</td>
-                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.7rem; color:var(--brand-secondary); font-weight:600;">Handoff Active</span></td>
+                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--brand-secondary); font-weight:600;">Matched</span></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
             `;
         } else if (metricKey === 'pitch-views') {
-            title = 'Pitch Video Views & Engagement Logs';
-            subtitle = 'Trace VC specific watch durations and attention CTR triggers.';
+            title = 'Pitch Video Engagement';
+            subtitle = 'Investor watch durations across your vertical pitch.';
             
             bodyHtml = `
                 <div style="margin-bottom:20px;">
@@ -2552,34 +2501,34 @@ export default class extends AbstractView {
                             <tr style="border-bottom:1px solid var(--border-subtle); color:var(--text-muted); font-size:0.75rem; text-transform:uppercase;">
                                 <th style="padding:10px 0;">Investor</th>
                                 <th style="padding:10px 0;">Watch Duration</th>
-                                <th style="padding:10px 0;">Completed %</th>
-                                <th style="padding:10px 0; text-align:right;">Engagement</th>
+                                <th style="padding:10px 0;">Completion</th>
+                                <th style="padding:10px 0; text-align:right;">Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr style="border-bottom:1px solid var(--divider);">
                                 <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Accel Partners</td>
                                 <td style="padding:12px 0; color:var(--text-secondary);">2m 15s</td>
-                                <td style="padding:12px 0; color:var(--success); font-weight:600;">100% (Complete)</td>
-                                <td style="padding:12px 0; text-align:right;"><button class="btn btn-primary nudge-vc-btn" data-vc="Accel" style="font-size:0.7rem; padding:4px 8px;">Request Sync</button></td>
+                                <td style="padding:12px 0; color:var(--success); font-weight:600;">100% Completed</td>
+                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--brand-secondary); font-weight:600;">Matched</span></td>
                             </tr>
                             <tr style="border-bottom:1px solid var(--divider);">
                                 <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Sequoia India</td>
                                 <td style="padding:12px 0; color:var(--text-secondary);">2m 15s</td>
-                                <td style="padding:12px 0; color:var(--success); font-weight:600;">100% (Complete)</td>
-                                <td style="padding:12px 0; text-align:right;"><button class="btn btn-secondary nudge-vc-btn" data-vc="Sequoia" style="font-size:0.7rem; padding:4px 8px;">Nudge</button></td>
+                                <td style="padding:12px 0; color:var(--success); font-weight:600;">100% Completed</td>
+                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-secondary);">Intro Requested</span></td>
                             </tr>
                             <tr style="border-bottom:1px solid var(--divider);">
                                 <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Climate Capital</td>
                                 <td style="padding:12px 0; color:var(--text-secondary);">1m 20s</td>
-                                <td style="padding:12px 0; color:#f0b35a; font-weight:600;">60% (Hook met)</td>
-                                <td style="padding:12px 0; text-align:right;"><span style="color:var(--text-muted); font-size:0.75rem;">In Diligence</span></td>
+                                <td style="padding:12px 0; color:var(--warning); font-weight:600;">60% Watched</td>
+                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-secondary);">In Diligence</span></td>
                             </tr>
                             <tr style="border-bottom:1px solid var(--divider);">
                                 <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Bessemer Venture Partners</td>
                                 <td style="padding:12px 0; color:var(--text-secondary);">0m 15s</td>
-                                <td style="padding:12px 0; color:#e08b8b; font-weight:600;">10% (Dropped)</td>
-                                <td style="padding:12px 0; text-align:right;"><span style="color:var(--text-muted); font-size:0.75rem;">Low retention</span></td>
+                                <td style="padding:12px 0; color:var(--danger); font-weight:600;">10% Watched</td>
+                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-muted);">No Action</span></td>
                             </tr>
                         </tbody>
                     </table>
@@ -2639,7 +2588,7 @@ export default class extends AbstractView {
                         `).join('')}
                     </div>
 
-                    <h4 style="font-weight:600; color:#f0b35a; margin-bottom:12px; font-size:0.875rem;">Pending Matching Approval (${pendingDeals.length})</h4>
+                    <h4 style="font-weight:600; color:var(--warning); margin-bottom:12px; font-size:0.875rem;">Pending Matching Approval (${pendingDeals.length})</h4>
                     <div>
                         ${pendingDeals.map(d => `
                             <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface-2); padding:12px 16px; border-radius:6px; border:1px solid var(--border-subtle); margin-bottom:8px;">
