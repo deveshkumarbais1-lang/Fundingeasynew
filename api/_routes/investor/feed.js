@@ -15,8 +15,9 @@ module.exports = async function handler(req, res) {
     const liveStartups = [];
 
     for (const tenant of Object.values(store.tenants || {})) {
-        // Strictly publish only KYC-verified founders who reached 100% readiness and uploaded pitch
-        if (!tenant || !tenant.kycVerified || !tenant.published || !isTenantReadyToPublish(tenant)) {
+        // Strictly publish only KYC-verified founders who reached 100% readiness, uploaded pitch, and are actively fundraising
+        const inactiveAvailability = new Set(['Funding round closed', 'Not currently fundraising', 'Temporarily paused']);
+        if (!tenant || !tenant.kycVerified || !tenant.published || !isTenantReadyToPublish(tenant) || inactiveAvailability.has(tenant.availabilityStatus)) {
             continue;
         }
         const company = tenant.company || {};

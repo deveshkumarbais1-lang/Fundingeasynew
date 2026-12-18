@@ -12,11 +12,13 @@ const founderKycHandler = require('./_routes/founder/kyc');
 const founderDocsHandler = require('./_routes/founder/documents');
 const investorFeedHandler = require('./_routes/investor/feed');
 const investorInterestHandler = require('./_routes/investor/interest');
+const reportsHandler = require('./_routes/reports');
 const docByIdHandler = require('./_routes/documents/id');
 
 const EXACT_ROUTES = {
     '/api/health': healthHandler,
     '/api/contact': contactHandler,
+    '/api/reports': reportsHandler,
     '/api/auth/login': loginHandler,
     '/api/auth/signup': signupHandler,
     '/api/auth/logout': logoutHandler,

@@ -125,6 +125,22 @@ module.exports = async function handler(req, res) {
             if (typeof body[flag] === 'boolean') tenant[flag] = body[flag];
         });
 
+        const allowedAvailability = [
+            'Actively fundraising',
+            'Exploring fundraising',
+            'Funding round in progress',
+            'Funding round closed',
+            'Not currently fundraising',
+            'Temporarily paused'
+        ];
+        if (typeof body.availabilityStatus === 'string' && allowedAvailability.includes(body.availabilityStatus)) {
+            tenant.availabilityStatus = body.availabilityStatus;
+            const inactiveStatuses = new Set(['Funding round closed', 'Not currently fundraising', 'Temporarily paused']);
+            if (inactiveStatuses.has(body.availabilityStatus)) {
+                tenant.published = false;
+            }
+        }
+
         if (typeof body.published === 'boolean') {
             if (body.published && !isTenantReadyToPublish(tenant)) {
                 return sendJson(res, 400, {

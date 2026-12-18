@@ -210,7 +210,7 @@ export default class extends AbstractView {
         if (Array.isArray(workspace.pipeline)) this.state.pipeline = workspace.pipeline;
         if (Array.isArray(workspace.meetings)) this.state.meetings = workspace.meetings;
         if (Array.isArray(workspace.alerts)) this.state.alerts = workspace.alerts;
-        ['kycVerified', 'published', 'settingsPlan', 'creditsIntros', 'creditsVaults', 'identityMasking', 'requireNDA', 'emailNotifs', 'smsNotifs', 'matchNotifs'].forEach(k => {
+        ['kycVerified', 'published', 'availabilityStatus', 'settingsPlan', 'creditsIntros', 'creditsVaults', 'identityMasking', 'requireNDA', 'emailNotifs', 'smsNotifs', 'matchNotifs'].forEach(k => {
             if (workspace[k] !== undefined) this.state[k] = workspace[k];
         });
         this.enforceLiveGating();
@@ -235,6 +235,7 @@ export default class extends AbstractView {
                 emailNotifs: this.state.emailNotifs,
                 smsNotifs: this.state.smsNotifs,
                 matchNotifs: this.state.matchNotifs,
+                availabilityStatus: this.state.availabilityStatus || 'Actively fundraising',
                 published: this.state.published
             }
         });
@@ -2332,7 +2333,14 @@ export default class extends AbstractView {
                 </div>
 
                 <div class="founder-card" style="padding: 28px 32px; margin-bottom: 0;">
-                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 14px 0; color:var(--text-primary); font-family: 'Lora', serif;">KYC Verification Status</h3>
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 6px 0; color:var(--text-primary); font-family: 'Lora', serif;">Multi-Level Verification Badges</h3>
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin: 0 0 14px 0;">Each badge reflects a specific completed check — not an investment recommendation or guarantee.</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+                        <span class="status-success" title="Email ownership confirmed">✓ Email Verified</span>
+                        <span class="${this.state.kycVerified ? 'status-success' : 'status-warning'}" title="Identity verification status">${this.state.kycVerified ? '✓ Identity Verified' : '○ Identity Pending'}</span>
+                        <span class="${this.state.kycVerified && this.isDocsComplete() ? 'status-success' : 'status-warning'}" title="Company documents reviewed">${this.state.kycVerified && this.isDocsComplete() ? '✓ Company Verified' : '○ Company Docs Pending'}</span>
+                        <span class="${this.isReadyToPublish() ? 'status-success' : 'status-warning'}" title="100% fundraising readiness checklist">${this.isReadyToPublish() ? '✓ Investment Ready' : '○ Readiness In Progress'}</span>
+                    </div>
                     <div style="background:#f9fbfa; padding:18px 20px; border-radius:10px; border:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap: 16px; flex-wrap: wrap;">
                         <div>
                             <div style="font-size:0.92rem; font-weight:600; color:var(--text-primary);">Founder &amp; Entity KYC</div>
@@ -2343,6 +2351,32 @@ export default class extends AbstractView {
                             ${!this.state.kycVerified ? `<button type="button" class="btn btn-primary onboard-trigger" style="font-size:0.8rem; padding:7px 14px; min-height:34px;">Complete KYC</button>` : ''}
                         </div>
                     </div>
+                </div>
+
+                <div class="founder-card" style="padding: 28px 32px; margin-bottom: 0;">
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 6px 0; color:var(--text-primary); font-family: 'Lora', serif;">Fundraising Availability</h3>
+                    <p style="font-size:0.84rem; color:var(--text-muted); margin: 0 0 14px 0;">Paused or closed startups are automatically unlisted from investor discovery.</p>
+                    <select id="settAvailabilitySelect" style="width: 100%; max-width: 340px; padding: 10px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem;">
+                        ${['Actively fundraising', 'Exploring fundraising', 'Funding round in progress', 'Funding round closed', 'Not currently fundraising', 'Temporarily paused'].map(opt => `<option value="${opt}" ${(this.state.availabilityStatus || 'Actively fundraising') === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                    </select>
+                </div>
+
+                <div class="founder-card" style="padding: 28px 32px; margin-bottom: 0;">
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0 0 6px 0; color:var(--text-primary); font-family: 'Lora', serif;">Report Suspicious Activity</h3>
+                    <p style="font-size:0.84rem; color:var(--text-muted); margin: 0 0 14px 0;">Flag impersonation, fraud, spam, or confidentiality concerns directly to Compliance.</p>
+                    <form id="founderReportForm" style="display:flex; flex-direction:column; gap:12px; max-width:520px;">
+                        <select id="founderReportCategory" style="padding:10px 12px; background:var(--bg-base); border:1px solid var(--border-subtle); border-radius:6px; color:var(--text-primary);">
+                            <option value="Fake Investor">Fake Investor</option>
+                            <option value="Impersonation">Impersonation</option>
+                            <option value="Unauthorized Document Access">Unauthorized Document Access</option>
+                            <option value="Spam">Spam / Unsolicited Contact</option>
+                            <option value="Misrepresentation">Misrepresentation</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <input id="founderReportTarget" type="text" placeholder="Account or firm name" required style="padding:10px 12px; background:var(--bg-base); border:1px solid var(--border-subtle); border-radius:6px; color:var(--text-primary);">
+                        <textarea id="founderReportDesc" rows="3" placeholder="Describe what happened (min 10 characters)" required minlength="10" style="padding:10px 12px; background:var(--bg-base); border:1px solid var(--border-subtle); border-radius:6px; color:var(--text-primary); resize:vertical;"></textarea>
+                        <button type="submit" class="btn btn-secondary" style="align-self:flex-start; padding:8px 18px;">Submit Report</button>
+                    </form>
                 </div>
             </div>
 
@@ -3464,6 +3498,46 @@ export default class extends AbstractView {
                 this.state.requireNDA = ndaToggle.checked;
                 this.persistState();
                 this.showToast(`Security Settings: NDA enforcement set to ${ndaToggle.checked ? 'Enforced' : 'Suspended'}.`);
+            });
+        }
+
+        const availSelect = document.getElementById('settAvailabilitySelect');
+        if (availSelect) {
+            availSelect.addEventListener('change', async () => {
+                this.state.availabilityStatus = availSelect.value;
+                const inactive = new Set(['Funding round closed', 'Not currently fundraising', 'Temporarily paused']);
+                if (inactive.has(availSelect.value)) {
+                    this.state.published = false;
+                }
+                this.persistState();
+                await this.syncWorkspaceToServer();
+                this.showToast(`Availability updated to "${availSelect.value}".`);
+                this.renderAll();
+            });
+        }
+
+        const reportForm = document.getElementById('founderReportForm');
+        if (reportForm) {
+            reportForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const category = document.getElementById('founderReportCategory').value;
+                const target = document.getElementById('founderReportTarget').value.trim();
+                const description = document.getElementById('founderReportDesc').value.trim();
+                if (!target || description.length < 10) {
+                    this.showToast('Please provide a target name and description (at least 10 characters).');
+                    return;
+                }
+                const res = await apiRequest('/api/reports', {
+                    method: 'POST',
+                    body: { category, target, description }
+                });
+                if (!res.fallbackToLocal && !res.ok) {
+                    this.showToast(res.data?.error || 'Could not submit report.');
+                    return;
+                }
+                const ref = res.data?.report?.reference || 'LOGGED';
+                this.showToast(`Report submitted (${ref}). Compliance team notified.`);
+                reportForm.reset();
             });
         }
 

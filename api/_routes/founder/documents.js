@@ -18,10 +18,12 @@ module.exports = async function handler(req, res) {
 
         if (session.role === 'investor') {
             const org = session.investorOrg || session.name;
+            const nowMs = Date.now();
             const sharedDocs = [];
             for (const tenant of Object.values(store.tenants)) {
                 for (const doc of tenant.documents || []) {
-                    if (Array.isArray(doc.sharedWith) && doc.sharedWith.includes(org)) {
+                    const isExpired = doc.expiresAt ? (new Date(doc.expiresAt).getTime() <= nowMs) : false;
+                    if (!isExpired && Array.isArray(doc.sharedWith) && doc.sharedWith.includes(org)) {
                         sharedDocs.push({
                             id: doc.id,
                             tenantId: doc.tenantId,
@@ -31,7 +33,9 @@ module.exports = async function handler(req, res) {
                             type: doc.type,
                             status: doc.status,
                             size: doc.size,
-                            date: doc.date
+                            date: doc.date,
+                            expiresAt: doc.expiresAt || null,
+                            allowDownload: doc.allowDownload !== false
                         });
                     }
                 }
@@ -108,6 +112,19 @@ module.exports = async function handler(req, res) {
                 .slice(0, 20)
                 .map(s => sanitizeText(s, 100))
                 .filter(Boolean);
+        }
+        if (body.expiresAt !== undefined) {
+            if (!body.expiresAt) {
+                found.doc.expiresAt = null;
+            } else {
+                const parsed = new Date(body.expiresAt);
+                if (Number.isFinite(parsed.getTime())) {
+                    found.doc.expiresAt = parsed.toISOString();
+                }
+            }
+        }
+        if (typeof body.allowDownload === 'boolean') {
+            found.doc.allowDownload = body.allowDownload;
         }
         saveStore();
         appendAuditLog('DOCUMENT_ACL_UPDATED', session.email, docId, 'allowed');

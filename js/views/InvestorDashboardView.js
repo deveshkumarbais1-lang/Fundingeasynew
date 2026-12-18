@@ -1586,6 +1586,13 @@ export default class InvestorDashboardView extends AbstractView {
         document.addEventListener('invToast', (e) => {
             if (e.detail) this.showToast(e.detail, 'info');
         });
+        document.addEventListener('change', (e) => {
+            if (e.target && e.target.id === 'invAvailabilitySelect') {
+                this.state.availabilityStatus = e.target.value;
+                this.saveStateToLocalStorage();
+                this.showToast(`Availability updated: ${e.target.value}`, 'success');
+            }
+        });
         this.setupGlobalListeners();
         this.render();
     }
@@ -2214,6 +2221,12 @@ export default class InvestorDashboardView extends AbstractView {
             <div class="inv-nav-btn ${this.state.activeTab === 'portfolio' ? 'active' : ''}" data-tab="portfolio">
                 <span><span class="nav-icon">${this.getIcon('PORTFOLIO')}</span>Portfolio</span>
             </div>
+            <div class="nav-section" style="padding-top: 12px; border-top: 1px solid var(--inv-divider); margin-top: 12px;">Availability</div>
+            <div style="padding: 4px 12px 10px 12px;">
+                <select id="invAvailabilitySelect" aria-label="Investor availability status" style="width:100%; padding:6px 8px; border-radius:6px; border:1px solid var(--inv-divider); background:var(--inv-surface-2); color:var(--inv-text-primary); font-size:0.75rem;">
+                    ${['Actively investing', 'Reviewing opportunities', 'Not currently investing', 'Temporarily unavailable'].map(opt => `<option value="${opt}" ${(this.state.availabilityStatus || 'Actively investing') === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                </select>
+            </div>
             <div class="inv-nav-btn ${this.state.activeTab === 'insights' ? 'active' : ''}" data-tab="insights">
                 <span><span class="nav-icon">${this.getIcon('INSIGHTS')}</span>Insights</span>
             </div>
@@ -2567,8 +2580,8 @@ export default class InvestorDashboardView extends AbstractView {
     </button>
     <div class="origin-top-right absolute right-0 mt-2 w-32 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 hidden" id="alertActionsMenu-${alert.id}">
         <div class="py-1" role="menu" aria-orientation="vertical" aria-labelledby="alertActionsBtn-${alert.id}">
-            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" onclick="alert('Snoozed alert for 24 hours.');">Snooze</a>
-            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" onclick="const newAssignee = prompt('Enter new assignee name:', '${alert.assignee}'); if(newAssignee) alert('Reassigned task to ' + newAssignee);">Reassign</a>
+            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" onclick="event.preventDefault(); document.dispatchEvent(new CustomEvent('invToast', { detail: 'Alert snoozed for 24 hours.' }));">Snooze</a>
+            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" onclick="event.preventDefault(); document.dispatchEvent(new CustomEvent('invToast', { detail: 'Reassignment request logged for Compliance.' }));">Reassign</a>
             <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" onclick="${alert.actionLabel}();">${alert.actionLabel}</a>
         </div>
     </div>
@@ -2613,7 +2626,7 @@ export default class InvestorDashboardView extends AbstractView {
                                 <div style="font-size: 1.25rem; font-weight: 700; color: var(--inv-text-primary);">${activeDealsCount}</div>
                                 <div style="font-size: 0.65rem; color: var(--inv-success); margin-top: 4px;">+1 this week</div>
                             </div>
-                            <div class="metric-card-trigger" data-tab="deals" data-stage="diligence" style="background: var(--inv-surface-2); padding: 12px 10px; border-radius: 6px; border: 1px solid var(--inv-divider); cursor: pointer;">
+                            <div class="metric-card-trigger" data-tab="vdr" style="background: var(--inv-surface-2); padding: 12px 10px; border-radius: 6px; border: 1px solid var(--inv-divider); cursor: pointer;">
                                 <div class="text-xs text-muted" style="margin-bottom: 4px;">Diligence (VDR)</div>
                                 <div style="font-size: 1.25rem; font-weight: 700; color: var(--inv-warning);">${diligenceCount}</div>
                                 <div style="font-size: 0.65rem; color: var(--inv-error); margin-top: 4px;">VDR active (${diligenceCount})</div>

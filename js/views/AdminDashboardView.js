@@ -2647,6 +2647,25 @@ export default class extends AbstractView {
                 </div>
             </div>
 
+            <!-- Marketplace Liquidity & Trust KPIs -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;margin-bottom:20px;">
+                <div class="adm-card" style="padding:18px 20px;">
+                    <div style="font-size:11px;font-weight:700;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Verified Entrepreneurs</div>
+                    <div style="font-size:26px;font-weight:700;color:var(--adm-text);line-height:1;">${(this.state.usersQueue || []).filter(u => u.role === 'Entrepreneur' && u.kycStatus === 'Cleared').length}</div>
+                    <div style="font-size:11px;color:var(--adm-text-muted);margin-top:4px;">Cleared KYC supply</div>
+                </div>
+                <div class="adm-card" style="padding:18px 20px;">
+                    <div style="font-size:11px;font-weight:700;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Verified Investors</div>
+                    <div style="font-size:26px;font-weight:700;color:var(--adm-text);line-height:1;">${(this.state.usersQueue || []).filter(u => u.role === 'Investor' && u.kycStatus === 'Cleared').length}</div>
+                    <div style="font-size:11px;color:var(--adm-text-muted);margin-top:4px;">Cleared KYC demand</div>
+                </div>
+                <div class="adm-card" style="padding:18px 20px;">
+                    <div style="font-size:11px;font-weight:700;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Open Risk Flags</div>
+                    <div style="font-size:26px;font-weight:700;color:var(--adm-danger);line-height:1;">${(this.state.riskFlagsQueue || []).filter(r => r.status !== 'Resolved' && r.status !== 'Dismissed').length}</div>
+                    <div style="font-size:11px;color:var(--adm-text-muted);margin-top:4px;">Pending compliance review</div>
+                </div>
+            </div>
+
             <!-- KPI Stat Strip -->
             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;margin-bottom:28px;">
                 <!-- Total Introductions -->
