@@ -190,7 +190,8 @@ export default class extends AbstractView {
                 .adm-metric-card { cursor: pointer; transition: all 0.2s; user-select: none; outline: none; }
                 .adm-metric-card:hover { background: var(--bg-hover) !important; }
                 .adm-metric-card.active { border-color: var(--adm-accent) !important; box-shadow: 0 0 0 2px var(--brand-primary-soft); }
-                .adm-split-view { display: flex; flex-direction: column; gap: 24px; height: 100%; align-items: stretch; }
+                .adm-split-view { display: flex; flex-direction: column; gap: 24px; height: auto; min-height: 0; align-items: stretch; }
+                .adm-split-view > .adm-card { flex: 0 0 auto; }
                 .adm-drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
                 .adm-drawer-overlay.active { opacity: 1; pointer-events: auto; }
                 .adm-drawer { position: fixed; top: 0; right: 0; width: 500px; max-width: 90vw; height: 100vh; background: var(--adm-surface); box-shadow: -4px 0 24px rgba(0,0,0,0.2); z-index: 1001; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; overflow: hidden; border-left: 1px solid var(--adm-border); }
@@ -1941,7 +1942,7 @@ export default class extends AbstractView {
             </div>
 
             <div class="adm-split-view">
-                <div class="adm-card" style="overflow-x: auto;">
+                <div class="adm-card" style="overflow-x: auto; overflow-y: visible; flex: 0 0 auto;">
                     <table class="adm-table">
                         <thead>
                             <tr>
@@ -2202,7 +2203,7 @@ export default class extends AbstractView {
             </div>
 
             <div class="adm-split-view">
-                <div class="adm-card" style="overflow-x: auto;">
+                <div class="adm-card" style="overflow-x: auto; overflow-y: visible; flex: 0 0 auto;">
                     <table class="adm-table">
                         <thead>
                             <tr>
