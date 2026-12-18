@@ -121,6 +121,18 @@ module.exports = async function handler(req, res) {
             })).filter(a => a.id && a.text);
         }
 
+        if (Array.isArray(body.offers)) {
+            const allowedOfferStatuses = ['Under Review', 'Negotiation', 'Agreement Pending', 'Accepted', 'Declined'];
+            tenant.offers = body.offers.slice(0, 30).map(o => ({
+                id: sanitizeText(o && o.id, 60),
+                investor: sanitizeText(o && o.investor, 120),
+                amount: sanitizeText(o && o.amount, 60),
+                valuation: sanitizeText(o && o.valuation, 60),
+                status: allowedOfferStatuses.includes(o && o.status) ? o.status : 'Under Review',
+                date: sanitizeText(o && o.date, 40)
+            })).filter(o => o.id && o.investor && o.amount);
+        }
+
         ['identityMasking', 'requireNDA', 'emailNotifs', 'smsNotifs', 'matchNotifs'].forEach(flag => {
             if (typeof body[flag] === 'boolean') tenant[flag] = body[flag];
         });

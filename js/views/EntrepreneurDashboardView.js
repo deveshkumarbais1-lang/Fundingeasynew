@@ -213,6 +213,7 @@ export default class extends AbstractView {
         ['kycVerified', 'published', 'availabilityStatus', 'settingsPlan', 'creditsIntros', 'creditsVaults', 'identityMasking', 'requireNDA', 'emailNotifs', 'smsNotifs', 'matchNotifs'].forEach(k => {
             if (workspace[k] !== undefined) this.state[k] = workspace[k];
         });
+        if (Array.isArray(workspace.offers)) this.state.offers = workspace.offers;
         this.enforceLiveGating();
     }
 
@@ -236,6 +237,7 @@ export default class extends AbstractView {
                 smsNotifs: this.state.smsNotifs,
                 matchNotifs: this.state.matchNotifs,
                 availabilityStatus: this.state.availabilityStatus || 'Actively fundraising',
+                offers: Array.isArray(this.state.offers) ? this.state.offers : [],
                 published: this.state.published
             }
         });
@@ -1913,6 +1915,21 @@ export default class extends AbstractView {
                     <div class="access-popover" style="position: absolute; right: 0; top: calc(100% + 6px); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px; z-index: 100; min-width: 220px; box-shadow: 0 12px 28px rgba(17,24,39,0.12);">
                         <div style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px; letter-spacing: 0.05em;">Investor Access Control</div>
                         ${shareCheckboxesHtml || '<span style="font-size:0.75rem; color:var(--text-muted); padding: 4px;">No active matches</span>'}
+                        <div style="margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 6px;">
+                            <label style="font-size: 0.72rem; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                <span>Access expiry</span>
+                                <select class="doc-expiry-select" data-doc-id="${d.id}" style="padding: 3px 6px; font-size: 0.72rem; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--bg-base); color: var(--text-primary);">
+                                    <option value="" ${!d.expiresAt ? 'selected' : ''}>No expiry</option>
+                                    <option value="3">3 days</option>
+                                    <option value="7">7 days</option>
+                                    <option value="30">30 days</option>
+                                </select>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text-secondary); cursor: pointer;">
+                                <input type="checkbox" class="doc-download-toggle" data-doc-id="${d.id}" ${d.allowDownload !== false ? 'checked' : ''} style="accent-color: var(--brand-secondary); width: 13px; height: 13px;">
+                                <span>Allow investor downloads</span>
+                            </label>
+                        </div>
                     </div>
                 </details>
             `;
@@ -2133,6 +2150,53 @@ export default class extends AbstractView {
 
             <div class="kanban-board">
                 ${stageColumnsHtml || '<div class="founder-card" style="width:100%; text-align:center; padding:48px; color:var(--text-muted);">Your KYC-verified profile and pitch video are live. Confirmed investor interest and matched deals appear here as investors review your pitch.</div>'}
+            </div>
+
+            <div class="founder-card" style="margin-top: 24px; margin-bottom: 0; padding: 24px 28px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+                    <div>
+                        <h3 style="font-size:1.1rem; font-weight:600; color:var(--text-primary); margin:0 0 2px 0; font-family:'Lora', serif;">Investment Offers</h3>
+                        <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">Formal offers are tracked separately from initial investor interest and are not treated as completed funding.</p>
+                    </div>
+                </div>
+                <div class="founder-table-wrap" style="margin-bottom:16px;">
+                    <table style="width:100%; min-width:520px; text-align:left; border-collapse:collapse;">
+                        <thead>
+                            <tr style="border-bottom:1px solid var(--border-subtle); background:#edf3f0;">
+                                <th style="padding:10px 14px; font-size:0.72rem; text-transform:uppercase; color:var(--text-muted);">Investor</th>
+                                <th style="padding:10px 14px; font-size:0.72rem; text-transform:uppercase; color:var(--text-muted);">Amount</th>
+                                <th style="padding:10px 14px; font-size:0.72rem; text-transform:uppercase; color:var(--text-muted);">Valuation</th>
+                                <th style="padding:10px 14px; font-size:0.72rem; text-transform:uppercase; color:var(--text-muted);">Status</th>
+                                <th style="padding:10px 14px; font-size:0.72rem; text-transform:uppercase; color:var(--text-muted);">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${(Array.isArray(this.state.offers) && this.state.offers.length > 0)
+                                ? this.state.offers.map(o => `
+                                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                                        <td style="padding:10px 14px; font-weight:600; font-size:0.85rem; color:var(--text-primary);">${this.escapeHtml(o.investor)}</td>
+                                        <td style="padding:10px 14px; font-size:0.85rem; color:var(--text-primary);">${this.escapeHtml(o.amount)}</td>
+                                        <td style="padding:10px 14px; font-size:0.85rem; color:var(--text-secondary);">${this.escapeHtml(o.valuation || 'TBD')}</td>
+                                        <td style="padding:10px 14px;"><span class="${o.status === 'Accepted' ? 'status-success' : o.status === 'Declined' ? 'status-danger' : 'status-warning'}">${this.escapeHtml(o.status)}</span></td>
+                                        <td style="padding:10px 14px; font-size:0.8rem; color:var(--text-muted);">${this.escapeHtml(o.date || 'Today')}</td>
+                                    </tr>`).join('')
+                                : `<tr><td colspan="5" style="padding:18px; text-align:center; color:var(--text-muted); font-size:0.85rem;">No formal offers recorded yet.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+                <form id="recordOfferForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; align-items:end;">
+                    <input id="offerInvestor" type="text" placeholder="Investor / Fund" required style="padding:8px 10px; border:1px solid var(--border-subtle); border-radius:6px; background:var(--bg-base); color:var(--text-primary); font-size:0.84rem;">
+                    <input id="offerAmount" type="text" placeholder="Amount (e.g. ₹50L)" required style="padding:8px 10px; border:1px solid var(--border-subtle); border-radius:6px; background:var(--bg-base); color:var(--text-primary); font-size:0.84rem;">
+                    <input id="offerValuation" type="text" placeholder="Valuation (optional)" style="padding:8px 10px; border:1px solid var(--border-subtle); border-radius:6px; background:var(--bg-base); color:var(--text-primary); font-size:0.84rem;">
+                    <select id="offerStatus" style="padding:8px 10px; border:1px solid var(--border-subtle); border-radius:6px; background:var(--bg-base); color:var(--text-primary); font-size:0.84rem;">
+                        <option>Under Review</option>
+                        <option>Negotiation</option>
+                        <option>Agreement Pending</option>
+                        <option>Accepted</option>
+                        <option>Declined</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary" style="padding:8px 14px; font-size:0.84rem;">Record Offer</button>
+                </form>
             </div>
         `;
     }
@@ -3072,6 +3136,31 @@ export default class extends AbstractView {
         if (pipelinePublishBtn) {
             pipelinePublishBtn.addEventListener('click', () => this.triggerPublish());
         }
+
+        const recordOfferForm = document.getElementById('recordOfferForm');
+        if (recordOfferForm) {
+            recordOfferForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const investor = document.getElementById('offerInvestor').value.trim();
+                const amount = document.getElementById('offerAmount').value.trim();
+                const valuation = document.getElementById('offerValuation').value.trim();
+                const status = document.getElementById('offerStatus').value;
+                if (!investor || !amount) return;
+                if (!Array.isArray(this.state.offers)) this.state.offers = [];
+                this.state.offers.unshift({
+                    id: `off-${Date.now()}`,
+                    investor,
+                    amount,
+                    valuation: valuation || 'TBD',
+                    status,
+                    date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+                });
+                this.persistState();
+                await this.syncWorkspaceToServer();
+                this.showToast(`Offer from ${investor} (${amount}) recorded.`);
+                this.renderAll();
+            });
+        }
         const navTriggers = document.querySelectorAll('.nav-trigger');
         navTriggers.forEach(t => {
             t.addEventListener('click', (e) => {
@@ -3408,6 +3497,35 @@ export default class extends AbstractView {
         }
 
         const shareToggles = document.querySelectorAll('.doc-share-toggle, .deal-share-toggle');
+        document.querySelectorAll('.doc-expiry-select').forEach(sel => {
+            sel.addEventListener('change', async () => {
+                const docId = sel.dataset.docId;
+                const doc = this.state.documents.find(d => d.id === docId);
+                if (!doc) return;
+                const days = parseInt(sel.value, 10);
+                doc.expiresAt = days > 0 ? new Date(Date.now() + days * 86400000).toISOString() : null;
+                await apiRequest('/api/founder/documents', {
+                    method: 'PATCH',
+                    body: { docId: doc.id, expiresAt: doc.expiresAt }
+                });
+                this.persistState();
+                this.showToast(doc.expiresAt ? `Access set to expire in ${days} days.` : 'Access expiry cleared.');
+            });
+        });
+        document.querySelectorAll('.doc-download-toggle').forEach(chk => {
+            chk.addEventListener('change', async () => {
+                const docId = chk.dataset.docId;
+                const doc = this.state.documents.find(d => d.id === docId);
+                if (!doc) return;
+                doc.allowDownload = chk.checked;
+                await apiRequest('/api/founder/documents', {
+                    method: 'PATCH',
+                    body: { docId: doc.id, allowDownload: doc.allowDownload }
+                });
+                this.persistState();
+                this.showToast(doc.allowDownload ? 'Downloads allowed for authorized investors.' : 'View-only mode enabled (downloads restricted).');
+            });
+        });
         shareToggles.forEach(chk => {
             chk.addEventListener('change', async (e) => {
                 const docId = chk.dataset.docId;

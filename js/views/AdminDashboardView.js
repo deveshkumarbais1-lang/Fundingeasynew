@@ -1,4 +1,5 @@
 import AbstractView from './AbstractView.js';
+import { apiRequest } from '../utils/api.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -353,6 +354,31 @@ export default class extends AbstractView {
     }
 
     init() {
+        apiRequest('/api/reports').then(res => {
+            if (!res.fallbackToLocal && res.ok && Array.isArray(res.data?.reports) && res.data.reports.length > 0) {
+                let added = false;
+                res.data.reports.forEach(rpt => {
+                    if (!this.state.riskFlagsQueue.some(r => r.id === rpt.id)) {
+                        this.state.riskFlagsQueue.unshift({
+                            id: rpt.id,
+                            entity: `${rpt.target} (${rpt.reference})`,
+                            type: rpt.reporterRole === 'investor' ? 'Investor Report' : 'Founder Report',
+                            severity: rpt.severity || 'High',
+                            reason: `${rpt.category}: ${rpt.description}`,
+                            status: rpt.status || 'Open',
+                            assignee: 'Unassigned',
+                            submitted: new Date(rpt.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+                            history: [{ time: 'Submitted', actor: rpt.reporterEmail, action: rpt.description }]
+                        });
+                        added = true;
+                    }
+                });
+                if (added && (this.state.activeModule === 'risk_flags' || this.state.activeModule === 'overview' || this.state.activeModule === 'analytics')) {
+                    this.renderModule();
+                }
+            }
+        }).catch(() => {});
+
         document.addEventListener('closeDrawer', () => {
             this.state.selectedKycId = null;
             this.state.selectedPitchId = null;
