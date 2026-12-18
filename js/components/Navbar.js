@@ -47,7 +47,7 @@ export default function Navbar(options = {}) {
                     <a href="/#how-it-works" class="nav-link nav-link-anchor" data-link>How It Works</a>
                     <a href="/#security" class="nav-link nav-link-anchor" data-link>Security</a>
                     <a href="/#pricing" class="nav-link nav-link-anchor" data-link>Pricing</a>
-                    <a href="/#faq" class="nav-link nav-link-anchor" data-link>FAQ</a>
+                    <a href="/faq" class="nav-link" data-link>FAQ</a>
                     <a href="/login" class="nav-link" data-link>Log in</a>
                     <a href="/signup" class="btn btn-nav-filled" data-link>Sign up</a>
                 </div>
