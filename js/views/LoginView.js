@@ -16,7 +16,7 @@ export default class extends AbstractView {
                     min-height: 100vh;
                     display: flex;
                     flex-direction: column;
-                    background-color: var(--bg-app);
+                    background: radial-gradient(circle at 80% 0%, rgba(46, 107, 89, 0.10) 0%, transparent 50%), #f7faf8;
                 }
                 .auth-container {
                     flex: 1;
@@ -31,16 +31,14 @@ export default class extends AbstractView {
                     margin: 0 auto;
                     padding: 32px;
                     border-radius: 20px;
-                    border: 1px solid rgba(255, 255, 255, 0.08);
-                    background: rgba(255, 255, 255, 0.03);
-                    backdrop-filter: blur(10px);
-                    -webkit-backdrop-filter: blur(10px);
-                    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
-                    transition: transform 0.3s ease, box-shadow 0.3s ease;
+                    border: 1px solid rgba(17, 24, 39, 0.10);
+                    background: #ffffff;
+                    box-shadow: 0 16px 40px rgba(17, 24, 39, 0.08);
+                    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
                 }
                 .auth-card:hover {
-                    border-color: rgba(58, 117, 99, 0.2);
-                    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+                    border-color: rgba(46, 107, 89, 0.28);
+                    box-shadow: 0 20px 44px rgba(17, 24, 39, 0.11);
                 }
                 .auth-card h1 {
                     font-size: 2rem;
@@ -90,17 +88,18 @@ export default class extends AbstractView {
                     width: 100%;
                     padding: 14px;
                     min-height: 48px;
-                    background: rgba(15, 17, 23, 0.6);
-                    border: 1px solid var(--border-strong);
+                    background: #f9fbfa;
+                    border: 1px solid rgba(17, 24, 39, 0.18);
                     border-radius: var(--radius-md);
                     color: var(--text-primary);
                     outline: none;
                     font-size: 0.95rem;
-                    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+                    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
                 }
                 .form-group input:focus {
+                    background: #ffffff;
                     border-color: var(--brand-primary);
-                    box-shadow: 0 0 0 3px rgba(58, 117, 99, 0.15);
+                    box-shadow: 0 0 0 3px rgba(46, 107, 89, 0.15);
                 }
                 .password-row {
                     display: flex;
@@ -145,7 +144,7 @@ export default class extends AbstractView {
                 }
                 .password-toggle:hover {
                     color: var(--text-primary);
-                    background-color: rgba(255, 255, 255, 0.05);
+                    background-color: rgba(17, 24, 39, 0.06);
                 }
                 .password-toggle:focus-visible {
                     outline: 2px solid var(--brand-primary);
@@ -163,21 +162,21 @@ export default class extends AbstractView {
                 }
                 .state-alert.error {
                     display: flex;
-                    background: rgba(183, 80, 80, 0.1);
-                    border: 1px solid rgba(183, 80, 80, 0.2);
-                    color: #e08b8b;
+                    background: rgba(185, 28, 28, 0.08);
+                    border: 1px solid rgba(185, 28, 28, 0.25);
+                    color: #991b1b;
                 }
                 .state-alert.success {
                     display: flex;
-                    background: rgba(63, 138, 87, 0.1);
-                    border: 1px solid rgba(63, 138, 87, 0.2);
-                    color: #7bc08f;
+                    background: rgba(22, 101, 52, 0.08);
+                    border: 1px solid rgba(22, 101, 52, 0.25);
+                    color: #166534;
                 }
                 .state-alert.info {
                     display: flex;
-                    background: rgba(75, 125, 184, 0.1);
-                    border: 1px solid rgba(75, 125, 184, 0.2);
-                    color: #8bbce0;
+                    background: rgba(30, 64, 175, 0.08);
+                    border: 1px solid rgba(30, 64, 175, 0.25);
+                    color: #1e40af;
                 }
                 
                 .form-actions {
@@ -188,7 +187,7 @@ export default class extends AbstractView {
                 }
                 .login-btn {
                     background: var(--accent-primary);
-                    color: #0f1117;
+                    color: #ffffff;
                     border: none;
                     padding: 14px;
                     border-radius: var(--radius-md);
@@ -207,13 +206,13 @@ export default class extends AbstractView {
                 .login-btn:hover:not(:disabled) {
                     background: var(--brand-primary-hover);
                     transform: translateY(-1px);
-                    box-shadow: 0 4px 12px rgba(58, 117, 99, 0.2);
+                    box-shadow: 0 4px 12px rgba(46, 107, 89, 0.22);
                 }
                 .login-btn:active:not(:disabled) {
                     transform: translateY(0);
                 }
                 .login-btn:disabled {
-                    opacity: 0.5;
+                    opacity: 0.55;
                     cursor: not-allowed;
                 }
                 
@@ -221,8 +220,8 @@ export default class extends AbstractView {
                     display: none;
                     width: 18px;
                     height: 18px;
-                    border: 2px solid rgba(15, 17, 23, 0.2);
-                    border-top-color: #0f1117;
+                    border: 2px solid rgba(255, 255, 255, 0.35);
+                    border-top-color: #ffffff;
                     border-radius: 50%;
                     animation: spin 0.8s linear infinite;
                 }
@@ -274,8 +273,8 @@ export default class extends AbstractView {
                     width: 100%;
                     padding: 12px;
                     min-height: 48px;
-                    background: rgba(255, 255, 255, 0.05);
-                    border: 1px solid var(--border-strong);
+                    background: #ffffff;
+                    border: 1px solid rgba(17, 24, 39, 0.16);
                     border-radius: var(--radius-md);
                     color: var(--text-primary);
                     font-size: 0.95rem;
@@ -284,8 +283,8 @@ export default class extends AbstractView {
                     transition: all var(--transition-fast);
                 }
                 .social-btn:hover {
-                    background: rgba(255, 255, 255, 0.08);
-                    border-color: rgba(255, 255, 255, 0.2);
+                    background: #edf3f0;
+                    border-color: rgba(46, 107, 89, 0.35);
                 }
                 .divider {
                     display: flex;
@@ -340,7 +339,7 @@ export default class extends AbstractView {
                 cardContent.innerHTML = `
                     <h1>Welcome back</h1>
                     <p class="subtitle">Sign in to your private capital dashboard.</p>
-                    <div class="trust-line" style="border: 1px solid var(--border-subtle); background: rgba(243, 234, 215, 0.02); color: var(--text-muted);">
+                    <div class="trust-line" style="border: 1px solid rgba(46, 107, 89, 0.18); background: rgba(46, 107, 89, 0.06); color: var(--text-secondary);">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3A7563" stroke-width="2.5" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                         Secure access for verified capital-market participants.
                     </div>
@@ -560,7 +559,7 @@ export default class extends AbstractView {
                 cardContent.innerHTML = `
                     <h1>Device Verification</h1>
                     <p class="subtitle">A login attempt from a new device or location has been detected. Enter the verification code sent to your registered address.</p>
-                    <div class="trust-line" style="border: 1px solid #cf8b2e; background: rgba(207, 139, 46, 0.05); color: #cf8b2e;">
+                    <div class="trust-line" style="border: 1px solid rgba(180, 83, 9, 0.35); background: rgba(180, 83, 9, 0.08); color: #9a3412;">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                         New Device Verification Gating Active
                     </div>
@@ -669,7 +668,7 @@ export default class extends AbstractView {
                 cardContent.innerHTML = `
                     <h1>2-Step Verification</h1>
                     <p class="subtitle">Enter the 6-digit confirmation code generated by your mobile authenticator application.</p>
-                    <div class="trust-line" style="border: 1px solid #3A7563; background: rgba(58, 117, 99, 0.05); color: #3A7563;">
+                    <div class="trust-line" style="border: 1px solid rgba(46, 107, 89, 0.35); background: rgba(46, 107, 89, 0.08); color: #2e6b59;">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                         Multi-Factor Authenticator Gating Active
                     </div>
@@ -806,7 +805,7 @@ export default class extends AbstractView {
                 cardContent.innerHTML = `
                     <h1>Account Locked</h1>
                     <p class="subtitle">For your security, this account has been temporarily locked due to repeated failed login attempts.</p>
-                    <div class="trust-line" style="border: 1px solid #b75050; background: rgba(183, 80, 80, 0.05); color: #b75050;">
+                    <div class="trust-line" style="border: 1px solid rgba(185, 28, 28, 0.35); background: rgba(185, 28, 28, 0.08); color: #991b1b;">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                         Brute-Force Lockout Defense Active
                     </div>

@@ -30,11 +30,11 @@ export default class InvestorApplyView {
                             <h2 style="font-size: 1.5rem; margin-bottom: 24px;">Step 1: Registration Details</h2>
                             <div style="margin-bottom: 20px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Full Name / Entity Name *</label>
-                                <input type="text" id="inv-name" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <input type="text" id="inv-name" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                             </div>
                             <div style="margin-bottom: 20px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Primary Jurisdiction *</label>
-                                <select id="inv-jurisdiction" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <select id="inv-jurisdiction" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                                     <option value="">Select jurisdiction...</option>
                                     <option value="us">United States</option>
                                     <option value="uk">United Kingdom</option>
@@ -44,10 +44,10 @@ export default class InvestorApplyView {
                             </div>
                             <div style="margin-bottom: 32px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Contact Email *</label>
-                                <input type="email" id="inv-email" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <input type="email" id="inv-email" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                             </div>
                             <div style="display: flex; justify-content: flex-end;">
-                                <button type="button" id="ibtn-next-1" class="btn btn-primary" style="background: var(--accent); color: #111; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Next Step</button>
+                                <button type="button" id="ibtn-next-1" class="btn btn-primary" style="background: var(--accent); color: #ffffff; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Next Step</button>
                             </div>
                         </div>
 
@@ -55,7 +55,7 @@ export default class InvestorApplyView {
                         <div id="istep-2" class="form-step" style="display: none;">
                             <h2 style="font-size: 1.5rem; margin-bottom: 24px;">Step 2: Eligibility & KYC</h2>
                             
-                            <div style="margin-bottom: 32px; padding: 20px; background: rgba(255,255,255,0.02); border-left: 3px solid var(--accent);">
+                            <div style="margin-bottom: 32px; padding: 20px; background: #edf3f0; border-left: 3px solid var(--accent);">
                                 <h4 style="margin-top: 0; margin-bottom: 12px; font-size: 1.05rem;">Accreditation Acknowledgment</h4>
                                 <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5; margin-bottom: 16px;">
                                     FundingEasy operates a private matching platform. Access to opportunities is strictly subject to eligibility, verification, and platform approval.
@@ -68,7 +68,7 @@ export default class InvestorApplyView {
 
                             <div style="display: flex; justify-content: space-between;">
                                 <button type="button" id="ibtn-back-2" class="btn" style="background: transparent; color: var(--text); padding: 10px 24px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;">Back</button>
-                                <button type="button" id="ibtn-next-2" class="btn btn-primary" style="background: var(--accent); color: #111; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Next Step</button>
+                                <button type="button" id="ibtn-next-2" class="btn btn-primary" style="background: var(--accent); color: #ffffff; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Next Step</button>
                             </div>
                         </div>
 
@@ -77,7 +77,7 @@ export default class InvestorApplyView {
                             <h2 style="font-size: 1.5rem; margin-bottom: 24px;">Step 3: Mandate Setup</h2>
                             <div style="margin-bottom: 20px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Target Sector Focus *</label>
-                                <select id="inv-sector" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <select id="inv-sector" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                                     <option value="">Select sector preference...</option>
                                     <option value="agnostic">Sector Agnostic</option>
                                     <option value="fintech">FinTech</option>
@@ -88,7 +88,7 @@ export default class InvestorApplyView {
                             </div>
                             <div style="margin-bottom: 20px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Preferred Stage *</label>
-                                <select id="inv-stage" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <select id="inv-stage" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                                     <option value="">Select preferred stage...</option>
                                     <option value="preseed">Pre-Seed / Seed</option>
                                     <option value="seriesa">Series A / B</option>
@@ -97,16 +97,16 @@ export default class InvestorApplyView {
                             </div>
                             <div style="margin-bottom: 32px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Typical Check Size ($) *</label>
-                                <input type="number" id="inv-checksize" placeholder="e.g. 250000" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <input type="number" id="inv-checksize" placeholder="e.g. 250000" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                             </div>
                             
-                            <div style="margin-bottom: 32px; padding: 16px; background: rgba(255,255,255,0.02); border-left: 3px solid var(--accent); font-size: 0.9rem; color: var(--text-secondary);">
+                            <div style="margin-bottom: 32px; padding: 16px; background: #edf3f0; border-left: 3px solid var(--accent); font-size: 0.9rem; color: var(--text-secondary);">
                                 Verification is part of FundingEasy’s onboarding process. It helps us maintain a more trusted network, but it does not guarantee a participant’s suitability, conduct, funding outcome, or investment outcome.
                             </div>
 
                             <div style="display: flex; justify-content: space-between;">
                                 <button type="button" id="ibtn-back-3" class="btn" style="background: transparent; color: var(--text); padding: 10px 24px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;">Back</button>
-                                <button type="submit" id="ibtn-submit" class="btn btn-primary" style="background: var(--accent); color: #111; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Complete Registration</button>
+                                <button type="submit" id="ibtn-submit" class="btn btn-primary" style="background: var(--accent); color: #ffffff; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Complete Registration</button>
                             </div>
                         </div>
                         

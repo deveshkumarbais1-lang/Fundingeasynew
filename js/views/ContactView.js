@@ -12,8 +12,8 @@ export default class extends AbstractView {
         return `
             <style>
                 .contact-page {
-                    background-color: #12151d;
-                    background-image: radial-gradient(circle at 50% -20%, rgba(58, 117, 99, 0.08) 0%, transparent 70%);
+                    background-color: #f7faf8;
+                    background-image: radial-gradient(circle at 50% -10%, rgba(46, 107, 89, 0.10) 0%, transparent 65%);
                     min-height: 100vh;
                     padding-bottom: 80px;
                 }
@@ -70,13 +70,14 @@ export default class extends AbstractView {
                     align-items: flex-start;
                     gap: 16px;
                     padding: 20px;
-                    background: rgba(255, 255, 255, 0.02);
-                    border: 1px solid rgba(255, 255, 255, 0.05);
+                    background: #ffffff;
+                    border: 1px solid rgba(17, 24, 39, 0.09);
                     border-radius: var(--radius-lg);
+                    box-shadow: 0 2px 12px rgba(17, 24, 39, 0.04);
                     transition: border-color var(--transition-fast);
                 }
                 .contact-method-card:hover {
-                    border-color: rgba(255, 255, 255, 0.1);
+                    border-color: rgba(46, 107, 89, 0.35);
                 }
                 .method-icon {
                     flex-shrink: 0;
@@ -106,11 +107,11 @@ export default class extends AbstractView {
                 }
 
                 .contact-form-panel {
-                    background: #171b24;
-                    border: 1px solid rgba(255, 255, 255, 0.08);
+                    background: #ffffff;
+                    border: 1px solid rgba(17, 24, 39, 0.10);
                     border-radius: 16px;
                     padding: 40px;
-                    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+                    box-shadow: 0 16px 36px rgba(17, 24, 39, 0.07);
                 }
                 
                 .contact-form-panel h2 {
@@ -147,20 +148,21 @@ export default class extends AbstractView {
                 .form-group textarea {
                     width: 100%;
                     padding: 14px;
-                    background: #12151d;
-                    border: 1px solid rgba(255, 255, 255, 0.08);
+                    background: #f9fbfa;
+                    border: 1px solid rgba(17, 24, 39, 0.16);
                     border-radius: var(--radius-md);
                     color: var(--text-primary);
                     font-family: inherit;
                     font-size: 0.95rem;
-                    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+                    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
                     outline: none;
                 }
                 .form-group input:focus, 
                 .form-group select:focus, 
                 .form-group textarea:focus {
+                    background: #ffffff;
                     border-color: var(--brand-primary);
-                    box-shadow: 0 0 0 3px rgba(58, 117, 99, 0.15);
+                    box-shadow: 0 0 0 3px rgba(46, 107, 89, 0.15);
                 }
                 .form-group textarea {
                     resize: vertical;
@@ -171,7 +173,7 @@ export default class extends AbstractView {
                     width: 100%;
                     padding: 16px;
                     background: var(--accent-primary);
-                    color: #0f1117;
+                    color: #ffffff;
                     border: none;
                     border-radius: var(--radius-md);
                     font-size: 1rem;
@@ -219,8 +221,8 @@ export default class extends AbstractView {
                     display: none;
                     width: 18px;
                     height: 18px;
-                    border: 2px solid rgba(15, 17, 23, 0.2);
-                    border-top-color: #0f1117;
+                    border: 2px solid rgba(255, 255, 255, 0.35);
+                    border-top-color: #ffffff;
                     border-radius: 50%;
                     animation: spin 0.8s linear infinite;
                 }
@@ -258,14 +260,14 @@ export default class extends AbstractView {
                 
                 .error-feedback {
                     display: none;
-                    color: #e08b8b;
+                    color: #b91c1c;
                     font-size: 0.85rem;
                     margin-top: 6px;
                 }
             </style>
             
             <div class="contact-page">
-                 + '' + 
+                ${Navbar()}
                 
                 <main class="contact-container">
                     <!-- Left Panel: Info -->
@@ -362,7 +364,7 @@ export default class extends AbstractView {
                             </div>
                             <h3>Message Sent</h3>
                             <p>Thank you for reaching out to Funding Easy. A member of our support team will review your inquiry and get back to you shortly.</p>
-                            <button type="button" id="resetFormBtn" class="submit-btn" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid rgba(255,255,255,0.1);">
+                            <button type="button" id="resetFormBtn" class="submit-btn" style="background: #edf3f0; color: #111827; border: 1px solid rgba(17,24,39,0.16);">
                                 Send another message
                             </button>
                         </div>
@@ -388,7 +390,7 @@ export default class extends AbstractView {
                 const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
                 if(emailInput.value.trim() !== '' && !isValid) {
                     emailError.style.display = 'block';
-                    emailInput.style.borderColor = '#e08b8b';
+                    emailInput.style.borderColor = '#b91c1c';
                 } else {
                     emailError.style.display = 'none';
                     emailInput.style.borderColor = '';

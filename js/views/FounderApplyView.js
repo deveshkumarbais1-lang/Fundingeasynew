@@ -30,18 +30,18 @@ export default class FounderApplyView {
                             <h2 style="font-size: 1.5rem; margin-bottom: 24px;">Step 1: Basic Information</h2>
                             <div style="margin-bottom: 20px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Company Name *</label>
-                                <input type="text" id="company-name" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <input type="text" id="company-name" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                             </div>
                             <div style="margin-bottom: 20px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Company Website *</label>
-                                <input type="url" id="company-website" placeholder="https://" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <input type="url" id="company-website" placeholder="https://" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                             </div>
                             <div style="margin-bottom: 32px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Contact Email *</label>
-                                <input type="email" id="contact-email" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <input type="email" id="contact-email" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                             </div>
                             <div style="display: flex; justify-content: flex-end;">
-                                <button type="button" id="btn-next-1" class="btn btn-primary" style="background: var(--accent); color: #111; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Next Step</button>
+                                <button type="button" id="btn-next-1" class="btn btn-primary" style="background: var(--accent); color: #ffffff; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Next Step</button>
                             </div>
                         </div>
 
@@ -50,7 +50,7 @@ export default class FounderApplyView {
                             <h2 style="font-size: 1.5rem; margin-bottom: 24px;">Step 2: Business Overview</h2>
                             <div style="margin-bottom: 20px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Primary Sector *</label>
-                                <select id="sector" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <select id="sector" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                                     <option value="">Select a sector...</option>
                                     <option value="fintech">FinTech</option>
                                     <option value="healthtech">HealthTech</option>
@@ -61,7 +61,7 @@ export default class FounderApplyView {
                             </div>
                             <div style="margin-bottom: 20px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Current Stage *</label>
-                                <select id="stage" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <select id="stage" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                                     <option value="">Select current stage...</option>
                                     <option value="preseed">Pre-Seed</option>
                                     <option value="seed">Seed</option>
@@ -71,11 +71,11 @@ export default class FounderApplyView {
                             </div>
                             <div style="margin-bottom: 32px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Pitch Deck Link (Optional)</label>
-                                <input type="url" id="deck-link" placeholder="Dropbox, Google Drive, DocSend link..." style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <input type="url" id="deck-link" placeholder="Dropbox, Google Drive, DocSend link..." style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                             </div>
                             <div style="display: flex; justify-content: space-between;">
                                 <button type="button" id="btn-back-2" class="btn" style="background: transparent; color: var(--text); padding: 10px 24px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;">Back</button>
-                                <button type="button" id="btn-next-2" class="btn btn-primary" style="background: var(--accent); color: #111; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Next Step</button>
+                                <button type="button" id="btn-next-2" class="btn btn-primary" style="background: var(--accent); color: #ffffff; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Next Step</button>
                             </div>
                         </div>
 
@@ -84,20 +84,20 @@ export default class FounderApplyView {
                             <h2 style="font-size: 1.5rem; margin-bottom: 24px;">Step 3: Funding Ask</h2>
                             <div style="margin-bottom: 20px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Target Raise Amount ($) *</label>
-                                <input type="number" id="target-raise" placeholder="e.g. 1500000" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <input type="number" id="target-raise" placeholder="e.g. 1500000" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                             </div>
                             <div style="margin-bottom: 32px;">
                                 <label style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Minimum Check Size ($) *</label>
-                                <input type="number" id="min-check" placeholder="e.g. 50000" required style="width: 100%; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; color: var(--text);">
+                                <input type="number" id="min-check" placeholder="e.g. 50000" required style="width: 100%; padding: 12px; background: #f9fbfa; border: 1px solid rgba(17, 24, 39, 0.18); border-radius: 6px; color: var(--text);">
                             </div>
                             
-                            <div style="margin-bottom: 32px; padding: 16px; background: rgba(255,255,255,0.02); border-left: 3px solid var(--accent); font-size: 0.9rem; color: var(--text-secondary);">
+                            <div style="margin-bottom: 32px; padding: 16px; background: #edf3f0; border-left: 3px solid var(--accent); font-size: 0.9rem; color: var(--text-secondary);">
                                 By submitting this application, you acknowledge that FundingEasy will review this information. Submission does not guarantee acceptance, introductions, or funding.
                             </div>
 
                             <div style="display: flex; justify-content: space-between;">
                                 <button type="button" id="btn-back-3" class="btn" style="background: transparent; color: var(--text); padding: 10px 24px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;">Back</button>
-                                <button type="submit" id="btn-submit" class="btn btn-primary" style="background: var(--accent); color: #111; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Submit Application</button>
+                                <button type="submit" id="btn-submit" class="btn btn-primary" style="background: var(--accent); color: #ffffff; padding: 10px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Submit Application</button>
                             </div>
                         </div>
                         

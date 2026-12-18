@@ -14,45 +14,24 @@ export default class extends AbstractView {
     async getHtml() {
         return `
             <style>
-                body.homepage-active {
-                    background-color: #FAF8F5 !important;
-                    color: #1A1D1C !important;
-                }
-                .homepage-active .navbar {
-                    background-color: #FAF8F5 !important;
-                    border-bottom: 1px solid rgba(45, 84, 70, 0.08) !important;
-                }
-                .homepage-active .navbar .logo { color: #1A1D1C !important; }
-                .homepage-active .navbar .logo-icon { color: #2D5446 !important; }
-                .homepage-active .navbar .nav-link { color: #555A57 !important; }
-                .homepage-active .navbar .nav-link:hover { color: #1A1D1C !important; }
-                .homepage-active .navbar .btn-primary {
-                    background-color: #2D5446 !important;
-                    color: #FAF8F5 !important;
-                }
-                .homepage-active .navbar .btn-secondary {
-                    background-color: transparent !important;
-                    color: #1A1D1C !important;
-                    border: 1px solid rgba(0, 0, 0, 0.15) !important;
-                }
                 .editorial-doc {
                     font-family: 'Inter', sans-serif;
-                    background-color: #FAF8F5;
-                    color: #1A1D1C;
+                    background-color: #f7faf8;
+                    color: #111827;
                     line-height: 1.8;
-                    padding: 100px 0;
+                    padding: 80px 24px;
                 }
                 .editorial-doc h1, .editorial-doc h2 {
                     font-family: 'Lora', Georgia, serif;
                     font-weight: 400;
-                    color: #1A1D1C;
+                    color: #111827;
                     margin-bottom: 16px;
                 }
                 .editorial-doc h3 {
                     font-family: 'Inter', sans-serif;
                     font-weight: 600;
                     font-size: 1.15rem;
-                    color: #2D5446;
+                    color: #2e6b59;
                     margin-top: 24px;
                     margin-bottom: 12px;
                 }
@@ -336,7 +315,7 @@ export default class extends AbstractView {
                         <p>We will do our best to work with you to resolve any questions or concerns about your privacy.</p>
 
                         <div style="margin-top: 64px; border-top: 1px solid rgba(45, 84, 70, 0.08); padding-top: 32px; padding-bottom: 64px;">
-                            <a href="/" class="btn" style="font-size: 0.95rem; font-weight: 500; padding: 12px 28px; border-radius: 6px; background-color: #2D5446; color: #FAF8F5; text-decoration: none; display: inline-block; transition: all 0.2s; box-shadow: 0 4px 12px rgba(45, 84, 70, 0.2);" data-link>Back to Home</a>
+                            <a href="/" class="btn" style="font-size: 0.95rem; font-weight: 500; padding: 12px 28px; border-radius: 6px; background-color: #2e6b59; color: #ffffff; text-decoration: none; display: inline-block; transition: all 0.2s; box-shadow: 0 4px 12px rgba(46, 107, 89, 0.2);" data-link>Back to Home</a>
                         </div>
                     </div>
                 </div>

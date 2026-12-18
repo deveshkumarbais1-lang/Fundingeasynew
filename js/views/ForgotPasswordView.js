@@ -15,7 +15,7 @@ export default class extends AbstractView {
                     min-height: 100vh;
                     display: flex;
                     flex-direction: column;
-                    background-color: var(--bg-app);
+                    background: radial-gradient(circle at 80% 0%, rgba(46, 107, 89, 0.10) 0%, transparent 50%), #f7faf8;
                 }
                 .auth-container {
                     flex: 1;
@@ -30,11 +30,9 @@ export default class extends AbstractView {
                     margin: 0 auto;
                     padding: 32px;
                     border-radius: 20px;
-                    border: 1px solid rgba(255, 255, 255, 0.08);
-                    background: rgba(255, 255, 255, 0.03);
-                    backdrop-filter: blur(10px);
-                    -webkit-backdrop-filter: blur(10px);
-                    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+                    border: 1px solid rgba(17, 24, 39, 0.10);
+                    background: #ffffff;
+                    box-shadow: 0 16px 40px rgba(17, 24, 39, 0.08);
                     transition: transform 0.3s ease, box-shadow 0.3s ease;
                 }
                 .auth-card h1 {
@@ -73,17 +71,18 @@ export default class extends AbstractView {
                     width: 100%;
                     padding: 14px;
                     min-height: 48px;
-                    background: rgba(15, 17, 23, 0.6);
-                    border: 1px solid var(--border-strong);
+                    background: #f9fbfa;
+                    border: 1px solid rgba(17, 24, 39, 0.18);
                     border-radius: var(--radius-md);
                     color: var(--text-primary);
                     outline: none;
                     font-size: 0.95rem;
-                    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+                    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
                 }
                 .form-group input:focus {
+                    background: #ffffff;
                     border-color: var(--brand-primary);
-                    box-shadow: 0 0 0 3px rgba(58, 117, 99, 0.15);
+                    box-shadow: 0 0 0 3px rgba(46, 107, 89, 0.15);
                 }
                 .form-actions {
                     display: flex;
@@ -93,7 +92,7 @@ export default class extends AbstractView {
                 }
                 .login-btn {
                     background: var(--accent-primary);
-                    color: #0f1117;
+                    color: #ffffff;
                     border: none;
                     padding: 14px;
                     border-radius: var(--radius-md);
@@ -138,8 +137,8 @@ export default class extends AbstractView {
                     display: none;
                     width: 18px;
                     height: 18px;
-                    border: 2px solid rgba(15, 17, 23, 0.2);
-                    border-top-color: #0f1117;
+                    border: 2px solid rgba(255, 255, 255, 0.35);
+                    border-top-color: #ffffff;
                     border-radius: 50%;
                     animation: spin 0.8s linear infinite;
                 }
@@ -158,9 +157,9 @@ export default class extends AbstractView {
                 }
                 .state-alert.success {
                     display: flex;
-                    background: rgba(63, 138, 87, 0.1);
-                    border: 1px solid rgba(63, 138, 87, 0.2);
-                    color: #7bc08f;
+                    background: rgba(22, 101, 52, 0.08);
+                    border: 1px solid rgba(22, 101, 52, 0.25);
+                    color: #166534;
                 }
             </style>
  
@@ -172,7 +171,7 @@ export default class extends AbstractView {
                         <h1>Reset Password</h1>
                         <p class="subtitle">Enter your email to receive recovery instructions.</p>
                         
-                        <div id="resetStateAlert" class="state-alert success"></div>
+                        <div id="resetStateAlert" class="state-alert"></div>
                         
                         <form id="forgotPasswordForm" class="auth-form" novalidate>
                             <div class="form-group">
@@ -231,9 +230,9 @@ export default class extends AbstractView {
                 if (!apiRes.ok) {
                     alert.className = 'state-alert error';
                     alert.style.display = 'flex';
-                    alert.style.background = 'rgba(183, 80, 80, 0.1)';
-                    alert.style.border = '1px solid rgba(183, 80, 80, 0.25)';
-                    alert.style.color = '#e08b8b';
+                    alert.style.background = 'rgba(185, 28, 28, 0.08)';
+                    alert.style.border = '1px solid rgba(185, 28, 28, 0.25)';
+                    alert.style.color = '#991b1b';
                     alert.textContent = apiRes.data?.error || 'Unable to process reset request.';
                     return;
                 }

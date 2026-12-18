@@ -11,29 +11,42 @@ export default class extends AbstractView {
 
     async getHtml() {
         return `
-            <div class="auth-page">
+            <style>
+                .signup-shell { min-height: 100vh; background: radial-gradient(circle at 80% 0%, rgba(46, 107, 89, 0.10) 0%, transparent 50%), #f7faf8; }
+                .signup-card { background: #ffffff; padding: 48px; border: 1px solid rgba(17, 24, 39, 0.10); border-radius: 16px; box-shadow: 0 16px 40px rgba(17, 24, 39, 0.07); }
+                .signup-card input:not([type="radio"]):not([type="checkbox"]),
+                .signup-card select { background: #f9fbfa !important; border: 1px solid rgba(17, 24, 39, 0.18) !important; color: #111827 !important; }
+                .signup-card input:not([type="radio"]):not([type="checkbox"]):focus,
+                .signup-card select:focus { background: #ffffff !important; border-color: #2e6b59 !important; box-shadow: 0 0 0 3px rgba(46, 107, 89, 0.14); }
+                .signup-card #submitBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+                @media (max-width: 640px) {
+                    .signup-card { padding: 28px 20px !important; }
+                    .signup-two-col { grid-template-columns: 1fr !important; }
+                }
+            </style>
+            <div class="auth-page signup-shell">
                 ${Navbar({ simplified: true })}
-                <main class="container" style="padding: 40px 0 80px 0; max-width: 700px;">
-                    <div style="background: var(--bg-surface); padding: 48px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
+                <main class="container" style="padding: 40px 20px 80px 20px; max-width: 700px;">
+                    <div class="signup-card">
                     <!-- Step Progress Wayfinder -->
                     <div style="margin-bottom: 32px; text-align: center;">
-                        <div style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #3A7563; margin-bottom: 12px;">Step 1 of 3: Create Account</div>
+                        <div style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #2e6b59; margin-bottom: 12px;">Step 1 of 3: Create Account</div>
                         <div style="display: flex; gap: 8px; justify-content: center; width: 100%; max-width: 240px; margin: 0 auto;">
-                            <div style="flex: 1; height: 4px; background: #3A7563; border-radius: 2px;"></div>
-                            <div style="flex: 1; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px;"></div>
-                            <div style="flex: 1; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px;"></div>
+                            <div style="flex: 1; height: 4px; background: #2e6b59; border-radius: 2px;"></div>
+                            <div style="flex: 1; height: 4px; background: rgba(17,24,39,0.12); border-radius: 2px;"></div>
+                            <div style="flex: 1; height: 4px; background: rgba(17,24,39,0.12); border-radius: 2px;"></div>
                         </div>
                     </div>
                     
                     <h2 style="font-size: 2rem; margin-bottom: 8px; text-align: center; color: var(--text-primary); font-weight: 500;">Create your account</h2>
-                    <p style="text-align: center; color: var(--text-secondary); margin-bottom: 48px;">Join the verified private-market matching infrastructure.</p>
+                    <p style="text-align: center; color: var(--text-secondary); margin-bottom: 40px;">Join the verified private-market matching infrastructure.</p>
                     
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 48px;">
-                        <div class="role-card active" data-role="entrepreneur" style="padding: 24px; border: 1px solid var(--accent-primary); border-radius: var(--radius-sm); cursor: pointer; background: rgba(47, 107, 94, 0.05);">
+                    <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px;">
+                        <div class="role-card active" data-role="entrepreneur" style="padding: 24px; border: 1px solid var(--accent-primary); border-radius: var(--radius-sm); cursor: pointer; background: rgba(46, 107, 89, 0.08);">
                             <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Apply as Founder</h3>
                             <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5;">For venture-backable companies raising private capital.</p>
                         </div>
-                        <div class="role-card" data-role="investor" style="padding: 24px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; background: var(--bg-base);">
+                        <div class="role-card" data-role="investor" style="padding: 24px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; background: #f7faf8;">
                             <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Apply as Investor</h3>
                             <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5;">For accredited and institutional investors.</p>
                         </div>
@@ -257,13 +270,13 @@ export default class extends AbstractView {
                 roleCards.forEach(c => {
                     c.classList.remove('active');
                     c.style.borderColor = 'var(--border-subtle)';
-                    c.style.background = 'var(--bg-base)';
+                    c.style.background = '#f7faf8';
                 });
 
                 // Set active styling
                 card.classList.add('active');
                 card.style.borderColor = 'var(--accent-primary)';
-                card.style.background = 'rgba(47, 107, 94, 0.05)';
+                card.style.background = 'rgba(46, 107, 89, 0.08)';
 
                 // Update input & UI
                 const role = card.dataset.role;

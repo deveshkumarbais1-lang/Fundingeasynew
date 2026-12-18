@@ -264,6 +264,9 @@ class App {
         // Run checkSessionTimer after resolving the target route
         this.checkSessionTimer();
 
+        // Apply light theme on all public subpages & auth views while preserving dark dashboard workspaces
+        document.body.classList.toggle('fe-light-theme', !path.startsWith('/dashboard'));
+
         let ViewClass = routes[path];
         
         // Default to 404 if not found
