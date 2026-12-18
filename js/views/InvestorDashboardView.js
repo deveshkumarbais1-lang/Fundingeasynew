@@ -3690,7 +3690,7 @@ export default class InvestorDashboardView extends AbstractView {
 
             workspaceHtml = `
                 <!-- Meeting Workspace Container -->
-                <div class="flex justify-between items-start mb-6" style="padding-bottom: 20px; border-bottom: 1px solid var(--inv-divider);">
+                <div class="flex justify-between items-start mb-6" style="padding-bottom: 20px; padding-right: 170px; border-bottom: 1px solid var(--inv-divider);">
                     <div>
                         <div class="flex items-center gap-3 mb-2" style="flex-wrap: wrap;">
                             <h1 style="font-size: 1.75rem; font-weight: 600; color: var(--inv-text-primary); margin:0;">${m.startupName}</h1>

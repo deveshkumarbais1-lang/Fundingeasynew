@@ -3058,19 +3058,19 @@ export default class extends AbstractView {
 
             return `
                 <tr>
-                    <td style="padding: 12px 16px; color: var(--adm-text); font-weight: 500;">${user.name}</td>
-                    <td style="padding: 12px 16px; color: var(--adm-text-muted);">${user.email}</td>
-                    <td style="padding: 12px 16px; color: var(--adm-text);">${user.role}</td>
-                    <td style="padding: 12px 16px;">
-                        <span class="adm-badge" style="background: ${statusBg}; color: ${statusColor}; padding: 4px 10px; border-radius: 12px; font-size: 12px;">${user.status}</span>
+                    <td style="padding: 10px 8px; color: var(--adm-text); font-weight: 500;">${user.name}</td>
+                    <td style="padding: 10px 8px; color: var(--adm-text-muted); word-break: break-word;">${user.email}</td>
+                    <td style="padding: 10px 8px; color: var(--adm-text);">${user.role}</td>
+                    <td style="padding: 10px 8px;">
+                        <span class="adm-badge" style="background: ${statusBg}; color: ${statusColor}; padding: 3px 8px; border-radius: 12px; font-size: 11px;">${user.status}</span>
                     </td>
-                    <td style="padding: 12px 16px; color: var(--adm-text-muted);">${user.lastActive}</td>
-                    <td style="padding: 12px 16px;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <select class="adm-btn adm-btn-outline" data-change-role="${user.id}" style="padding: 4px 8px; font-size: 12px; background: var(--adm-surface); color: var(--adm-text); border: 1px solid var(--adm-border); border-radius: 6px; cursor: pointer;">
+                    <td style="padding: 10px 8px; color: var(--adm-text-muted); white-space: nowrap;">${user.lastActive}</td>
+                    <td style="padding: 10px 8px;">
+                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
+                            <select class="adm-btn adm-btn-outline" data-change-role="${user.id}" style="padding: 3px 6px; font-size: 11px; max-width: 125px; background: var(--adm-surface); color: var(--adm-text); border: 1px solid var(--adm-border); border-radius: 6px; cursor: pointer;">
                                 ${roleDropdown}
                             </select>
-                            <button class="adm-btn adm-btn-danger" data-toggle-status="${user.id}" style="padding: 4px 10px; font-size: 12px;">${deactivateLabel}</button>
+                            <button class="adm-btn adm-btn-danger" data-toggle-status="${user.id}" style="padding: 3px 8px; font-size: 11px; white-space: nowrap;">${deactivateLabel}</button>
                         </div>
                     </td>
                 </tr>
