@@ -872,7 +872,7 @@ export default class extends AbstractView {
                             <button class="adm-drawer-close" onclick="document.dispatchEvent(new CustomEvent('closeDrawer'))">&times;</button>
                         </div>
                         <div class="adm-drawer-content">
-                            <div class="adm-card" style="display: flex; flex-direction: column; height: calc(100vh - 200px); overflow-y: auto;">
+                            <div class="adm-card" style="display: flex; flex-direction: column; min-height: 280px; max-height: calc(100vh - 180px); overflow-y: auto;">
                                 <div style="padding: 24px; border-bottom: 1px solid var(--adm-border); display: flex; justify-content: space-between; align-items: flex-start;">
                                     <div>
                                         <h3 style="font-size: 1.125rem; font-weight: 600;">${kyc.name}</h3>
@@ -977,7 +977,7 @@ export default class extends AbstractView {
                             <button class="adm-drawer-close" onclick="document.dispatchEvent(new CustomEvent('closeDrawer'))">&times;</button>
                         </div>
                         <div class="adm-drawer-content">
-                            <div class="adm-card" style="display: flex; flex-direction: column; height: calc(100vh - 200px); overflow-y: auto;">
+                            <div class="adm-card" style="display: flex; flex-direction: column; min-height: 280px; max-height: calc(100vh - 180px); overflow-y: auto;">
                                 <div style="padding: 24px; border-bottom: 1px solid var(--adm-border);">
                                     <h3 style="font-size: 1.125rem; font-weight: 600;">${p.startup}</h3>
                                     <div style="color: var(--adm-text-muted); font-size: 0.875rem; margin-top:4px;">Founder: ${p.founder}</div>
@@ -1189,7 +1189,7 @@ export default class extends AbstractView {
                             <button class="adm-drawer-close" onclick="document.dispatchEvent(new CustomEvent('closeDrawer'))">&times;</button>
                         </div>
                         <div class="adm-drawer-content">
-                            <div class="adm-card" style="display: flex; flex-direction: column; height: calc(100vh - 200px); overflow-y: auto;">
+                            <div class="adm-card" style="display: flex; flex-direction: column; min-height: 280px; max-height: calc(100vh - 180px); overflow-y: auto;">
                                 <div style="padding: 24px; border-bottom: 1px solid var(--adm-border); display: flex; justify-content: space-between; align-items: flex-start;">
                                     <div>
                                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
@@ -1299,17 +1299,17 @@ export default class extends AbstractView {
                 </div>
             </div>
             
-            <div class="adm-metric-row" style="margin-bottom: 24px;">
-                <div class="adm-metric-card" onclick="document.dispatchEvent(new CustomEvent('filterRisks', {detail: 'All Open'}))" style="cursor:pointer; ${this.state.riskFilterStatus === 'All Open' ? 'border-color: var(--adm-brand-primary); box-shadow: 0 0 0 1px var(--adm-brand-primary);' : ''}">
-                    <div style="display:flex; flex-direction:column; gap:4px;">
-                        <span style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--adm-text-muted);">Active Flags</span>
-                        <span style="font-weight:600; color:var(--adm-text-main);">${openCount}</span>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 240px)); gap: 16px; margin-bottom: 24px;">
+                <div class="adm-metric-card" onclick="document.dispatchEvent(new CustomEvent('filterRisks', {detail: 'All Open'}))" style="cursor:pointer; background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 10px; padding: 16px 20px; ${this.state.riskFilterStatus === 'All Open' ? 'border-color: var(--adm-brand-primary); box-shadow: 0 0 0 1px var(--adm-brand-primary);' : ''}">
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--adm-text-muted);">Active Flags</span>
+                        <span style="font-size:1.5rem; font-weight:700; line-height:1.1; color:var(--adm-text-main);">${openCount}</span>
                     </div>
                 </div>
-                <div class="adm-metric-card" onclick="document.dispatchEvent(new CustomEvent('filterRisks', {detail: 'High/Critical'}))" style="cursor:pointer; ${this.state.riskFilterStatus === 'High/Critical' ? 'border-color: var(--adm-danger); box-shadow: 0 0 0 1px var(--adm-danger);' : ''}">
-                    <div style="display:flex; flex-direction:column; gap:4px;">
-                        <span style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--adm-text-muted);">High/Critical</span>
-                        <span style="font-weight:600; color:var(--adm-danger);">${criticalCount}</span>
+                <div class="adm-metric-card" onclick="document.dispatchEvent(new CustomEvent('filterRisks', {detail: 'High/Critical'}))" style="cursor:pointer; background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 10px; padding: 16px 20px; ${this.state.riskFilterStatus === 'High/Critical' ? 'border-color: var(--adm-danger); box-shadow: 0 0 0 1px var(--adm-danger);' : ''}">
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--adm-text-muted);">High/Critical</span>
+                        <span style="font-size:1.5rem; font-weight:700; line-height:1.1; color:var(--adm-danger);">${criticalCount}</span>
                     </div>
                 </div>
             </div>
@@ -1487,7 +1487,7 @@ export default class extends AbstractView {
                         </div>
                         <div class="adm-drawer-content">
                             
-                    <div class="adm-card" style="display: flex; flex-direction: column; height: calc(100vh - 200px); overflow-y: auto;">
+                    <div class="adm-card" style="display: flex; flex-direction: column; min-height: 280px; max-height: calc(100vh - 180px); overflow-y: auto;">
                         <div style="padding: 24px; border-bottom: 1px solid var(--adm-border); display: flex; justify-content: space-between; align-items: flex-start;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
@@ -1818,7 +1818,7 @@ export default class extends AbstractView {
                 `).join('');
 
                 sidePanel = `
-                    <div class="adm-card" style="display: flex; flex-direction: column; height: calc(100vh - 200px); overflow-y: auto;">
+                    <div class="adm-card" style="display: flex; flex-direction: column; min-height: 280px; max-height: calc(100vh - 180px); overflow-y: auto;">
                         <div style="padding: 24px; border-bottom: 1px solid var(--adm-border); display: flex; justify-content: space-between; align-items: flex-start;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
@@ -2052,7 +2052,7 @@ export default class extends AbstractView {
                     `).join('');
 
                 sidePanel = `
-                    <div class="adm-card" style="display: flex; flex-direction: column; height: calc(100vh - 200px); overflow-y: auto;">
+                    <div class="adm-card" style="display: flex; flex-direction: column; min-height: 280px; max-height: calc(100vh - 180px); overflow-y: auto;">
                         <div style="padding: 24px; border-bottom: 1px solid var(--adm-border); display: flex; justify-content: space-between; align-items: flex-start;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
@@ -3122,20 +3122,20 @@ export default class extends AbstractView {
             </div>
 
             <!-- Section 2: User-Role Assignment Table -->
-            <div class="adm-card" style="margin-bottom: 24px; padding: 0; overflow: hidden;">
+            <div class="adm-card" style="margin-bottom: 24px; padding: 0;">
                 <div style="padding: 16px 20px; border-bottom: 1px solid var(--adm-border);">
                     <h2 style="font-size: 16px; font-weight: 600; color: var(--adm-text); margin: 0;">User-Role Assignment</h2>
                 </div>
-                <div style="overflow-x: auto;">
-                    <table class="adm-table" style="width: 100%; border-collapse: collapse;">
+                <div style="overflow-x: auto; padding-bottom: 6px;">
+                    <table class="adm-table" style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
                         <thead>
                             <tr style="border-bottom: 1px solid var(--adm-border);">
-                                <th style="padding: 12px 16px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">User</th>
-                                <th style="padding: 12px 16px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Email</th>
-                                <th style="padding: 12px 16px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Role</th>
-                                <th style="padding: 12px 16px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Status</th>
-                                <th style="padding: 12px 16px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Last Active</th>
-                                <th style="padding: 12px 16px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Actions</th>
+                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">User</th>
+                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">Email</th>
+                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">Role</th>
+                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">Status</th>
+                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">Last Active</th>
+                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">Actions</th>
                             </tr>
                         </thead>
                         <tbody>

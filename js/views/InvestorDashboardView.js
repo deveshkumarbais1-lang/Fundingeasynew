@@ -444,7 +444,7 @@ export default class InvestorDashboardView extends AbstractView {
 
                 /* Main Content */
                 .inv-center { flex: 1; min-width: 0; position: relative; height: 100vh; display: flex; flex-direction: column; background: var(--inv-bg); overflow-y: auto; overflow-x: hidden; }
-                .view-header { padding: 24px 32px; background: var(--inv-surface); border-bottom: 1px solid var(--inv-divider); position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
+                .view-header { padding: 24px 196px 24px 32px; background: var(--inv-surface); border-bottom: 1px solid var(--inv-divider); position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
                 
                 /* Home Dash */
                 .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; padding: 24px 32px; }
@@ -472,7 +472,7 @@ export default class InvestorDashboardView extends AbstractView {
                 .chart-card { background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 24px; }
                 .funnel-bar { height: 32px; background: rgba(46, 107, 89, 0.14); border-radius: 4px; margin-bottom: 16px; position: relative; border: 1px solid rgba(46, 107, 89, 0.35); display: flex; align-items: center; justify-content: space-between; overflow: visible; }
                 .funnel-fill { height: 100%; background: var(--inv-accent); border-radius: 4px 0 0 4px; transition: width 0.3s; }
-                .funnel-text { position: absolute; left: 12px; font-weight: 600; font-size: 0.875rem; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.35); pointer-events: none; white-space: nowrap; }
+                .funnel-text { position: absolute; left: 12px; font-weight: 600; font-size: 0.875rem; color: #14211b; background: rgba(255,255,255,0.78); padding: 1px 6px; border-radius: 3px; text-shadow: none; pointer-events: none; white-space: nowrap; }
                 .funnel-label { font-size: 0.875rem; color: var(--inv-text-secondary); font-weight: 500; white-space: nowrap; margin-right: 12px; z-index: 2; }
                 .donut-chart { width: 160px; height: 160px; border-radius: 50%; background: conic-gradient(var(--inv-accent) 0% 45%, var(--inv-premium) 45% 75%, var(--inv-warning) 75% 90%, var(--inv-surface-2) 90% 100%); margin: 0 auto; position: relative; }
                 .donut-hole { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100px; height: 100px; background: var(--inv-surface); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column; }
@@ -2879,7 +2879,7 @@ export default class InvestorDashboardView extends AbstractView {
                         <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 30px; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: 0.75rem; color: var(--inv-text-secondary); padding-right: 8px; border-right: 1px solid var(--inv-divider); pb-6">
                             <span>25</span><span>12</span><span style="margin-bottom: 24px;">0</span>
                         </div>
-                        <div class="flex items-end gap-4" style="margin-left: 40px; flex: 1; height: 156px; border-bottom: 1px solid var(--inv-divider); padding-bottom: 0;">
+                        <div style="display: flex; align-items: flex-end; gap: 16px; margin-left: 40px; flex: 1; height: 156px; border-bottom: 1px solid var(--inv-divider); padding-bottom: 0;">
                             <div style="flex: 1; background: var(--inv-accent); height: 40%; border-radius: 4px 4px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; color: #fff; font-size: 0.75rem; font-weight: bold;">10</div>
                             <div style="flex: 1; background: var(--inv-accent); height: 60%; border-radius: 4px 4px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; color: #fff; font-size: 0.75rem; font-weight: bold;">15</div>
                             <div style="flex: 1; background: var(--inv-accent); height: 35%; border-radius: 4px 4px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; color: #fff; font-size: 0.75rem; font-weight: bold;">8</div>
@@ -3126,7 +3126,7 @@ export default class InvestorDashboardView extends AbstractView {
         }
 
         let header = `
-            <div class="view-header" style="position: sticky; top: 0; background: var(--inv-surface); border-bottom: 1px solid var(--inv-divider); width: 100%; z-index: 50;">
+            <div class="view-header" style="position: sticky; top: 0; background: var(--inv-surface); border-bottom: 1px solid var(--inv-divider); width: 100%; z-index: 20; padding-right: 196px;">
                 <div class="flex justify-between items-center w-full" style="padding: 4px 0;">
                     <h1 style="font-size: 1.25rem; font-weight: 600;">Discover Feed</h1>
                     <!-- Unified Premium Toolbar -->
@@ -3227,8 +3227,8 @@ export default class InvestorDashboardView extends AbstractView {
                         
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
                             <!-- Video Section -->
-                            <div class="video-section" style="position: relative; width: 100%; height: 160px; background: #000; border-radius: 6px; overflow: hidden;" data-id="${d.id}">
-                                <img src="${d.thumb}" class="video-thumbnail" style="width: 100%; height: 100%; object-fit: cover;">
+                            <div class="video-section" style="position: relative; width: 100%; height: 160px; background: linear-gradient(135deg, #102a22 0%, #1e4d3e 100%); border-radius: 6px; overflow: hidden;" data-id="${d.id}">
+                                <img src="${d.thumb || ''}" alt="${d.name || 'Startup'} pitch thumbnail" class="video-thumbnail" style="width: 100%; height: 100%; object-fit: cover; display: ${d.thumb ? 'block' : 'none'};">
                                 <div class="play-btn-overlay" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.6); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; z-index: 5;">▶</div>
                                 <div style="position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.7); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.6rem;">${d.videoStats || 'Pitch Video'}</div>
                             </div>

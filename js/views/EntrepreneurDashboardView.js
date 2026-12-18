@@ -3838,10 +3838,26 @@ export default class extends AbstractView {
                 }
             });
         }
+
+        if (!this._boundEscapeHandler) {
+            this._boundEscapeHandler = (e) => {
+                if (e.key === 'Escape') {
+                    const previewModal = document.getElementById('previewModal');
+                    if (previewModal && previewModal.style.display === 'flex') {
+                        previewModal.style.display = 'none';
+                    }
+                }
+            };
+            document.addEventListener('keydown', this._boundEscapeHandler);
+        }
     }
 
     cleanup() {
         document.body.classList.remove('founder-override');
+        if (this._boundEscapeHandler) {
+            document.removeEventListener('keydown', this._boundEscapeHandler);
+            this._boundEscapeHandler = null;
+        }
     }
 }
 
