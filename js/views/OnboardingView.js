@@ -51,28 +51,29 @@ export default class extends AbstractView {
                         <div id="step1-content">
                             <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 24px; color: var(--text-primary);">Proof of Identity</h3>
                             
-                            <form id="kycForm1">
+                            <form id="kycForm1" novalidate>
+                                <div id="kyc1Error" role="alert" style="display: none; margin-bottom: 20px; padding: 12px 16px; border-radius: var(--radius-sm); background: #fef2f2; border: 1px solid rgba(185, 28, 28, 0.3); color: #991b1b; font-size: 0.875rem; font-weight: 500;"></div>
                                 <div class="onboard-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
                                     <div>
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Government ID Type</label>
-                                        <select style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
-                                            <option>Aadhaar Card (India)</option>
-                                            <option>PAN Card (India)</option>
-                                            <option>Passport (Global)</option>
+                                        <label for="kycIdType" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Government ID Type</label>
+                                        <select id="kycIdType" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                            <option value="aadhaar">Aadhaar Card (India)</option>
+                                            <option value="pan">PAN Card (India)</option>
+                                            <option value="passport">Passport (Global)</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">ID Number</label>
-                                        <input type="text" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
+                                        <label for="kycIdNumber" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">ID Number</label>
+                                        <input id="kycIdNumber" type="text" placeholder="12-digit Aadhaar (e.g. 1234 5678 9012)" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
                                     </div>
                                 </div>
 
                                 <div style="margin-bottom: 32px;">
-                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Upload ID Document (Front & Back)</label>
-                                    <div style="border: 1px dashed var(--border-subtle); padding: 48px; text-align: center; border-radius: var(--radius-sm); background: var(--bg-base);">
-                                        <div style="font-size: 2rem; color: var(--text-muted); margin-bottom: 16px;">📄</div>
-                                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 16px;">Drag and drop files here or click to browse.</p>
-                                        <input type="file" required style="font-size: 0.875rem;">
+                                    <label for="kycIdFile" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Upload ID Document (Front & Back)</label>
+                                    <div style="border: 1px dashed var(--border-subtle); padding: 40px 24px; text-align: center; border-radius: var(--radius-sm); background: var(--bg-base);">
+                                        <div style="font-size: 2rem; color: var(--text-muted); margin-bottom: 12px;">📄</div>
+                                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 12px;">Upload a clear scan or photo in PDF, JPG, PNG, or WEBP format (512 B – 10 MB).</p>
+                                        <input id="kycIdFile" data-doc-label="Proof of Identity" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required style="font-size: 0.875rem;">
                                     </div>
                                 </div>
 
@@ -88,26 +89,28 @@ export default class extends AbstractView {
                                 ${role === 'entrepreneur' ? 'Startup Operations Verification' : 'Investor Entity & Funds Verification'}
                             </h3>
                             
-                            <form id="kycForm2">
+                            <form id="kycForm2" novalidate>
+                                <div id="kyc2Error" role="alert" style="display: none; margin-bottom: 20px; padding: 12px 16px; border-radius: var(--radius-sm); background: #fef2f2; border: 1px solid rgba(185, 28, 28, 0.3); color: #991b1b; font-size: 0.875rem; font-weight: 500;"></div>
                                 ${role === 'entrepreneur' ? `
                                     <div style="margin-bottom: 24px;">
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Business Registration Document (CIN/GST/Incorporation)</label>
-                                        <input type="file" required style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                        <label for="kycDocReg" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Business Registration Document (CIN/GST/Incorporation)</label>
+                                        <input id="kycDocReg" data-doc-label="Business Registration Document" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                     </div>
                                     <div style="margin-bottom: 24px;">
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Proof of Business Operations (Bank Statement/Invoice)</label>
-                                        <input type="file" required style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                        <label for="kycDocOps" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Proof of Business Operations (Bank Statement/Invoice)</label>
+                                        <input id="kycDocOps" data-doc-label="Proof of Business Operations" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                     </div>
                                 ` : `
                                     <div style="margin-bottom: 24px;">
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Net Worth Declaration or Fund Structure Document</label>
-                                        <input type="file" required style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                        <label for="kycDocNetWorth" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Net Worth Declaration or Fund Structure Document</label>
+                                        <input id="kycDocNetWorth" data-doc-label="Net Worth Declaration or Fund Structure Document" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                     </div>
                                     <div style="margin-bottom: 24px;">
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Bank Account Verification Statement</label>
-                                        <input type="file" required style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                        <label for="kycDocBank" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Bank Account Verification Statement</label>
+                                        <input id="kycDocBank" data-doc-label="Bank Account Verification Statement" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                     </div>
                                 `}
+                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 18px;">Accepted formats: PDF, JPG, PNG, or WEBP (min 512 B, max 10 MB per document).</p>
 
                                 <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 32px; padding: 16px; background: #fef7ea; border-left: 3px solid #b45309; border-radius: 6px;">
                                     <div style="color: #b45309; font-size: 1.25rem;">🔒</div>
@@ -165,13 +168,128 @@ export default class extends AbstractView {
         const deferKycBtn = document.getElementById('deferKycBtn');
         const deferKycSection = document.getElementById('defer-kyc-section');
 
+        const idTypeSelect = document.getElementById('kycIdType');
+        const idNumberInput = document.getElementById('kycIdNumber');
+        const idFileInput = document.getElementById('kycIdFile');
+        const kyc1Error = document.getElementById('kyc1Error');
+        const kyc2Error = document.getElementById('kyc2Error');
+
+        const showError = (el, msg) => {
+            if (!el) return;
+            el.textContent = msg;
+            el.style.display = 'block';
+        };
+        const hideError = (el) => {
+            if (!el) return;
+            el.textContent = '';
+            el.style.display = 'none';
+        };
+
+        const ID_RULES = {
+            aadhaar: {
+                placeholder: '12-digit Aadhaar (e.g. 1234 5678 9012)',
+                test: (v) => /^\d{12}$/.test(v.replace(/[\s-]/g, '')),
+                msg: 'Enter a valid 12-digit Aadhaar number.'
+            },
+            pan: {
+                placeholder: '10-character PAN (e.g. ABCDE1234F)',
+                test: (v) => /^[A-Z]{5}\d{4}[A-Z]$/.test(v.trim().toUpperCase()),
+                msg: 'Enter a valid 10-character PAN number (e.g. ABCDE1234F).'
+            },
+            passport: {
+                placeholder: 'Passport number (6-12 letters/digits)',
+                test: (v) => /^[A-Z0-9]{6,12}$/.test(v.trim().toUpperCase()),
+                msg: 'Enter a valid alphanumeric Passport number (6-12 characters).'
+            }
+        };
+
+        if (idTypeSelect && idNumberInput) {
+            idTypeSelect.addEventListener('change', () => {
+                const rule = ID_RULES[idTypeSelect.value];
+                if (rule) idNumberInput.placeholder = rule.placeholder;
+                hideError(kyc1Error);
+            });
+        }
+
+        const ALLOWED_EXT = {
+            pdf: 'application/pdf',
+            jpg: 'image/jpeg',
+            jpeg: 'image/jpeg',
+            png: 'image/png',
+            webp: 'image/webp'
+        };
+
+        async function validateKycDocumentFile(file, label) {
+            if (!file) return `Please upload a valid document for ${label}.`;
+            if (file.size < 512) {
+                return `${label} appears empty or too small (${file.size} bytes). Upload a legible PDF or image scan.`;
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                return `${label} exceeds the 10 MB upload limit.`;
+            }
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            const expectedMime = ALLOWED_EXT[ext];
+            if (!expectedMime) {
+                return `Unsupported file format for ${label} (.${ext || 'unknown'}). Upload PDF, JPG, PNG, or WEBP only.`;
+            }
+            if (file.type && file.type !== expectedMime && !(ext === 'jpg' && file.type === 'image/jpeg')) {
+                return `${label} MIME type (${file.type}) does not match .${ext}. Upload a genuine PDF, JPG, PNG, or WEBP file.`;
+            }
+            const buf = await file.slice(0, 12).arrayBuffer();
+            const b = new Uint8Array(buf);
+            const isPdf = b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2D;
+            const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47;
+            const isJpg = b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF;
+            const isWebp = b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+                           b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50;
+            const sigOk = (ext === 'pdf' && isPdf) ||
+                          (ext === 'png' && isPng) ||
+                          ((ext === 'jpg' || ext === 'jpeg') && isJpg) ||
+                          (ext === 'webp' && isWebp);
+            if (!sigOk) {
+                return `${label} failed content verification—file bytes are not a valid ${ext.toUpperCase()} document.`;
+            }
+            return null;
+        }
+
+        // Immediate file selection guard on all KYC file inputs
+        document.querySelectorAll('#kycForm1 input[type="file"], #kycForm2 input[type="file"]').forEach((input) => {
+            input.addEventListener('change', async () => {
+                const targetErr = input.closest('#kycForm1') ? kyc1Error : kyc2Error;
+                hideError(targetErr);
+                const file = input.files && input.files[0];
+                if (!file) return;
+                const err = await validateKycDocumentFile(file, input.dataset.docLabel || 'Document');
+                if (err) {
+                    input.value = '';
+                    showError(targetErr, err);
+                }
+            });
+        });
+
         // Check if already in pending state
         if (localStorage.getItem('kycStatus') === 'pending_review') {
             showPendingState();
         }
 
-        form1.addEventListener('submit', (e) => {
+        form1.addEventListener('submit', async (e) => {
             e.preventDefault();
+            hideError(kyc1Error);
+
+            const rule = ID_RULES[idTypeSelect ? idTypeSelect.value : 'aadhaar'];
+            if (rule && (!idNumberInput || !rule.test(idNumberInput.value))) {
+                showError(kyc1Error, rule.msg);
+                return;
+            }
+
+            const file = idFileInput && idFileInput.files && idFileInput.files[0];
+            const fileErr = await validateKycDocumentFile(file, 'Proof of Identity');
+            if (fileErr) {
+                if (idFileInput) idFileInput.value = '';
+                showError(kyc1Error, fileErr);
+                return;
+            }
+
             // Transition to Step 2
             step1Content.style.display = 'none';
             step2Content.style.display = 'block';
@@ -183,8 +301,21 @@ export default class extends AbstractView {
             step2Tab.style.color = 'var(--text-primary)';
         });
 
-        form2.addEventListener('submit', (e) => {
+        form2.addEventListener('submit', async (e) => {
             e.preventDefault();
+            hideError(kyc2Error);
+
+            const fileInputs = Array.from(form2.querySelectorAll('input[type="file"]'));
+            for (const input of fileInputs) {
+                const file = input.files && input.files[0];
+                const err = await validateKycDocumentFile(file, input.dataset.docLabel || 'Entity Document');
+                if (err) {
+                    input.value = '';
+                    showError(kyc2Error, err);
+                    return;
+                }
+            }
+
             localStorage.setItem('kycStatus', 'pending_review');
             showPendingState();
         });
