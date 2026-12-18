@@ -192,6 +192,15 @@ body.fe-light-theme .navbar .btn-nav-filled:hover {
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
   }
+  body.fe-light-theme .navbar.auth-variant .nav-links {
+    display: flex;
+    position: static;
+    width: auto;
+    flex-direction: row;
+    background: transparent;
+    padding: 0;
+    border: none;
+  }
 }
 
 body.fe-light-theme .btn-primary {
@@ -752,7 +761,17 @@ header { margin-bottom: 0; }
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 16px;
+  margin-top: 12px;
   transition: all var(--transition-normal);
+}
+
+body.fe-light-theme #password-strength-container {
+  background: #f0f5f2;
+  border: 1px solid rgba(17, 24, 39, 0.12);
+}
+
+body.fe-light-theme .strength-bar-wrapper {
+  background: rgba(17, 24, 39, 0.10);
 }
 
 .strength-bar-wrapper {

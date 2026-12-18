@@ -56,7 +56,7 @@ export default class extends AbstractView {
                         <input type="hidden" id="roleInput" value="entrepreneur">
                         
                         <!-- Common Fields -->
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <div style="margin-bottom: 24px;">
                                 <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Full Name</label>
                                 <input type="text" name="name" autocomplete="name" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
@@ -67,7 +67,7 @@ export default class extends AbstractView {
                             </div>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <div style="margin-bottom: 24px;">
                                 <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Personal Email</label>
                                 <input type="email" name="email" autocomplete="email" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
@@ -78,9 +78,15 @@ export default class extends AbstractView {
                             </div>
                         </div>
 
-                        <div style="margin-bottom: 24px;">
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Company Name <span id="companyOptional" style="color: var(--text-muted); font-weight: 400; display: none;">(Optional)</span></label>
-                            <input type="text" name="company" autocomplete="organization" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required id="companyInput">
+                        <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div style="margin-bottom: 24px;">
+                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Company / Brand Name <span id="companyOptional" style="color: var(--text-muted); font-weight: 400; display: none;">(Optional)</span></label>
+                                <input type="text" name="company" autocomplete="organization" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required id="companyInput">
+                            </div>
+                            <div style="margin-bottom: 24px;">
+                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">LinkedIn Profile URL</label>
+                                <input type="url" name="linkedinUrl" id="linkedinInput" placeholder="https://linkedin.com/in/your-profile" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            </div>
                         </div>
 
                         <div style="margin-bottom: 32px;">
@@ -113,7 +119,11 @@ export default class extends AbstractView {
                         <div id="entrepreneurFields">
                             <div style="margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border-subtle);">
                                 <h4 style="font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 16px;">Startup Details</h4>
-                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                <div style="margin-bottom: 16px;">
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Legal Entity Name</label>
+                                    <input type="text" name="legalEntityName" id="legalEntityInput" placeholder="e.g., Acme Technologies Private Limited" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
+                                </div>
+                                <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                                     <div style="margin-bottom: 16px;">
                                         <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Designation</label>
                                         <select style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
@@ -228,6 +238,8 @@ export default class extends AbstractView {
         const investorFields = document.getElementById('investorFields');
         const companyInput = document.getElementById('companyInput');
         const companyOptional = document.getElementById('companyOptional');
+        const legalEntityInput = document.getElementById('legalEntityInput');
+        const linkedinInput = document.getElementById('linkedinInput');
 
         const signupForm = document.getElementById('signupForm');
         const submitBtn = document.getElementById('submitBtn');
@@ -242,12 +254,14 @@ export default class extends AbstractView {
             const phoneVal = phoneInput.value.trim();
             const emailVal = emailInput.value.toLowerCase().trim();
             const companyVal = companyInput.value.trim();
+            const legalEntityVal = legalEntityInput ? legalEntityInput.value.trim() : '';
             const pwd = passwordInput.value;
             
             const isNameEntered = nameVal.length >= 2;
             const isPhoneEntered = phoneVal.length >= 8;
             const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
             const isCompanyValid = !companyInput.required || companyVal.length >= 1;
+            const isLegalEntityValid = !legalEntityInput || !legalEntityInput.required || legalEntityVal.length >= 1;
             
             const isPassphrase = pwd.length >= 20;
             const lengthValid = pwd.length >= 12 || isPassphrase;
@@ -261,7 +275,7 @@ export default class extends AbstractView {
 
             const isPasswordValid = lengthValid && complexityValid;
 
-            submitBtn.disabled = !(isNameEntered && isPhoneEntered && isValidEmail && isCompanyValid && isPasswordValid);
+            submitBtn.disabled = !(isNameEntered && isPhoneEntered && isValidEmail && isCompanyValid && isLegalEntityValid && isPasswordValid);
         };
 
         roleCards.forEach(card => {
@@ -286,11 +300,13 @@ export default class extends AbstractView {
                     entrepreneurFields.style.display = 'block';
                     investorFields.style.display = 'none';
                     companyInput.required = true;
+                    if (legalEntityInput) legalEntityInput.required = true;
                     companyOptional.style.display = 'none';
                 } else {
                     entrepreneurFields.style.display = 'none';
                     investorFields.style.display = 'block';
                     companyInput.required = false;
+                    if (legalEntityInput) legalEntityInput.required = false;
                     companyOptional.style.display = 'inline';
                 }
                 validateSignupForm();
@@ -305,7 +321,7 @@ export default class extends AbstractView {
         }
 
         // Bind input events for real-time validation
-        [nameInput, phoneInput, emailInput, companyInput].forEach(input => {
+        [nameInput, phoneInput, emailInput, companyInput, legalEntityInput].filter(Boolean).forEach(input => {
             input.addEventListener('input', validateSignupForm);
         });
 
@@ -402,8 +418,11 @@ export default class extends AbstractView {
             const role = roleInput.value;
             const payload = {
                 name: nameInput.value.trim(),
+                phone: phoneInput.value.trim(),
                 email: emailInput.value.trim(),
                 company: companyInput.value.trim(),
+                legalEntityName: legalEntityInput ? legalEntityInput.value.trim() : '',
+                linkedinUrl: linkedinInput ? linkedinInput.value.trim() : '',
                 password: passwordInput.value,
                 role
             };

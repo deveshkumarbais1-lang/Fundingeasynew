@@ -36,6 +36,9 @@ module.exports = async function handler(req, res) {
     const password = String(body.password || '');
     const name = sanitizeText(body.name, 100);
     const company = sanitizeText(body.company, 120);
+    const legalEntityName = sanitizeText(body.legalEntityName, 140);
+    const linkedinUrl = sanitizeText(body.linkedinUrl, 240);
+    const phone = sanitizeText(body.phone, 40);
     const requestedRole = body.role === 'investor' ? 'investor' : 'entrepreneur';
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -59,6 +62,9 @@ module.exports = async function handler(req, res) {
         id: userId,
         email,
         name: name || 'Founder User',
+        phone: phone || '',
+        legalEntityName: legalEntityName || company || '',
+        linkedinUrl: linkedinUrl || '',
         role: requestedRole,
         tenantId,
         investorOrg: requestedRole === 'investor' ? (company || name || 'Private Investor') : null,

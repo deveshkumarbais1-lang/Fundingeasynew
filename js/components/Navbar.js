@@ -1,5 +1,6 @@
 export default function Navbar(options = {}) {
-    const isSimplified = options.simplified || location.pathname === '/login' || location.pathname === '/signup';
+    const isOnboarding = location.pathname === '/onboarding';
+    const isSimplified = options.simplified || location.pathname === '/login' || location.pathname === '/signup' || isOnboarding;
 
     if (isSimplified) {
         return `
@@ -16,7 +17,7 @@ export default function Navbar(options = {}) {
                         </div>
                     </a>
                     <div class="nav-links">
-                        <a href="/" class="nav-link" data-link>Back to Home</a>
+                        ${isOnboarding ? `<button type="button" class="nav-link" data-signout style="background:none;border:none;cursor:pointer;font-family:inherit;font-size:0.95rem;">Sign out</button>` : `<a href="/" class="nav-link" data-link>Back to Home</a>`}
                     </div>
                 </div>
             </nav>
