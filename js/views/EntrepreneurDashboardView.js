@@ -546,18 +546,18 @@ export default class extends AbstractView {
                     letter-spacing: 0.08em;
                     color: var(--text-muted);
                     font-weight: 600;
-                    margin: 18px 24px 8px 24px;
+                    margin: 12px 24px 4px 24px;
                 }
                 .founder-nav-btn {
                     padding: 0 24px;
-                    height: 38px;
+                    height: 34px;
                     color: var(--text-secondary);
                     text-decoration: none;
                     font-weight: 500;
-                    font-size: 0.875rem;
+                    font-size: 0.85rem;
                     display: flex;
                     align-items: center;
-                    gap: 12px;
+                    gap: 10px;
                     transition: all 0.2s ease;
                     border-left: 3px solid transparent;
                 }
@@ -1140,7 +1140,7 @@ export default class extends AbstractView {
                 
                 <!-- FounderSidebar Component -->
                 <aside class="founder-sidebar" id="founderSidebar">
-                    <div style="padding: 28px 24px; border-bottom: 1px solid var(--border-subtle); display:flex; align-items:center; gap:12px; margin-bottom: 8px;">
+                    <div style="padding: 16px 24px; border-bottom: 1px solid var(--border-subtle); display:flex; align-items:center; gap:12px; margin-bottom: 4px;">
                         <svg class="logo-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Funding Easy logo" style="color: var(--brand-secondary);">
                             <path d="M6 4V20H8V13H11C13.21 13 15 11.21 15 9C15 6.79 13.21 5 11 5H6Z" fill="currentColor"/>
                             <path d="M14 12L17 15L22 9" stroke="#48c78e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1150,7 +1150,7 @@ export default class extends AbstractView {
                             <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; font-weight: 700;">Founder OS</div>
                         </div>
                     </div>
-                    <div style="flex: 1; overflow-y: auto; padding-bottom: 24px;">
+                    <div style="flex: 1; overflow-y: auto; padding-bottom: 8px;">
                         <div class="nav-section-title">Command</div>
                         <a href="#" data-tab="overview" class="founder-nav-btn active">${ICONS.overview} Overview</a>
                         <a href="#" data-tab="readiness" class="founder-nav-btn">${ICONS.readiness} Readiness Center</a>
@@ -1169,8 +1169,8 @@ export default class extends AbstractView {
                         <a href="#" data-tab="settings" class="founder-nav-btn">${ICONS.settings} Settings & Billing</a>
                     </div>
                     
-                    <div style="padding: 20px; border: 1px solid var(--border-subtle); background: var(--bg-surface); border-radius: 12px; margin: 24px 16px 24px 16px;">
-                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <div style="padding: 12px 16px; border: 1px solid var(--border-subtle); background: var(--bg-surface); border-radius: 12px; margin: 12px 16px 16px 16px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
                             <div id="sidebarFounderAvatar" style="width: 36px; height: 36px; border-radius: 50%; background: var(--brand-secondary-soft); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; color: var(--brand-secondary); border:1px solid rgba(15, 107, 111, 0.2);">JD</div>
                             <div>
                                 <div id="sidebarFounderName" style="font-size: 0.875rem; font-weight: 600; color:var(--text-primary); line-height: 1.2;">John Doe</div>
