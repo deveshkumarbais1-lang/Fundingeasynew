@@ -386,6 +386,40 @@ export default class extends AbstractView {
         return { id: 'Draft', type: 'warning', text: 'Draft (Unpublished)', action: 'Action Required', description: 'Complete your profile.' };
     }
 
+    getNextStepAction() {
+        let description = "Upload your founder pitch video (9:16) to publish your profile.";
+        let buttonLabel = "Record & Upload";
+        let targetTab = "pitch";
+
+        if (!this.state.kycVerified) {
+            description = "Complete identity verification so matched investors can request access to your diligence materials.";
+            targetTab = "settings";
+            buttonLabel = "Verify Identity";
+        } else if (!this.isProfileComplete()) {
+            description = "Add your team details and founder story so investors have full context on your company.";
+            targetTab = "profile";
+            buttonLabel = "Complete Profile";
+        } else if (!this.isFinancialsComplete()) {
+            description = "Enter your revenue status, burn rate, and runway months to complete investor matching data.";
+            targetTab = "profile";
+            buttonLabel = "Enter Financials";
+        } else if (!this.isRaiseComplete()) {
+            description = "Specify your target raise, valuation expectations, and milestone goals for matched investors.";
+            targetTab = "profile";
+            buttonLabel = "Setup Raise";
+        } else if (!this.isPitchComplete()) {
+            description = "Upload your 9:16 founder pitch video to make your startup discoverable in the investor feed.";
+            targetTab = "pitch";
+            buttonLabel = "Record & Upload";
+        } else if (!this.isDocsComplete()) {
+            description = "Upload your incorporation documents and cap table to finalize your diligence vault.";
+            targetTab = "documents";
+            buttonLabel = "Upload Diligence";
+        }
+
+        return { description, buttonLabel, targetTab };
+    }
+
     getGlobalBannerHtml() {
         const state = this.getProfileState();
         if (state.id === 'Live' || state.id === 'Private Matching') return '';
@@ -394,94 +428,53 @@ export default class extends AbstractView {
         const blockers = this.getOpenBlockers();
         
         if (state.id === 'Draft' || state.id === 'Action Required') {
-            const readinessScore = this.getReadinessScore();
-            const kycText = this.state.kycVerified ? 'KYC verified' : 'KYC unverified';
-            const kycColor = this.state.kycVerified ? 'var(--success)' : 'var(--danger)';
-            
-            let nbaDesc = "Upload your founder pitch video (9:16) to publish your profile.";
-            let nbaButton = "Record & upload";
-            let nbaTarget = "pitch";
-            
-            if (!this.state.kycVerified) {
-                nbaDesc = "A regulatory verification is required before matched VCs can request access to your diligence materials.";
-                nbaTarget = "settings";
-                nbaButton = "Verify Identity";
-            } else if (!this.isProfileComplete()) {
-                nbaDesc = "Your team and founder story sections are empty. Investors prioritize founders with complete bios.";
-                nbaTarget = "profile";
-                nbaButton = "Complete Profile";
-            } else if (!this.isFinancialsComplete()) {
-                nbaDesc = "Please enter your Revenue Status, Burn Rate, and Runway months to complete matchmaking data.";
-                nbaTarget = "profile";
-                nbaButton = "Enter Financials";
-            } else if (!this.isRaiseComplete()) {
-                nbaDesc = "Let VCs know how much you are raising, your valuation expectations, and what this milestone unlocks.";
-                nbaTarget = "profile";
-                nbaButton = "Setup Raise";
-            } else if (!this.isPitchComplete()) {
-                nbaDesc = "Funding Easy uses a short-form vertical video feed to match rounds. Upload your 9:16 pitch video now.";
-                nbaTarget = "pitch";
-                nbaButton = "Record & Upload";
-            } else if (!this.isDocsComplete()) {
-                nbaDesc = "Ensure your articles of incorporation and cap tables are uploaded in the secure vault.";
-                nbaTarget = "documents";
-                nbaButton = "Upload Diligence";
-            }
+            const nextStep = this.getNextStepAction();
+            const remainingLabel = `${blockers.length} blocker${blockers.length === 1 ? '' : 's'} remaining`;
 
             bannerContent = `
-                <div style="background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: 12px; margin-bottom: 32px; overflow: hidden;">
-                    <div style="padding: 12px 24px; background: #edf3f0; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                        <div style="font-size: 0.85rem; color: var(--text-secondary); display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                            <span style="color: var(--text-primary); font-weight: 600;">${this.escapeHtml(this.state.company.name || 'Your Startup')}</span>
-                            <span style="color: var(--border-subtle);">·</span>
-                            <span style="color: ${kycColor};">${kycText}</span>
-                            <span style="color: var(--border-subtle);">·</span>
-                            <span>Profile readiness ${readinessScore}%</span>
-                            <span style="color: var(--border-subtle);">·</span>
-                            <span>${blockers.length} item${blockers.length > 1 ? 's' : ''} remaining</span>
+                <div class="founder-next-step-banner" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-left: 4px solid var(--brand-secondary); border-radius: 12px; padding: 20px 24px; margin-bottom: 24px;">
+                    <div style="flex: 1; min-width: 240px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
+                            <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--brand-secondary); background: var(--brand-secondary-soft); padding: 3px 10px; border-radius: 999px;">Next Step</span>
+                            <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">${remainingLabel} before launch</span>
                         </div>
-                        <button class="btn nav-trigger" data-target="profile" style="background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 4px 12px; font-size: 0.75rem; border-radius: 4px;">Preview profile</button>
+                        <h4 style="color: var(--text-primary); font-weight: 600; margin: 0 0 4px 0; font-size: 1.05rem;">Complete setup to unlock discovery</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 0; line-height: 1.45;">${nextStep.description}</p>
                     </div>
-                    <div style="padding: 24px; display: flex; gap: 16px;">
-                        <div style="flex: 1;">
-                            <h4 style="color: var(--text-primary); font-weight: 600; margin: 0 0 8px 0; font-size: 1.15rem;">Complete setup to unlock discovery</h4>
-                            <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0 0 20px 0;">${nbaDesc}</p>
-                            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                                <button class="btn btn-primary nav-trigger" data-target="${nbaTarget}" style="font-size: 0.875rem; padding: 8px 20px; font-weight: 600;">${nbaButton}</button>
-                                <button class="btn btn-secondary nav-trigger" data-target="readiness" style="font-size: 0.875rem; padding: 8px 20px; font-weight: 600; background: transparent; border: 1px solid var(--border-subtle);">Go to readiness</button>
-                            </div>
-                        </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; flex-shrink: 0;">
+                        <button class="btn btn-primary nav-trigger" data-target="${nextStep.targetTab}" style="font-size: 0.85rem; padding: 9px 18px; font-weight: 600;">${nextStep.buttonLabel}</button>
+                        <button class="btn btn-secondary nav-trigger" data-target="readiness" style="font-size: 0.85rem; padding: 9px 16px; font-weight: 600; background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary);">Go to readiness</button>
                     </div>
                 </div>
             `;
         } else if (state.id === 'Under Review') {
             bannerContent = `
-                <div style="background: var(--warning-soft); border: 1px solid var(--warning); padding: 20px 24px; border-radius: 12px; margin-bottom: 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
-                    <div style="display: flex; gap: 16px; align-items: flex-start;">
+                <div class="founder-next-step-banner" style="background: var(--warning-soft); border: 1px solid var(--warning); padding: 20px 24px; border-radius: 12px; margin-bottom: 24px;">
+                    <div style="display: flex; gap: 14px; align-items: flex-start; flex: 1; min-width: 240px;">
                         <div style="color: var(--warning); flex-shrink: 0; padding-top: 2px;">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                         </div>
                         <div>
                             <h4 style="color: var(--text-primary); font-weight: 600; margin: 0 0 4px 0; font-size: 1rem;">Startup Profile Ready</h4>
                             <p style="color: var(--text-secondary); font-size: 0.875rem; margin: 0;">All criteria met. Publish your profile to open matching loops.</p>
                         </div>
                     </div>
-                    <button class="btn btn-primary" id="bannerPublishBtn" style="font-size: 0.825rem; padding: 8px 16px; font-weight: 600; flex-shrink: 0;">Publish Profile</button>
+                    <button class="btn btn-primary" id="bannerPublishBtn" style="font-size: 0.85rem; padding: 9px 18px; font-weight: 600; flex-shrink: 0;">Publish Profile</button>
                 </div>
             `;
         } else if (state.id === 'Paused') {
              bannerContent = `
-                <div style="background: var(--surface-2); border: 1px solid var(--border-subtle); padding: 20px 24px; border-radius: 12px; margin-bottom: 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
-                    <div style="display: flex; gap: 16px; align-items: flex-start;">
+                <div class="founder-next-step-banner" style="background: var(--surface-2); border: 1px solid var(--border-subtle); padding: 20px 24px; border-radius: 12px; margin-bottom: 24px;">
+                    <div style="display: flex; gap: 14px; align-items: flex-start; flex: 1; min-width: 240px;">
                         <div style="color: var(--text-secondary); flex-shrink: 0; padding-top: 2px;">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
                         </div>
                         <div>
                             <h4 style="color: var(--text-primary); font-weight: 600; margin: 0 0 4px 0; font-size: 1rem;">Profile Paused</h4>
                             <p style="color: var(--text-secondary); font-size: 0.875rem; margin: 0;">Your profile is hidden from all investors. No new matches will be generated.</p>
                         </div>
                     </div>
-                    <button class="btn btn-primary" id="bannerResumeBtn" style="font-size: 0.825rem; padding: 8px 16px; font-weight: 600; flex-shrink: 0;">Resume Matching</button>
+                    <button class="btn btn-primary" id="bannerResumeBtn" style="font-size: 0.85rem; padding: 9px 18px; font-weight: 600; flex-shrink: 0;">Resume Matching</button>
                 </div>
             `;
         }
@@ -574,6 +567,38 @@ export default class extends AbstractView {
                 .founder-sidebar-backdrop {
                     display: none;
                 }
+                .founder-kpi-grid {
+                    display: grid;
+                    grid-template-columns: repeat(4, minmax(0, 1fr));
+                    gap: 16px;
+                    margin-bottom: 24px;
+                }
+                .founder-kpi-card {
+                    background: var(--bg-surface);
+                    border: 1px solid var(--border-subtle);
+                    border-radius: 12px;
+                    padding: 18px 20px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    gap: 8px;
+                    text-align: left;
+                    cursor: pointer;
+                    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+                    font-family: inherit;
+                }
+                .founder-kpi-card:hover {
+                    border-color: var(--brand-secondary);
+                    box-shadow: 0 6px 18px rgba(17, 24, 39, 0.06);
+                    transform: translateY(-1px);
+                }
+                .founder-next-step-banner {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 20px;
+                    flex-wrap: wrap;
+                }
                 .founder-overview-grid {
                     display: grid;
                     grid-template-columns: 1fr 340px;
@@ -645,9 +670,10 @@ export default class extends AbstractView {
                     display: flex;
                     justify-content: space-between;
                     align-items: flex-start;
-                    margin-bottom: 40px;
-                    padding-bottom: 24px;
-                    gap: 24px;
+                    margin-bottom: 24px;
+                    padding-bottom: 20px;
+                    border-bottom: 1px solid var(--border-subtle);
+                    gap: 20px;
                     flex-wrap: wrap;
                     width: 100%;
                 }
@@ -705,7 +731,7 @@ export default class extends AbstractView {
                 .founder-main {
                     flex: 1;
                     min-width: 0;
-                    padding: 40px;
+                    padding: 36px 88px 80px 40px;
                     overflow-y: auto;
                     height: 100vh;
                     position: relative;
@@ -986,6 +1012,10 @@ export default class extends AbstractView {
                         height: auto;
                         overflow-y: visible;
                     }
+                    .founder-kpi-grid {
+                        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                        gap: 12px !important;
+                    }
                     .founder-overview-grid,
                     .founder-pitch-grid,
                     .founder-pitch-uploaded-grid,
@@ -1120,7 +1150,6 @@ export default class extends AbstractView {
                 <main class="founder-main">
                     <!-- FounderDashboardHeader Component -->
                     <div id="founderHeader"></div>
-                    &nbsp;
                     <!-- Tabs Content Wrapper -->
                     <div id="founderTabContent"></div>
                 </main>
@@ -1213,7 +1242,7 @@ export default class extends AbstractView {
             return `<button id="headerPublishGoLiveBtn" class="btn btn-primary" ${hasBlockers ? 'disabled' : ''} style="font-size:0.875rem; min-height: 38px;${hasBlockers ? ' opacity:0.5; cursor:not-allowed;' : ''}">Publish &amp; Go Live</button>`;
         }
         // Live state
-        return `<span style="background:var(--brand-secondary-soft); border:1px solid var(--brand-secondary); color:#6fd0d4; padding:8px 16px; border-radius:4px; font-size:0.875rem; font-weight:600;">System Live &amp; Matching</span>`;
+        return `<span style="background:var(--brand-secondary-soft); border:1px solid var(--brand-secondary); color:var(--brand-secondary); padding:8px 16px; border-radius:4px; font-size:0.875rem; font-weight:600;">System Live &amp; Matching</span>`;
     }
 
     getActiveTabHtml() {
@@ -1233,45 +1262,67 @@ export default class extends AbstractView {
 
     getOverviewTabHtml() {
         const state = this.getProfileState();
+        const readinessScore = this.getReadinessScore();
         const blockers = this.getOpenBlockers();
         const activeDeals = this.state.pipeline.filter(d => d.stage !== 'Closed Lost').length;
         const upcomingMeets = this.state.meetings.filter(m => m.status === 'Scheduled').length;
         const requestedDocsCount = this.state.pipeline.filter(d => d.stage === 'Diligence').length;
-        
-        return `
-            ${this.getGlobalBannerHtml()}
-            
-            <div class="founder-overview-grid">
-                <div>
-                    <div class="founder-card" style="margin-bottom: 0;">
-                        <h3 style="font-size: 1.15rem; font-weight: 500; margin-bottom: 20px; color:var(--text-primary); font-family: 'Lora', serif;">Priority Tasks</h3>
-                        <div style="display: flex; flex-direction: column; gap: 12px;">
-                            ${this.getActionCenterRowsHtml()}
-                        </div>
-                    </div>
-                </div>
+        const alertCount = this.state.alerts.length;
 
-                <div>
-                    <div class="founder-card" style="margin-bottom: 24px; padding: 24px;">
-                        <h3 style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 24px;">Operational Status</h3>
-                        
-                        <div style="display: flex; flex-direction: column; gap: 20px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle);">
-                                <span style="color: var(--text-secondary); font-size: 0.95rem;">${this.state.published ? 'Active Deals' : 'Private Matches'}</span>
-                                <span style="color: var(--text-primary); font-weight: 600; font-size: 1.1rem; font-variant-numeric: tabular-nums;">${activeDeals}</span>
-                            </div>
-                            
-                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle);">
-                                <span style="color: var(--text-secondary); font-size: 0.95rem;">Diligence Requests</span>
-                                <span style="color: var(--text-primary); font-weight: 600; font-size: 1.1rem; font-variant-numeric: tabular-nums;">${requestedDocsCount}</span>
-                            </div>
-                            
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="color: var(--text-secondary); font-size: 0.95rem;">Upcoming Meetings</span>
-                                <span style="color: var(--text-primary); font-weight: 600; font-size: 1.1rem; font-variant-numeric: tabular-nums;">${upcomingMeets}</span>
-                            </div>
-                        </div>
+        const kpis = [
+            {
+                label: 'Profile Readiness',
+                value: `${readinessScore}%`,
+                note: blockers.length === 0 ? 'All milestones verified' : `${blockers.length} blocker${blockers.length === 1 ? '' : 's'} remaining`,
+                target: 'readiness',
+                tone: blockers.length === 0 ? 'var(--success)' : 'var(--brand-secondary)'
+            },
+            {
+                label: this.state.published ? 'Active Deals' : 'Private Matches',
+                value: `${activeDeals}`,
+                note: this.state.published ? 'Investors in active pipeline' : 'Curated investors matched',
+                target: 'pipeline',
+                tone: 'var(--text-primary)'
+            },
+            {
+                label: 'Diligence Requests',
+                value: `${requestedDocsCount}`,
+                note: requestedDocsCount === 0 ? 'No pending requests' : `${requestedDocsCount} pending vault review`,
+                target: 'documents',
+                tone: requestedDocsCount > 0 ? 'var(--warning)' : 'var(--text-primary)'
+            },
+            {
+                label: 'Upcoming Meetings',
+                value: `${upcomingMeets}`,
+                note: upcomingMeets === 0 ? 'Calendar open' : 'Scheduled founder calls',
+                target: 'meetings',
+                tone: 'var(--text-primary)'
+            }
+        ];
+
+        return `
+            <div class="founder-kpi-grid">
+                ${kpis.map(k => `
+                    <button type="button" class="founder-kpi-card nav-trigger" data-target="${k.target}">
+                        <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">${k.label}</span>
+                        <span style="font-size: 1.75rem; font-weight: 700; color: ${k.tone}; font-variant-numeric: tabular-nums; line-height: 1.1;">${k.value}</span>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">${k.note}</span>
+                    </button>
+                `).join('')}
+            </div>
+
+            ${this.getGlobalBannerHtml()}
+
+            <div class="founder-card" style="margin-bottom: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+                    <div>
+                        <h3 style="font-size: 1.15rem; font-weight: 600; margin: 0 0 4px 0; color: var(--text-primary); font-family: 'Lora', serif;">Priority Next Steps</h3>
+                        <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">Action items from investor diligence and onboarding workflows.</p>
                     </div>
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); background: #edf3f0; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-subtle);">${alertCount} Open</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    ${this.getActionCenterRowsHtml()}
                 </div>
             </div>
         `;
@@ -1280,29 +1331,26 @@ export default class extends AbstractView {
 
     getActionCenterRowsHtml() {
         if (this.state.alerts.length === 0) {
-            return `<p style="font-size:0.875rem; color:var(--text-muted); text-align: center; padding: 24px 0;">No open notifications. You are all caught up!</p>`;
+            return `<p style="font-size:0.875rem; color:var(--text-muted); text-align: center; padding: 20px 0; margin: 0;">No open tasks right now. Your workspace is up to date.</p>`;
         }
         
         return this.state.alerts.map(a => {
             const urgencyBadge = a.count ? `<span class="urgency-high">HIGH PRIORITY</span>` : '';
+            const countText = `${a.count || 1} file${(a.count || 1) === 1 ? '' : 's'}`;
             
             return `
-                <div class="action-task-row" style="background: #f9fbfa; padding: 18px 24px; border-radius: 12px; border: 1px solid rgba(17,24,39,0.08); display: grid; grid-template-columns: 2.5fr 1.5fr 120px; align-items: center; gap: 32px; transition: all 0.2s ease;" onmouseover="this.style.background='#edf3f0'; this.style.borderColor='rgba(46,107,89,0.25)';" onmouseout="this.style.background='#f9fbfa'; this.style.borderColor='rgba(17,24,39,0.08)';">
-                    <!-- 1. title/content left -->
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                        <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <span>${a.text}</span>
-                            ${urgencyBadge}
-                        </div>
+                <div class="action-task-row" style="background: #f9fbfa; padding: 16px 20px; border-radius: 10px; border: 1px solid rgba(17,24,39,0.08); display: grid; grid-template-columns: minmax(0, 1fr) auto 128px; align-items: center; gap: 20px; transition: all 0.2s ease;" onmouseover="this.style.background='#edf3f0'; this.style.borderColor='rgba(46,107,89,0.25)';" onmouseout="this.style.background='#f9fbfa'; this.style.borderColor='rgba(17,24,39,0.08)';">
+                    <div style="min-width: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary);">${a.text}</span>
+                        ${urgencyBadge}
                     </div>
-                    <!-- 2. metadata center -->
-                    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--text-muted);">
-                        <div style="font-weight: 500; color: var(--text-secondary);">Requested ${a.count || 1} file${(a.count || 1) === 1 ? '' : 's'}</div>
-                        <div style="font-size: 0.75rem;">${a.time}</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;">
+                        <span style="font-weight: 500; color: var(--text-secondary);">${countText}</span>
+                        <span style="margin: 0 6px; color: var(--border-subtle);">·</span>
+                        <span>${a.time}</span>
                     </div>
-                    <!-- 3. Review CTA right -->
-                    <div style="display: flex; align-items: center; justify-content: flex-end; width: 120px; min-width: 120px;">
-                        <button class="btn btn-primary nav-trigger" data-target="${a.actionTab}" style="padding: 8px 16px; font-size: 0.8rem; font-weight: 600; min-height: 36px; width: 100%; text-align: center;">Review Task</button>
+                    <div style="display: flex; align-items: center; justify-content: flex-end;">
+                        <button class="btn btn-primary nav-trigger" data-target="${a.actionTab}" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 600; min-height: 36px; width: 100%; text-align: center;">Review Task</button>
                     </div>
                 </div>
             `;
@@ -2750,6 +2798,9 @@ export default class extends AbstractView {
     renderAll() {
         this.persistState();
         this.updateSidebarIdentity();
+        document.querySelectorAll('.founder-nav-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.tab === this.state.activeTab);
+        });
         this.renderHeader();
         this.renderContent();
     }
