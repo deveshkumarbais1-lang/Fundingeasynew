@@ -342,10 +342,13 @@ export default class extends AbstractView {
         });
 
         simulateApprovalBtn.addEventListener('click', async () => {
-            localStorage.setItem('kycStatus', 'verified');
-            syncLocalFounderKyc(true);
-            await apiRequest('/api/founder/kyc', { method: 'POST', body: { status: 'verified' } });
             const role = localStorage.getItem('userRole') || 'entrepreneur';
+            const res = await apiRequest('/api/founder/kyc', { method: 'POST', body: { status: 'pending_review' } });
+            if (res.ok) {
+                localStorage.setItem('kycStatus', 'pending_review');
+                syncLocalFounderKyc(false);
+            }
+            alert('Your KYC submission is queued for administrator review. You can continue building your workspace in pending-review mode until approved.');
             window.navigateTo(`/dashboard/${role}`);
         });
 

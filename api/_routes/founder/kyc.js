@@ -24,7 +24,18 @@ module.exports = async function handler(req, res) {
     }
 
     const allowedStatuses = ['pending', 'pending_review', 'verified'];
-    const status = allowedStatuses.includes(body.status) ? body.status : 'pending';
+    const requestedStatus = allowedStatuses.includes(body.status) ? body.status : 'pending';
+
+    // Security control: self-verification is blocked; only admin may mark KYC verified
+    if (requestedStatus === 'verified' && session.role !== 'admin') {
+        appendAuditLog('SEC_EVENT_KYC_SELF_VERIFY_BLOCKED', session.email, requestedStatus, 'denied');
+        return sendJson(res, 403, {
+            ok: false,
+            error: 'Forbidden: KYC verification requires administrator approval.'
+        });
+    }
+
+    const status = requestedStatus;
 
     const store = getStore();
     if (store.users && store.users[session.email]) {

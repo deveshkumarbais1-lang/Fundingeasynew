@@ -1,0 +1,21 @@
+# Exclude internal docs, scratch scripts, dumps, and local binaries from Vercel deployment
+.git
+scratch/
+*.ps1
+*.py
+*.cs
+*.exe
+dump_*.txt
+view_*.txt
+step_*.txt
+step_*.js
+patch.js
+patch_home_final.js
+pops_trace.txt
+writes.txt
+writes_utf8.txt
+PRODUCT_SPEC.md
+claims_register.md
+dashboard_mockup.png
+vault_mockup.png
+hero_dashboard_mockup_*.jpg

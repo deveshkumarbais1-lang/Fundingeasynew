@@ -26,9 +26,18 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 400, { ok: false, error: err.message });
     }
 
+    const store = getStore();
+    const userRecord = store.users && store.users[session.email];
+    if (session.role === 'investor' && (!userRecord || userRecord.kycStatus !== 'verified')) {
+        appendAuditLog('SEC_EVENT_UNVERIFIED_INVESTOR_INTEREST_BLOCKED', session.email, 'interest', 'denied');
+        return sendJson(res, 403, {
+            ok: false,
+            error: 'KYC verification is required before expressing interest in a startup or requesting vault access.'
+        });
+    }
+
     const tenantId = String(body.tenantId || '').trim();
     const action = body.action === 'request_vdr' ? 'request_vdr' : 'request_intro';
-    const store = getStore();
     const tenant = store.tenants && store.tenants[tenantId];
     if (!tenant) {
         return sendJson(res, 404, { ok: false, error: 'Startup workspace not found.' });

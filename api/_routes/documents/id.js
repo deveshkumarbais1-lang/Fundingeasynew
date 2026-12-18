@@ -27,12 +27,13 @@ module.exports = async function handler(req, res) {
         allowed = (tenantId === session.tenantId);
     } else if (session.role === 'investor') {
         const org = session.investorOrg || session.name;
-        allowed = Array.isArray(doc.sharedWith) && doc.sharedWith.includes(org);
+        const isExpired = doc.expiresAt ? (new Date(doc.expiresAt).getTime() <= Date.now()) : false;
+        allowed = !isExpired && Array.isArray(doc.sharedWith) && doc.sharedWith.includes(org);
     }
 
     if (!allowed) {
         appendAuditLog('SEC_EVENT_CROSS_TENANT_DOC_READ_DENIED', session.email, `${docId} (${tenantId})`, 'denied');
-        return sendJson(res, 403, { ok: false, error: 'Forbidden: You do not have access to this document.' });
+        return sendJson(res, 403, { ok: false, error: 'Forbidden: You do not have access to this document or your access has expired.' });
     }
 
     appendAuditLog('DOCUMENT_RETRIEVED', session.email, `${docId} (${tenantId})`, 'allowed');
@@ -48,6 +49,8 @@ module.exports = async function handler(req, res) {
             status: doc.status,
             size: doc.size,
             date: doc.date,
+            expiresAt: doc.expiresAt || null,
+            allowDownload: doc.allowDownload !== false,
             contentSummary: doc.contentSummary || ''
         }
     });

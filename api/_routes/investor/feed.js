@@ -10,8 +10,13 @@ module.exports = async function handler(req, res) {
     if (!session) {
         return sendJson(res, 401, { ok: false, error: 'Authentication required.' });
     }
+    if (session.role !== 'investor' && session.role !== 'admin') {
+        return sendJson(res, 403, { ok: false, error: 'Forbidden: Investor role required.' });
+    }
 
     const store = getStore();
+    const userRecord = store.users && store.users[session.email];
+    const isVerifiedViewer = session.role === 'admin' || (userRecord && userRecord.kycStatus === 'verified');
     const liveStartups = [];
 
     for (const tenant of Object.values(store.tenants || {})) {
@@ -57,12 +62,12 @@ module.exports = async function handler(req, res) {
             verification: 'Founder Verified',
             videoStats: `Pitch Live (${(tenant.pitch && tenant.pitch.videoFile && tenant.pitch.videoFile.name) || '9:16 Video'})`,
             vaultState: 'locked',
-            vdrFiles: (tenant.documents || []).map(d => ({
+            vdrFiles: isVerifiedViewer ? (tenant.documents || []).map(d => ({
                 name: d.name,
                 size: d.size,
                 uploaded: d.date,
                 state: 'locked'
-            })),
+            })) : [],
             responsiveness: 'Verified Active',
             diligenceBlockers: [],
             decisionTimeline: 'Active Round',

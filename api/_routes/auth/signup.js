@@ -61,7 +61,7 @@ module.exports = async function handler(req, res) {
     store.users[email] = {
         id: userId,
         email,
-        name: name || 'Founder User',
+        name: name || (requestedRole === 'investor' ? 'Investor User' : 'Founder User'),
         phone: phone || '',
         legalEntityName: legalEntityName || company || '',
         linkedinUrl: linkedinUrl || '',
