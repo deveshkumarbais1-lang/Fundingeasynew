@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import { apiRequest } from '../utils/api.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -301,6 +302,24 @@ export default class extends AbstractView {
             step2Tab.style.color = 'var(--text-primary)';
         });
 
+        const syncLocalFounderKyc = (verified) => {
+            try {
+                const tenantKey = localStorage.getItem('userTenantId') || 'tenant-acme';
+                const storageKey = `fe_entrepreneur_state_v1_${tenantKey}`;
+                const raw = localStorage.getItem(storageKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        parsed.kycVerified = Boolean(verified);
+                        if (!parsed.kycVerified) parsed.published = false;
+                        localStorage.setItem(storageKey, JSON.stringify(parsed));
+                    }
+                }
+            } catch {
+                // Ignore local storage errors
+            }
+        };
+
         form2.addEventListener('submit', async (e) => {
             e.preventDefault();
             hideError(kyc2Error);
@@ -317,18 +336,24 @@ export default class extends AbstractView {
             }
 
             localStorage.setItem('kycStatus', 'pending_review');
+            syncLocalFounderKyc(false);
+            await apiRequest('/api/founder/kyc', { method: 'POST', body: { status: 'pending_review' } });
             showPendingState();
         });
 
-        simulateApprovalBtn.addEventListener('click', () => {
+        simulateApprovalBtn.addEventListener('click', async () => {
             localStorage.setItem('kycStatus', 'verified');
+            syncLocalFounderKyc(true);
+            await apiRequest('/api/founder/kyc', { method: 'POST', body: { status: 'verified' } });
             const role = localStorage.getItem('userRole') || 'entrepreneur';
             window.navigateTo(`/dashboard/${role}`);
         });
 
         if (deferKycBtn) {
-            deferKycBtn.addEventListener('click', () => {
+            deferKycBtn.addEventListener('click', async () => {
                 localStorage.setItem('kycStatus', 'pending');
+                syncLocalFounderKyc(false);
+                await apiRequest('/api/founder/kyc', { method: 'POST', body: { status: 'pending' } });
                 const role = localStorage.getItem('userRole') || 'entrepreneur';
                 window.navigateTo(`/dashboard/${role}`);
             });

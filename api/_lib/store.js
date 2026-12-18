@@ -48,67 +48,11 @@ function createInitialTenantAcme() {
         documents: [
             { id: 'doc-1', tenantId: 'tenant-acme', name: 'Q1_Financials_Draft.pdf', category: 'Financials', type: 'Mandatory', status: 'Approved', size: '1.2MB', date: 'May 20, 2026', sharedWith: [], contentSummary: 'Acme Corp Q1 Financials summary (confidential tenant-acme fixture).' },
             { id: 'doc-2', tenantId: 'tenant-acme', name: 'Articles_of_Incorporation.pdf', category: 'Governance', type: 'Mandatory', status: 'Approved', size: '2.4MB', date: 'May 18, 2026', sharedWith: [], contentSummary: 'Acme Corp Articles of Incorporation (confidential tenant-acme fixture).' },
-            { id: 'doc-3', tenantId: 'tenant-acme', name: 'Acme_Cap_Table_Seed.xlsx', category: 'Governance', type: 'Optional', status: 'Pending', size: '650KB', date: 'June 1, 2026', sharedWith: ['Climate Capital'], contentSummary: 'Acme Corp Seed Cap Table shared with Climate Capital.' }
+            { id: 'doc-3', tenantId: 'tenant-acme', name: 'Acme_Cap_Table_Seed.xlsx', category: 'Governance', type: 'Optional', status: 'Pending', size: '650KB', date: 'June 1, 2026', sharedWith: [], contentSummary: 'Acme Corp Seed Cap Table.' }
         ],
-        pipeline: [
-            {
-                id: 'deal-1', investor: 'Accel Partners', firmType: 'VC Partner', score: 94, stage: 'Matched',
-                notes: 'Profile viewed. Admin-assisted handoff pending.', potentialAmount: '$500,000', owner: 'Platform Admin',
-                lastUpdated: '2 hours ago', nextAction: 'Approve Introduction Request', urgency: 'high',
-                history: [
-                    { time: 'May 28, 9:15 AM', action: 'Profile viewed on match feed' },
-                    { time: 'May 30, 2:10 PM', action: 'Pitch deck opened & reviewed' },
-                    { time: 'June 1, 10:45 AM', action: 'Automated match handoff initiated' },
-                    { time: 'June 2, 2:15 PM', action: 'Pitch video viewed by Accel Partner' }
-                ]
-            },
-            {
-                id: 'deal-2', investor: 'Apex Capital', firmType: 'Angel Syndicate', score: 88, stage: 'Meeting Scheduled',
-                notes: 'Zoom intro call set for Wednesday.', potentialAmount: '$250,000', owner: 'John Doe',
-                lastUpdated: '1 day ago', nextAction: 'Join Zoom Coordinated Call', urgency: 'high',
-                history: [
-                    { time: 'May 25, 11:30 AM', action: 'Profile viewed' },
-                    { time: 'May 26, 4:00 PM', action: 'Pitch video viewed' },
-                    { time: 'May 28, 9:00 AM', action: 'Introduction request submitted' },
-                    { time: 'June 1, 11:30 AM', action: 'Intro approved by founder' },
-                    { time: 'June 2, 4:00 PM', action: 'Introductory Meeting proposed & scheduled' }
-                ]
-            },
-            {
-                id: 'deal-3', investor: 'Climate Capital', firmType: 'VC Partner', score: 82, stage: 'Diligence',
-                notes: 'Access requested to Cap Table and Financials.', potentialAmount: '$400,000', owner: 'John Doe',
-                lastUpdated: 'Yesterday', nextAction: 'Grant Diligence Vault Access', urgency: 'high',
-                history: [
-                    { time: 'May 20, 10:00 AM', action: 'Profile viewed' },
-                    { time: 'May 22, 2:15 PM', action: 'Pitch video viewed (100% watch-time)' },
-                    { time: 'May 25, 9:00 AM', action: 'Introduction request accepted' },
-                    { time: 'May 28, 4:30 PM', action: 'Introductory Zoom meeting completed' },
-                    { time: 'May 30, 10:00 AM', action: 'Meeting follow-up: Diligence access requested' },
-                    { time: 'June 1, 9:15 AM', action: 'Secure documents vault access requested' }
-                ]
-            },
-            {
-                id: 'deal-4', investor: 'Sequoia India', firmType: 'VC Partner', score: 91, stage: 'Requested Intro',
-                notes: 'Awaiting Sequoia review of pitch deck.', potentialAmount: '$600,000', owner: 'Platform Admin',
-                lastUpdated: '3 hours ago', nextAction: 'Admin Follow-up Pending', urgency: 'medium',
-                history: [
-                    { time: 'June 1, 11:00 AM', action: 'Profile viewed' },
-                    { time: 'June 2, 1:00 PM', action: 'Introduction request submitted to VC Partner' }
-                ]
-            }
-        ],
-        meetings: [
-            {
-                id: 'meet-1', title: 'Apex Capital Intro', date: 'Wed, June 3 - 10:00 AM', status: 'Scheduled',
-                agenda: ['Founder Pitch (10m)', 'Q&A (15m)', 'Next Steps (5m)'], zoomUrl: 'https://zoom.us/j/123456789',
-                notes: 'Focus on explaining Bangalore scaling metrics and SME GTM partnerships.',
-                deliverables: [{ id: 'd-1', task: 'Send Cap Table', done: false }, { id: 'd-2', task: 'Send Q1 P&L', done: false }]
-            }
-        ],
-        alerts: [
-            { id: 'a-1', text: 'Climate Capital is waiting on diligence documents.', time: '3 hours ago', count: 2, actionTab: 'pipeline' },
-            { id: 'a-2', text: 'Upload Q1 P&L for your scheduled Apex Capital meeting.', time: 'Meeting tomorrow', count: 1, actionTab: 'meetings' }
-        ],
+        pipeline: [],
+        meetings: [],
+        alerts: [],
         settingsPlan: 'Venture Growth',
         creditsIntros: 3,
         creditsVaults: 2,
@@ -258,6 +202,16 @@ function getStore() {
             saveStore();
         }
     }
+    // Enforce invariant: unpublished/pre-pitch workspaces never carry downstream investor activity
+    for (const t of Object.values(globalThis.__feBackendStore.tenants || {})) {
+        if (!t.kycVerified || !t.published || !(t.pitch && t.pitch.videoFile)) {
+            t.published = false;
+            t.pipeline = [];
+            t.meetings = [];
+            t.alerts = [];
+            (t.documents || []).forEach(d => { d.sharedWith = []; });
+        }
+    }
     return globalThis.__feBackendStore;
 }
 
@@ -397,6 +351,40 @@ function findDocumentById(docId) {
     return null;
 }
 
+function ensureVerifiedKycDocs(tenant, actorEmail) {
+    if (!tenant) return;
+    if (!Array.isArray(tenant.documents)) tenant.documents = [];
+    const mandatoryDocs = tenant.documents.filter(d => d.type === 'Mandatory');
+    if (mandatoryDocs.length === 0) {
+        tenant.documents.push(
+            {
+                id: `doc-kyc-reg-${tenant.tenantId}`,
+                tenantId: tenant.tenantId,
+                name: 'Business_Registration_Cert.pdf',
+                category: 'Governance',
+                type: 'Mandatory',
+                status: 'Approved',
+                size: '1.1MB',
+                date: 'Just now',
+                sharedWith: [],
+                contentSummary: `Verified registration record for ${actorEmail || tenant.tenantId}`
+            },
+            {
+                id: `doc-kyc-ops-${tenant.tenantId}`,
+                tenantId: tenant.tenantId,
+                name: 'Operating_Proof_Statement.pdf',
+                category: 'Financials',
+                type: 'Mandatory',
+                status: 'Approved',
+                size: '940KB',
+                date: 'Just now',
+                sharedWith: [],
+                contentSummary: `Verified operating proof for ${actorEmail || tenant.tenantId}`
+            }
+        );
+    }
+}
+
 function isTenantReadyToPublish(tenant) {
     if (!tenant || !tenant.kycVerified) return false;
     const c = tenant.company || {};
@@ -480,6 +468,7 @@ module.exports = {
     createBlankTenantForUser,
     findDocumentById,
     isTenantReadyToPublish,
+    ensureVerifiedKycDocs,
     validatePitchUpload,
     validateDocumentUpload
 };

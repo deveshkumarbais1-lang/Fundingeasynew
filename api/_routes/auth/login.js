@@ -184,6 +184,8 @@ module.exports = async function handler(req, res) {
         setSessionCookie(res, sessionToken, req, ttl);
         appendAuditLog('SEC_EVENT_MFA_SUCCESS', challenge.email, 'auth', 'allowed');
 
+        const store = getStore();
+        const userRecord = store.users && store.users[challenge.email];
         return sendJson(res, 200, {
             ok: true,
             user: {
@@ -193,7 +195,7 @@ module.exports = async function handler(req, res) {
                 tenantId: challenge.tenantId,
                 investorOrg: challenge.investorOrg || null,
                 name: challenge.name,
-                kycStatus: 'verified'
+                kycStatus: (userRecord && userRecord.kycStatus) || 'pending'
             }
         });
     }

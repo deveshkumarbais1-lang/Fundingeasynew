@@ -954,6 +954,7 @@ export default class InvestorDashboardView extends AbstractView {
                 if (hasBrokenArray) {
                     localStorage.removeItem('investor_dashboard_state');
                 } else {
+                    this.syncLiveVerifiedStartups();
                     this.setupGlobalListeners();
                     this.render();
                     return;
@@ -1574,8 +1575,107 @@ export default class InvestorDashboardView extends AbstractView {
             ]
         };
 
+        this.syncLiveVerifiedStartups();
         this.setupGlobalListeners();
         this.render();
+    }
+
+    mergeLiveFeedList(liveItems) {
+        if (!Array.isArray(liveItems) || !this.state || !Array.isArray(this.state.deals)) return false;
+        const liveById = new Map();
+        liveItems.forEach(item => {
+            if (item && item.id) liveById.set(item.id, item);
+        });
+        let changed = false;
+        // Remove any previously injected live-* item no longer present on live feed (unless investor already engaged)
+        const kept = this.state.deals.filter(d => {
+            if (d.id && d.id.startsWith('live-') && d.status === 'discover' && !liveById.has(d.id)) {
+                changed = true;
+                return false;
+            }
+            return true;
+        });
+        liveById.forEach((item, id) => {
+            if (!kept.some(d => d.id === id)) {
+                kept.unshift({
+                    whyMatch: {
+                        mandateFit: 'KYC & 100% Readiness Verified',
+                        thesis: item.thesis || 'Verified founder pitch',
+                        stage: `${item.stage || 'Seed'} round active`,
+                        geography: item.location || 'India',
+                        ticketSize: item.ask || '$1.5M',
+                        traction: item.pilots || 'Verified metrics'
+                    },
+                    stageHistory: [{ stage: 'Verified Live Pitch', timestamp: 'Just now', done: true }],
+                    ...item
+                });
+                changed = true;
+            }
+        });
+        if (changed) {
+            this.state.deals = kept;
+        }
+        return changed;
+    }
+
+    async syncLiveVerifiedStartups() {
+        try {
+            const rawLocal = localStorage.getItem('fe_live_pitches_v1');
+            const localList = rawLocal ? JSON.parse(rawLocal) : [];
+            if (Array.isArray(localList) && this.mergeLiveFeedList(localList)) {
+                this.render();
+            }
+            const feedRes = await apiRequest('/api/investor/feed');
+            if (!feedRes.fallbackToLocal && feedRes.ok && Array.isArray(feedRes.data?.startups)) {
+                if (this.mergeLiveFeedList(feedRes.data.startups)) {
+                    this.saveStateToLocalStorage();
+                    this.render();
+                }
+            }
+        } catch {
+            // Ignore live feed sync errors
+        }
+    }
+
+    recordInvestorInterestLocally(deal, action) {
+        if (!deal || !deal.tenantId) return;
+        try {
+            const key = `fe_entrepreneur_state_v1_${deal.tenantId}`;
+            const raw = localStorage.getItem(key);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !parsed.kycVerified || !parsed.published || !(parsed.pitch && parsed.pitch.videoFile)) return;
+            const investorOrg = this.state?.account?.org || this.state?.account?.name || 'Climate Capital';
+            if (!Array.isArray(parsed.pipeline)) parsed.pipeline = [];
+            if (!Array.isArray(parsed.alerts)) parsed.alerts = [];
+            const exists = parsed.pipeline.find(d => d.investor === investorOrg);
+            if (!exists) {
+                parsed.pipeline.unshift({
+                    id: `deal-${Date.now()}`,
+                    investor: investorOrg,
+                    firmType: 'Verified Investor',
+                    score: deal.match || 92,
+                    stage: action === 'request_vdr' ? 'Diligence' : 'Requested Intro',
+                    notes: action === 'request_vdr' ? 'Requested access to Diligence Vault.' : 'Investor watched live pitch and requested introduction.',
+                    potentialAmount: '$500,000',
+                    owner: 'Platform Admin',
+                    lastUpdated: 'Just now',
+                    nextAction: action === 'request_vdr' ? 'Grant Diligence Vault Access' : 'Approve Introduction Request',
+                    urgency: 'high',
+                    history: [{ time: 'Just now', action: `${investorOrg} expressed interest (${action})` }]
+                });
+                parsed.alerts.unshift({
+                    id: `a-${Date.now()}`,
+                    text: `${investorOrg} ${action === 'request_vdr' ? 'requested diligence vault access' : 'expressed interest and requested an introduction'}.`,
+                    time: 'Just now',
+                    count: 1,
+                    actionTab: 'pipeline'
+                });
+                localStorage.setItem(key, JSON.stringify(parsed));
+            }
+        } catch {
+            // Ignore storage errors
+        }
     }
 
     setupGlobalListeners() {
@@ -4277,6 +4377,10 @@ export default class InvestorDashboardView extends AbstractView {
                     deal.status = 'interest_sent';
                     deal.updates.unshift('Interest sent just now');
                     deal.crmActivity.unshift({ event: "Interest Expressed / Intro Requested", user: "Jane Sterling (Investor)", date: "Just now" });
+                    if (deal.tenantId) {
+                        apiRequest('/api/investor/interest', { method: 'POST', body: { tenantId: deal.tenantId, action: 'request_intro' } });
+                        this.recordInvestorInterestLocally(deal, 'request_intro');
+                    }
                     this.showToast(`Introduction request sent for ${deal.name}.`);
                     this.logTelemetry('DEAL_STAGE_PROMOTED', { dealId: id, name: deal.name, targetStage: 'interest_sent' });
                 } else if (action === 'pass') {
@@ -4288,6 +4392,10 @@ export default class InvestorDashboardView extends AbstractView {
                     deal.vaultState = 'requested';
                     deal.updates.unshift('VDR access requested');
                     deal.crmActivity.unshift({ event: "Requested VDR access", user: "Jane Sterling (Investor)", date: "Just now" });
+                    if (deal.tenantId) {
+                        apiRequest('/api/investor/interest', { method: 'POST', body: { tenantId: deal.tenantId, action: 'request_vdr' } });
+                        this.recordInvestorInterestLocally(deal, 'request_vdr');
+                    }
                     this.showToast(`Diligence vault access requested from ${deal.founder}.`, 'warning');
                     this.logTelemetry('VDR_ACCESS_REQUESTED', { dealId: id, name: deal.name, founder: deal.founder });
                 } else if (action === 'nudge-vdr') {

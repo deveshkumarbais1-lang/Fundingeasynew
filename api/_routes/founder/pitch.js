@@ -42,10 +42,20 @@ module.exports = async function handler(req, res) {
             size: sizeMb,
             date: 'Just now'
         };
+        if (tenant.kycVerified && require('../../_lib/store').isTenantReadyToPublish(tenant)) {
+            tenant.published = true;
+        } else {
+            tenant.published = false;
+        }
         saveStore();
         appendAuditLog('PITCH_UPLOADED', session.email, tenant.pitch.videoFile.name, 'allowed');
 
-        return sendJson(res, 200, { ok: true, videoFile: tenant.pitch.videoFile });
+        return sendJson(res, 200, {
+            ok: true,
+            videoFile: tenant.pitch.videoFile,
+            published: Boolean(tenant.published),
+            kycVerified: Boolean(tenant.kycVerified)
+        });
     }
 
     if (req.method === 'DELETE') {

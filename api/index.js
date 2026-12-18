@@ -8,7 +8,10 @@ const meHandler = require('./_routes/auth/me');
 const forgotPasswordHandler = require('./_routes/auth/forgot-password');
 const workspaceHandler = require('./_routes/founder/workspace');
 const pitchHandler = require('./_routes/founder/pitch');
+const founderKycHandler = require('./_routes/founder/kyc');
 const founderDocsHandler = require('./_routes/founder/documents');
+const investorFeedHandler = require('./_routes/investor/feed');
+const investorInterestHandler = require('./_routes/investor/interest');
 const docByIdHandler = require('./_routes/documents/id');
 
 const EXACT_ROUTES = {
@@ -21,7 +24,10 @@ const EXACT_ROUTES = {
     '/api/auth/forgot-password': forgotPasswordHandler,
     '/api/founder/workspace': workspaceHandler,
     '/api/founder/pitch': pitchHandler,
-    '/api/founder/documents': founderDocsHandler
+    '/api/founder/kyc': founderKycHandler,
+    '/api/founder/documents': founderDocsHandler,
+    '/api/investor/feed': investorFeedHandler,
+    '/api/investor/interest': investorInterestHandler
 };
 
 module.exports = async function handler(req, res) {

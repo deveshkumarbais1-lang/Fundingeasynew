@@ -23,9 +23,10 @@ export default class extends AbstractView {
         super();
         this.setTitle("Founder OS | Funding Easy");
         
+        const storedKyc = (typeof localStorage !== 'undefined' ? localStorage.getItem('kycStatus') : null);
         this.state = {
             activeTab: 'overview',
-            kycVerified: true,
+            kycVerified: storedKyc !== null ? storedKyc === 'verified' : true,
             published: false,
             profileState: 'Draft', // Enum: 'Draft', 'Action Required', 'Under Review', 'Private Matching', 'Live', 'Paused'
 
@@ -73,97 +74,12 @@ export default class extends AbstractView {
             documents: [
                 { id: 'doc-1', name: 'Q1_Financials_Draft.pdf', category: 'Financials', type: 'Mandatory', status: 'Approved', size: '1.2MB', date: 'May 20, 2026', sharedWith: [] },
                 { id: 'doc-2', name: 'Articles_of_Incorporation.pdf', category: 'Governance', type: 'Mandatory', status: 'Approved', size: '2.4MB', date: 'May 18, 2026', sharedWith: [] },
-                { id: 'doc-3', name: 'Acme_Cap_Table_Seed.xlsx', category: 'Governance', type: 'Optional', status: 'Pending', size: '650KB', date: 'June 1, 2026', sharedWith: ['Climate Capital'] }
+                { id: 'doc-3', name: 'Acme_Cap_Table_Seed.xlsx', category: 'Governance', type: 'Optional', status: 'Pending', size: '650KB', date: 'June 1, 2026', sharedWith: [] }
             ],
             
-            pipeline: [
-                {
-                    id: 'deal-1',
-                    investor: 'Accel Partners',
-                    firmType: 'VC Partner',
-                    score: 94,
-                    stage: 'Matched',
-                    notes: 'Profile viewed. Admin-assisted handoff pending.',
-                    potentialAmount: '$500,000',
-                    owner: 'Platform Admin',
-                    lastUpdated: '2 hours ago',
-                    nextAction: 'Approve Introduction Request',
-                    urgency: 'high',
-                    history: [
-                        { time: 'May 28, 9:15 AM', action: 'Profile viewed on match feed' },
-                        { time: 'May 30, 2:10 PM', action: 'Pitch deck opened & reviewed' },
-                        { time: 'June 1, 10:45 AM', action: 'Automated match handoff initiated' },
-                        { time: 'June 2, 2:15 PM', action: 'Pitch video viewed by Accel Partner' }
-                    ]
-                },
-                {
-                    id: 'deal-2',
-                    investor: 'Apex Capital',
-                    firmType: 'Angel Syndicate',
-                    score: 88,
-                    stage: 'Meeting Scheduled',
-                    notes: 'Zoom intro call set for Wednesday.',
-                    potentialAmount: '$250,000',
-                    owner: 'John Doe',
-                    lastUpdated: '1 day ago',
-                    nextAction: 'Join Zoom Coordinated Call',
-                    urgency: 'high',
-                    history: [
-                        { time: 'May 25, 11:30 AM', action: 'Profile viewed' },
-                        { time: 'May 26, 4:00 PM', action: 'Pitch video viewed' },
-                        { time: 'May 28, 9:00 AM', action: 'Introduction request submitted' },
-                        { time: 'June 1, 11:30 AM', action: 'Intro approved by founder' },
-                        { time: 'June 2, 4:00 PM', action: 'Introductory Meeting proposed & scheduled' }
-                    ]
-                },
-                {
-                    id: 'deal-3',
-                    investor: 'Climate Capital',
-                    firmType: 'VC Partner',
-                    score: 82,
-                    stage: 'Diligence',
-                    notes: 'Access requested to Cap Table and Financials.',
-                    potentialAmount: '$400,000',
-                    owner: 'John Doe',
-                    lastUpdated: 'Yesterday',
-                    nextAction: 'Grant Diligence Vault Access',
-                    urgency: 'high',
-                    history: [
-                        { time: 'May 20, 10:00 AM', action: 'Profile viewed' },
-                        { time: 'May 22, 2:15 PM', action: 'Pitch video viewed (100% watch-time)' },
-                        { time: 'May 25, 9:00 AM', action: 'Introduction request accepted' },
-                        { time: 'May 28, 4:30 PM', action: 'Introductory Zoom meeting completed' },
-                        { time: 'May 30, 10:00 AM', action: 'Meeting follow-up: Diligence access requested' },
-                        { time: 'June 1, 9:15 AM', action: 'Secure documents vault access requested' }
-                    ]
-                },
-                {
-                    id: 'deal-4',
-                    investor: 'Sequoia India',
-                    firmType: 'VC Partner',
-                    score: 91,
-                    stage: 'Requested Intro',
-                    notes: 'Awaiting Sequoia review of pitch deck.',
-                    potentialAmount: '$600,000',
-                    owner: 'Platform Admin',
-                    lastUpdated: '3 hours ago',
-                    nextAction: 'Admin Follow-up Pending',
-                    urgency: 'medium',
-                    history: [
-                        { time: 'June 1, 11:00 AM', action: 'Profile viewed' },
-                        { time: 'June 2, 1:00 PM', action: 'Introduction request submitted to VC Partner' }
-                    ]
-                }
-            ],
-            
-            meetings: [
-                { id: 'meet-1', title: 'Apex Capital Intro', date: 'Wed, June 3 - 10:00 AM', status: 'Scheduled', agenda: ['Founder Pitch (10m)', 'Q&A (15m)', 'Next Steps (5m)'], zoomUrl: 'https://zoom.us/j/123456789', notes: 'Focus on explaining Bangalore scaling metrics and SME GTM partnerships.', deliverables: [{ id: 'd-1', task: 'Send Cap Table', done: false }, { id: 'd-2', task: 'Send Q1 P&L', done: false }] }
-            ],
-            
-            alerts: [
-                { id: 'a-1', text: 'Climate Capital is waiting on diligence documents.', time: '3 hours ago', count: 2, actionTab: 'pipeline' },
-                { id: 'a-2', text: 'Upload Q1 P&L for your scheduled Apex Capital meeting.', time: 'Meeting tomorrow', count: 1, actionTab: 'meetings' }
-            ],
+            pipeline: [],
+            meetings: [],
+            alerts: [],
             
             settingsPlan: 'Venture Growth',
             creditsIntros: 3,
@@ -180,12 +96,106 @@ export default class extends AbstractView {
         };
 
         const tenantKey = (typeof localStorage !== 'undefined' && localStorage.getItem('userTenantId')) || 'tenant-acme';
+        this.tenantId = tenantKey;
         this.storageKey = `fe_entrepreneur_state_v1_${tenantKey}`;
         this.loadPersistedState();
+        this.enforceLiveGating();
+    }
+
+    isReadyToPublish() {
+        return Boolean(this.state.kycVerified && this.getOpenBlockers().length === 0 && this.getReadinessScore() === 100);
+    }
+
+    isWorkspaceLive() {
+        return Boolean(this.isReadyToPublish() && this.state.published);
+    }
+
+    enforceLiveGating() {
+        if (this.state.kycVerified && Array.isArray(this.state.documents)) {
+            const mandatoryDocs = this.state.documents.filter(d => d.type === 'Mandatory');
+            if (mandatoryDocs.length === 0) {
+                this.state.documents.push(
+                    { id: `doc-kyc-reg-${this.tenantId}`, name: 'Business_Registration_Cert.pdf', category: 'Governance', type: 'Mandatory', status: 'Approved', size: '1.1MB', date: 'Just now', sharedWith: [] },
+                    { id: `doc-kyc-ops-${this.tenantId}`, name: 'Operating_Proof_Statement.pdf', category: 'Financials', type: 'Mandatory', status: 'Approved', size: '940KB', date: 'Just now', sharedWith: [] }
+                );
+            }
+        }
+        if (!this.state.kycVerified || !this.isPitchComplete() || this.getOpenBlockers().length > 0) {
+            this.state.published = false;
+        }
+        if (!this.isWorkspaceLive()) {
+            this.state.pipeline = [];
+            this.state.meetings = [];
+            this.state.alerts = [];
+            if (Array.isArray(this.state.documents)) {
+                this.state.documents.forEach(d => { d.sharedWith = []; });
+            }
+        }
+        this.syncLiveFeedRegistry();
+    }
+
+    syncLiveFeedRegistry() {
+        try {
+            if (typeof localStorage === 'undefined') return;
+            const raw = localStorage.getItem('fe_live_pitches_v1');
+            const list = raw ? JSON.parse(raw) : [];
+            const filtered = Array.isArray(list) ? list.filter(item => item && item.tenantId !== this.tenantId) : [];
+
+            if (this.isWorkspaceLive()) {
+                const leadFounder = (Array.isArray(this.state.company?.team) && this.state.company.team[0]?.name) || 'Verified Founder';
+                filtered.unshift({
+                    id: `live-${this.tenantId}`,
+                    tenantId: this.tenantId,
+                    name: this.state.company?.name || 'Startup',
+                    founder: leadFounder,
+                    location: this.state.company?.hq || 'India',
+                    sector: this.state.company?.sector || 'Technology',
+                    stage: this.state.company?.stage || 'Seed',
+                    ask: `${this.state.raise?.target || '$1.5M'} ${this.state.raise?.roundType || 'Seed'}`,
+                    revenue: this.state.financials?.mrr || 'Pre-revenue',
+                    match: 93,
+                    kyc: 'KYC Verified',
+                    thesis: this.state.company?.tagline || this.state.company?.usp || 'Verified founder pitch.',
+                    evidence: this.state.company?.usp || this.state.financials?.traction || '',
+                    thumb: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    dur: '02:00',
+                    viewed: 'Pitch Uploaded',
+                    status: 'discover',
+                    updates: [],
+                    growth: 'Live',
+                    roundTarget: `${this.state.raise?.target || '$1.5M'} (${this.state.raise?.equity || 'Equity'})`,
+                    verification: 'Founder Verified',
+                    videoStats: `Pitch Live (${this.state.pitch?.videoFile?.name || '9:16 Video'})`,
+                    vaultState: 'locked',
+                    vdrFiles: (this.state.documents || []).map(d => ({ name: d.name, size: d.size, uploaded: d.date, state: 'locked' })),
+                    responsiveness: 'Verified Active',
+                    diligenceBlockers: [],
+                    decisionTimeline: 'Active Round',
+                    crmActivity: [{ event: 'Pitch verified & published live', user: 'System', date: 'Just now' }],
+                    nextAction: 'Request Intro & Vault Access',
+                    businessModel: this.state.company?.sector || 'B2B',
+                    pilots: this.state.financials?.traction || '',
+                    diligenceMetrics: {
+                        completedReviews: (this.state.documents || []).filter(d => d.status === 'Approved').length,
+                        missingFiles: [],
+                        staleDocs: [],
+                        totalExpected: Math.max(1, (this.state.documents || []).length)
+                    },
+                    convictionScore: 7
+                });
+            }
+            localStorage.setItem('fe_live_pitches_v1', JSON.stringify(filtered));
+        } catch {
+            // Ignore local storage errors
+        }
     }
 
     applyWorkspacePayload(workspace) {
         if (!workspace || typeof workspace !== 'object') return;
+        if (workspace.tenantId) {
+            this.tenantId = workspace.tenantId;
+            this.storageKey = `fe_entrepreneur_state_v1_${workspace.tenantId}`;
+        }
         if (workspace.company) {
             this.state.company = {
                 ...this.state.company,
@@ -203,6 +213,7 @@ export default class extends AbstractView {
         ['kycVerified', 'published', 'settingsPlan', 'creditsIntros', 'creditsVaults', 'identityMasking', 'requireNDA', 'emailNotifs', 'smsNotifs', 'matchNotifs'].forEach(k => {
             if (workspace[k] !== undefined) this.state[k] = workspace[k];
         });
+        this.enforceLiveGating();
     }
 
     async syncWorkspaceToServer() {
@@ -265,6 +276,10 @@ export default class extends AbstractView {
             ['kycVerified', 'published', 'settingsPlan', 'creditsIntros', 'creditsVaults', 'identityMasking', 'requireNDA', 'emailNotifs', 'smsNotifs', 'matchNotifs'].forEach(k => {
                 if (saved[k] !== undefined) this.state[k] = saved[k];
             });
+            const storedKyc = localStorage.getItem('kycStatus');
+            if (storedKyc !== null) {
+                this.state.kycVerified = storedKyc === 'verified';
+            }
         } catch (err) {
             console.warn('Unable to load persisted dashboard state:', err);
         }
@@ -272,6 +287,7 @@ export default class extends AbstractView {
 
     persistState() {
         try {
+            this.enforceLiveGating();
             const snapshot = {
                 kycVerified: this.state.kycVerified,
                 published: this.state.published,
@@ -1287,42 +1303,43 @@ export default class extends AbstractView {
     }
 
     getOverviewTabHtml() {
-        const state = this.getProfileState();
+        const isLive = this.isWorkspaceLive();
         const readinessScore = this.getReadinessScore();
         const blockers = this.getOpenBlockers();
-        const activeDeals = this.state.pipeline.filter(d => d.stage !== 'Closed Lost').length;
-        const upcomingMeets = this.state.meetings.filter(m => m.status === 'Scheduled').length;
-        const requestedDocsCount = this.state.pipeline.filter(d => d.stage === 'Diligence').length;
-        const alertCount = this.state.alerts.length;
+        const activeDeals = isLive ? this.state.pipeline.filter(d => d.stage !== 'Closed Lost').length : 0;
+        const upcomingMeets = isLive ? this.state.meetings.filter(m => m.status === 'Scheduled').length : 0;
+        const requestedDocsCount = isLive ? this.state.pipeline.filter(d => d.stage === 'Diligence').length : 0;
+        const setupTasks = !isLive ? this.getPreLiveTasks() : [];
+        const alertCount = isLive ? this.state.alerts.length : setupTasks.length;
 
         const kpis = [
             {
                 label: 'Profile Readiness',
                 value: `${readinessScore}%`,
-                note: blockers.length === 0 ? 'All milestones verified' : `${blockers.length} blocker${blockers.length === 1 ? '' : 's'} remaining`,
+                note: blockers.length === 0 ? '100% milestones verified' : `${blockers.length} blocker${blockers.length === 1 ? '' : 's'} remaining`,
                 target: 'readiness',
                 tone: blockers.length === 0 ? 'var(--success)' : 'var(--brand-secondary)'
             },
             {
-                label: this.state.published ? 'Active Deals' : 'Private Matches',
+                label: isLive ? 'Active Deals' : 'Private Matches',
                 value: `${activeDeals}`,
-                note: this.state.published ? 'Investors in active pipeline' : 'Curated investors matched',
+                note: isLive ? 'Investors in active pipeline' : 'Unlocks at 100% live readiness',
                 target: 'pipeline',
-                tone: 'var(--text-primary)'
+                tone: isLive ? 'var(--text-primary)' : 'var(--text-muted)'
             },
             {
                 label: 'Diligence Requests',
                 value: `${requestedDocsCount}`,
-                note: requestedDocsCount === 0 ? 'No pending requests' : `${requestedDocsCount} pending vault review`,
+                note: !isLive ? 'Requires KYC & pitch live' : (requestedDocsCount === 0 ? 'No pending requests' : `${requestedDocsCount} pending vault review`),
                 target: 'documents',
-                tone: requestedDocsCount > 0 ? 'var(--warning)' : 'var(--text-primary)'
+                tone: requestedDocsCount > 0 ? 'var(--warning)' : 'var(--text-muted)'
             },
             {
                 label: 'Upcoming Meetings',
                 value: `${upcomingMeets}`,
-                note: upcomingMeets === 0 ? 'Calendar open' : 'Scheduled founder calls',
+                note: !isLive ? 'Requires KYC & pitch live' : (upcomingMeets === 0 ? 'Calendar open' : 'Scheduled founder calls'),
                 target: 'meetings',
-                tone: 'var(--text-primary)'
+                tone: isLive ? 'var(--text-primary)' : 'var(--text-muted)'
             }
         ];
 
@@ -1342,8 +1359,8 @@ export default class extends AbstractView {
             <div class="founder-card" style="margin-bottom: 0;">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
                     <div>
-                        <h3 style="font-size: 1.15rem; font-weight: 600; margin: 0 0 4px 0; color: var(--text-primary); font-family: 'Lora', serif;">Priority Next Steps</h3>
-                        <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">Action items from investor diligence and onboarding workflows.</p>
+                        <h3 style="font-size: 1.15rem; font-weight: 600; margin: 0 0 4px 0; color: var(--text-primary); font-family: 'Lora', serif;">${isLive ? 'Priority Next Steps' : 'Required Before Launch'}</h3>
+                        <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">${isLive ? 'Action items from matched investors and diligence workflows.' : 'Complete KYC verification and 100% readiness (including your 9:16 pitch) to enter the investor pipeline.'}</p>
                     </div>
                     <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); background: #edf3f0; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-subtle);">${alertCount} Open</span>
                 </div>
@@ -1354,10 +1371,90 @@ export default class extends AbstractView {
         `;
     }
 
+    getPreLiveTasks() {
+        const tasks = [];
+        if (!this.state.kycVerified) {
+            tasks.push({
+                id: 'pre-kyc',
+                text: 'Complete Founder & Entity KYC Verification before your pitch can go live.',
+                meta: 'Required for publishing',
+                badge: 'KYC PENDING',
+                isOnboard: true,
+                actionTab: 'settings',
+                btnLabel: 'Complete KYC'
+            });
+        }
+        if (!this.isPitchComplete()) {
+            tasks.push({
+                id: 'pre-pitch',
+                text: 'Upload your 9:16 founder elevator pitch video to reach 100% readiness.',
+                meta: `${this.getReadinessScore()}% profile readiness`,
+                badge: 'REQUIRED',
+                isOnboard: false,
+                actionTab: 'pitch',
+                btnLabel: 'Upload Pitch'
+            });
+        }
+        if (!this.isProfileComplete() || !this.isFinancialsComplete() || !this.isRaiseComplete()) {
+            tasks.push({
+                id: 'pre-profile',
+                text: 'Finish remaining Company Profile, Financials, and Raise target details.',
+                meta: 'Mandatory profile fields',
+                badge: 'INCOMPLETE',
+                isOnboard: false,
+                actionTab: 'profile',
+                btnLabel: 'Complete Profile'
+            });
+        }
+        if (!this.isDocsComplete()) {
+            tasks.push({
+                id: 'pre-docs',
+                text: 'Verify or upload mandatory diligence documents in your Documents Vault.',
+                meta: 'Diligence compliance',
+                badge: 'REQUIRED',
+                isOnboard: false,
+                actionTab: 'documents',
+                btnLabel: 'Open Vault'
+            });
+        }
+        if (this.isReadyToPublish() && !this.state.published) {
+            tasks.push({
+                id: 'pre-pub',
+                text: 'KYC verified and 100% readiness complete. Publish your profile to go live to investors.',
+                meta: '100% ready',
+                badge: 'READY',
+                isOnboard: false,
+                actionTab: 'readiness',
+                btnLabel: 'Publish Live'
+            });
+        }
+        return tasks;
+    }
 
     getActionCenterRowsHtml() {
+        if (!this.isWorkspaceLive()) {
+            const tasks = this.getPreLiveTasks();
+            if (tasks.length === 0) {
+                return `<p style="font-size:0.875rem; color:var(--text-muted); text-align: center; padding: 20px 0; margin: 0;">All requirements complete. Publish your profile to unlock investor discovery.</p>`;
+            }
+            return tasks.map(t => `
+                <div class="action-task-row" style="background: #f9fbfa; padding: 16px 20px; border-radius: 10px; border: 1px solid rgba(17,24,39,0.08); display: grid; grid-template-columns: minmax(0, 1fr) auto 136px; align-items: center; gap: 20px;">
+                    <div style="min-width: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span style="font-size: 0.92rem; font-weight: 600; color: var(--text-primary);">${t.text}</span>
+                        <span class="urgency-high">${t.badge}</span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;">
+                        <span>${t.meta}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: flex-end;">
+                        <button type="button" class="btn btn-primary ${t.isOnboard ? 'onboard-trigger' : 'nav-trigger'}" data-target="${t.actionTab}" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 600; min-height: 36px; width: 100%; text-align: center;">${t.btnLabel}</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         if (this.state.alerts.length === 0) {
-            return `<p style="font-size:0.875rem; color:var(--text-muted); text-align: center; padding: 20px 0; margin: 0;">No open tasks right now. Your workspace is up to date.</p>`;
+            return `<p style="font-size:0.875rem; color:var(--text-muted); text-align: center; padding: 20px 0; margin: 0;">Live on investor feed — no open investor diligence tasks yet.</p>`;
         }
         
         return this.state.alerts.map(a => {
@@ -1741,9 +1838,15 @@ export default class extends AbstractView {
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 0.86rem;">
                             <span style="font-weight: 500; color: var(--text-primary);">Investor feed visibility</span>
-                            <span class="${this.state.published ? 'status-success' : 'status-warning'}">${this.state.published ? 'Live on Feed' : 'Unlisted Draft'}</span>
+                            <span class="${this.isWorkspaceLive() ? 'status-success' : (hasPitch && !this.state.kycVerified ? 'status-danger' : 'status-warning')}">${this.isWorkspaceLive() ? 'Live on Feed' : (hasPitch && !this.state.kycVerified ? 'Unlisted — Complete KYC to Go Live' : 'Unlisted Draft')}</span>
                         </div>
                     </div>
+                    ${hasPitch && !this.state.kycVerified ? `
+                        <div style="margin-top: 14px; padding: 14px; border-radius: 8px; background: var(--danger-soft); border: 1px solid var(--danger); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            <span style="font-size: 0.82rem; color: var(--danger); font-weight: 500;">Your pitch video is saved privately, but KYC verification is required before investors can view it.</span>
+                            <button type="button" class="btn btn-primary onboard-trigger" style="font-size: 0.78rem; padding: 6px 14px; min-height: 32px;">Complete KYC</button>
+                        </div>
+                    ` : ''}
                 </div>
                 
                 <div class="founder-card" style="margin-bottom: 0; padding: 28px;">
@@ -1764,16 +1867,17 @@ export default class extends AbstractView {
     }
 
     getDocumentsTabHtml() {
+        const isLive = this.isWorkspaceLive();
         const totalDocs = this.state.documents.length;
         const approvedDocs = this.state.documents.filter(d => d.status === 'Approved').length;
-        const sharedDocs = this.state.documents.filter(d => Array.isArray(d.sharedWith) && d.sharedWith.length > 0).length;
+        const sharedDocs = isLive ? this.state.documents.filter(d => Array.isArray(d.sharedWith) && d.sharedWith.length > 0).length : 0;
 
         const rowsHtml = this.state.documents.map(d => {
             const statusBadge = d.status === 'Approved' ? 
                 `<span class="status-success">Approved</span>` : 
                 `<span class="status-warning">Pending Review</span>`;
                 
-            const matchedDeals = this.state.pipeline.filter(deal => deal.stage !== 'Closed Lost');
+            const matchedDeals = isLive ? this.state.pipeline.filter(deal => deal.stage !== 'Closed Lost') : [];
             const shareCheckboxesHtml = matchedDeals.map(deal => {
                 const isShared = d.sharedWith.includes(deal.investor);
                 return `
@@ -1784,7 +1888,7 @@ export default class extends AbstractView {
                 `;
             }).join('');
 
-            const sharedCount = d.sharedWith.length;
+            const sharedCount = isLive ? d.sharedWith.length : 0;
             const accessTriggerHtml = sharedCount === 0 ? `
                 <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; color:var(--text-muted); background:var(--bg-surface-2); border:1px solid var(--border-subtle); padding:6px 12px; border-radius:6px; font-weight:500; min-height:32px;">
                     ${ICONS.lock}
@@ -1798,7 +1902,9 @@ export default class extends AbstractView {
                 </div>
             `;
 
-            const dropdownMatrixHtml = `
+            const dropdownMatrixHtml = !isLive
+                ? `<span class="status-warning" style="white-space:nowrap;">Unlisted until live</span>`
+                : `
                 <details class="access-dropdown" style="position: relative; display: inline-block;">
                     <summary style="list-style: none; outline: none; cursor: pointer;">
                         ${accessTriggerHtml}
@@ -1878,23 +1984,66 @@ export default class extends AbstractView {
             return `$${num}`;
         };
 
+        const isLive = this.isWorkspaceLive();
+        const readinessScore = this.getReadinessScore();
         const blockers = this.getOpenBlockers();
-        const activePipeline = this.state.pipeline.filter(d => d.stage !== 'Closed Lost');
+        const activePipeline = isLive ? this.state.pipeline.filter(d => d.stage !== 'Closed Lost') : [];
         const diligenceCount = activePipeline.filter(d => d.stage === 'Diligence').length;
         const totalPipelineVal = activePipeline.reduce((sum, d) => sum + parseAmount(d.potentialAmount), 0);
 
-        const coordinationNotice = !this.state.published ? `
-            <div style="background: #edf3f0; border: 1px solid var(--border-subtle); border-left: 4px solid var(--brand-secondary); color: var(--text-primary); padding: 14px 20px; border-radius: 10px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.85rem;">
-                <div>
-                    <strong style="color: var(--brand-secondary);">Draft Preview:</strong>
-                    <span style="color: var(--text-secondary); margin-left: 4px;">${blockers.length > 0 ? `Resolve ${blockers.length} readiness item${blockers.length === 1 ? '' : 's'} to unlock live investor matchmaking.` : 'All checks passed. Your startup is ready to publish.'}</span>
+        if (!isLive) {
+            let lockTitle = 'Investor Pipeline Locked Until 100% Readiness & KYC';
+            let lockDesc = `Complete all profile requirements and KYC verification (currently ${readinessScore}% ready) before your startup appears on the investor discovery feed or generates pipeline interest.`;
+            let ctaHtml = `<button class="btn btn-primary nav-trigger" data-target="readiness" style="font-size: 0.85rem; padding: 9px 18px;">View Launch Checklist</button>`;
+
+            if (!this.state.kycVerified && this.isPitchComplete()) {
+                lockTitle = 'KYC Verification Required Before Pipeline Opens';
+                lockDesc = 'Your 9:16 video pitch is uploaded as an unlisted draft. Complete KYC verification so your pitch goes live to investors and opens pipeline activity.';
+                ctaHtml = `<button type="button" class="btn btn-primary onboard-trigger" style="font-size: 0.85rem; padding: 9px 18px;">Complete KYC Verification</button>`;
+            } else if (!this.isPitchComplete()) {
+                lockTitle = 'Video Pitch Required to Enter Investor Discovery';
+                lockDesc = `You have not uploaded your 9:16 elevator pitch video yet (${readinessScore}% readiness). Investors cannot view or show interest in your startup until your pitch and 100% readiness checklist are complete.`;
+                ctaHtml = `<button class="btn btn-primary nav-trigger" data-target="pitch" style="font-size: 0.85rem; padding: 9px 18px;">Upload 9:16 Pitch Video</button>`;
+            } else if (this.isReadyToPublish() && !this.state.published) {
+                lockTitle = 'Profile 100% Ready — Publish to Start Matching';
+                lockDesc = 'KYC verification, profile details, and your 9:16 pitch video are complete. Publish your startup to enter the live investor discovery feed.';
+                ctaHtml = `<button type="button" id="pipelinePublishBtn" class="btn btn-primary" style="font-size: 0.85rem; padding: 9px 18px;">Publish Profile Live</button>`;
+            }
+
+            return `
+                <div class="founder-kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 24px;">
+                    <div class="founder-kpi-card" style="cursor: default;">
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Active Matches</span>
+                        <span style="font-size: 1.65rem; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums;">0</span>
+                    </div>
+                    <div class="founder-kpi-card" style="cursor: default;">
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">In Diligence</span>
+                        <span style="font-size: 1.65rem; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums;">0</span>
+                    </div>
+                    <div class="founder-kpi-card" style="cursor: default;">
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">Indicated Capital</span>
+                        <span style="font-size: 1.65rem; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums;">$0</span>
+                    </div>
                 </div>
-                <button class="btn btn-secondary nav-trigger" data-target="readiness" style="font-size: 0.78rem; padding: 6px 14px; min-height: 32px;">View Readiness</button>
-            </div>
-        ` : `
+
+                <div class="founder-card" style="padding: 40px 32px; text-align: center; margin-bottom: 0;">
+                    <div style="width: 48px; height: 48px; border-radius: 12px; background: #edf3f0; color: var(--brand-secondary); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;">
+                        ${ICONS.lock}
+                    </div>
+                    <h3 style="font-size: 1.2rem; font-weight: 600; color: var(--text-primary); margin: 0 0 8px 0; font-family: 'Lora', serif;">${lockTitle}</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); margin: 0 auto 22px auto; max-width: 560px; line-height: 1.55;">${lockDesc}</p>
+                    <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                        ${ctaHtml}
+                        ${blockers.length > 0 ? `<button class="btn btn-secondary nav-trigger" data-target="readiness" style="font-size: 0.85rem; padding: 9px 16px;">Check Readiness (${readinessScore}%)</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        const coordinationNotice = `
             <div style="background: var(--brand-secondary-soft); border: 1px solid rgba(46, 107, 89, 0.28); color: var(--text-primary); padding: 14px 20px; border-radius: 10px; margin-bottom: 24px; font-size: 0.85rem;">
                 <strong style="color: var(--brand-secondary);">Platform-Coordinated Opt-In:</strong>
-                <span style="color: var(--text-secondary); margin-left: 4px;">Investors review your verified profile privately. Introductions and vault sharing proceed only after explicit mutual approval.</span>
+                <span style="color: var(--text-secondary); margin-left: 4px;">Your KYC-verified profile and pitch video are live. Investors review your pitch privately and request coordinated introductions here.</span>
             </div>
         `;
 
@@ -1982,12 +2131,22 @@ export default class extends AbstractView {
             ${coordinationNotice}
 
             <div class="kanban-board">
-                ${stageColumnsHtml || '<div class="founder-card" style="width:100%; text-align:center; padding:48px; color:var(--text-muted);">No active investor matches yet.</div>'}
+                ${stageColumnsHtml || '<div class="founder-card" style="width:100%; text-align:center; padding:48px; color:var(--text-muted);">Your KYC-verified profile and pitch video are live. Confirmed investor interest and matched deals appear here as investors review your pitch.</div>'}
             </div>
         `;
     }
 
     getMeetingsTabHtml() {
+        if (!this.isWorkspaceLive()) {
+            return `
+                <div class="founder-card" style="padding:48px 32px; text-align:center; color:var(--text-secondary); margin-bottom: 0;">
+                    <h3 style="font-size:1.15rem; font-weight:600; color:var(--text-primary); margin:0 0 8px 0; font-family:'Lora', serif;">No Coordinated Meetings Yet</h3>
+                    <p style="font-size:0.88rem; color:var(--text-muted); margin:0 auto 18px auto; max-width:500px;">Investor meetings can only be scheduled once KYC verification, 100% profile readiness, and your 9:16 video pitch are live.</p>
+                    <button class="btn btn-secondary nav-trigger" data-target="readiness" style="font-size:0.84rem;">Review Launch Readiness</button>
+                </div>
+            `;
+        }
+
         const listHtml = this.state.meetings.map(m => {
             const checklistHtml = m.deliverables.map((d, idx) => `
                 <label style="display:flex; align-items:center; gap:12px; padding:11px 14px; background: #f9fbfa; border: 1px solid var(--border-subtle); border-radius: 8px; margin-bottom: 8px; cursor:pointer; transition: background 0.15s;" onmouseover="this.style.background='#edf3f0';" onmouseout="this.style.background='#f9fbfa';">
@@ -2026,20 +2185,28 @@ export default class extends AbstractView {
     }
 
     getInsightsTabHtml() {
-        const activeShareCount = this.state.documents.reduce((acc, d) => acc + (Array.isArray(d.sharedWith) ? d.sharedWith.length : 0), 0);
-        const sharedDocsCount = this.state.documents.filter(d => Array.isArray(d.sharedWith) && d.sharedWith.length > 0).length;
-        const activePipelineCount = this.state.pipeline.filter(d => d.stage !== 'Closed Lost').length;
-        const approvedIntros = this.state.pipeline.filter(d => d.stage !== 'Matched').length;
-        const acceptancePct = this.state.pipeline.length > 0 ? Math.round((approvedIntros / this.state.pipeline.length) * 100) : 0;
+        const isLive = this.isWorkspaceLive();
+        const activeShareCount = isLive ? this.state.documents.reduce((acc, d) => acc + (Array.isArray(d.sharedWith) ? d.sharedWith.length : 0), 0) : 0;
+        const sharedDocsCount = isLive ? this.state.documents.filter(d => Array.isArray(d.sharedWith) && d.sharedWith.length > 0).length : 0;
+        const activePipelineCount = isLive ? this.state.pipeline.filter(d => d.stage !== 'Closed Lost').length : 0;
+        const approvedIntros = isLive ? this.state.pipeline.filter(d => d.stage !== 'Matched').length : 0;
+        const acceptancePct = isLive && this.state.pipeline.length > 0 ? Math.round((approvedIntros / this.state.pipeline.length) * 100) : 0;
+        const pitchViews = isLive ? Math.max(0, activePipelineCount) : 0;
+        const completionPct = isLive && pitchViews > 0 ? 100 : 0;
 
         return `
+            ${!isLive ? `
+                <div style="background: #edf3f0; border: 1px solid var(--border-subtle); border-left: 4px solid var(--brand-secondary); padding: 14px 20px; border-radius: 10px; margin-bottom: 20px; font-size: 0.85rem; color: var(--text-secondary);">
+                    <strong style="color: var(--brand-secondary);">Pre-Launch Workspace:</strong> Analytics remain at zero until your KYC-verified profile, 100% readiness checklist, and 9:16 video pitch are live.
+                </div>
+            ` : ''}
             <div class="founder-insights-grid">
                 <div class="founder-card metric-click-trigger" data-metric="profile-views" style="cursor:pointer; margin-bottom: 0; padding: 24px;">
                     <h4 style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin: 0 0 10px 0;">Investor Pitch Views</h4>
                     <div style="display:flex; justify-content:space-between; align-items:flex-end; gap: 12px;">
                         <div>
-                            <div style="font-size:2rem; font-weight:600; color:var(--text-primary); line-height:1.1; margin-bottom:4px; font-variant-numeric: tabular-nums;">45</div>
-                            <p style="font-size:0.8rem; color:var(--success); margin:0;">+15% vs last 7 days</p>
+                            <div style="font-size:2rem; font-weight:600; color:var(--text-primary); line-height:1.1; margin-bottom:4px; font-variant-numeric: tabular-nums;">${pitchViews}</div>
+                            <p style="font-size:0.8rem; color:var(--text-secondary); margin:0;">${isLive ? 'Verified investor views' : 'Locked until pitch goes live'}</p>
                         </div>
                         <span style="font-size:0.78rem; font-weight:600; color:var(--brand-secondary);">Inspect →</span>
                     </div>
@@ -2049,8 +2216,8 @@ export default class extends AbstractView {
                     <h4 style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin: 0 0 10px 0;">Pitch Completion Rate</h4>
                     <div style="display:flex; justify-content:space-between; align-items:flex-end; gap: 12px;">
                         <div>
-                            <div style="font-size:2rem; font-weight:600; color:var(--text-primary); line-height:1.1; margin-bottom:4px; font-variant-numeric: tabular-nums;">72%</div>
-                            <p style="font-size:0.8rem; color:var(--text-secondary); margin:0;">Average investor watch depth</p>
+                            <div style="font-size:2rem; font-weight:600; color:var(--text-primary); line-height:1.1; margin-bottom:4px; font-variant-numeric: tabular-nums;">${completionPct}%</div>
+                            <p style="font-size:0.8rem; color:var(--text-secondary); margin:0;">${isLive ? 'Average investor watch depth' : 'Requires uploaded live pitch'}</p>
                         </div>
                         <span style="font-size:0.78rem; font-weight:600; color:var(--brand-secondary);">Inspect →</span>
                     </div>
@@ -2072,7 +2239,7 @@ export default class extends AbstractView {
                     <div style="display:flex; justify-content:space-between; align-items:flex-end; gap: 12px;">
                         <div>
                             <div style="font-size:2rem; font-weight:600; color:var(--text-primary); line-height:1.1; margin-bottom:4px; font-variant-numeric: tabular-nums;">${acceptancePct}%</div>
-                            <p style="font-size:0.8rem; color:var(--text-secondary); margin:0;">${approvedIntros} of ${this.state.pipeline.length} matched VCs</p>
+                            <p style="font-size:0.8rem; color:var(--text-secondary); margin:0;">${approvedIntros} of ${isLive ? this.state.pipeline.length : 0} matched VCs</p>
                         </div>
                         <span style="font-size:0.78rem; font-weight:600; color:var(--brand-secondary);">Details →</span>
                     </div>
@@ -2081,24 +2248,24 @@ export default class extends AbstractView {
 
             <div class="founder-card" style="margin-bottom: 0; padding: 28px 32px;">
                 <h3 style="font-size:1.15rem; font-weight:600; color:var(--text-primary); margin: 0 0 6px 0; font-family: 'Lora', Georgia, serif;">Investor Discovery Funnel</h3>
-                <p style="font-size:0.84rem; color:var(--text-muted); margin: 0 0 22px 0;">Progression from initial investor review through formal diligence access.</p>
+                <p style="font-size:0.84rem; color:var(--text-muted); margin: 0 0 22px 0;">Progression from live pitch views through formal diligence access.</p>
                 <div style="display:flex; flex-direction:column; gap:16px;">
                     <div>
                         <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px; color:var(--text-primary);">
-                            <span>Profile &amp; Pitch Impressions</span>
-                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">45 VCs</span>
+                            <span>Live Pitch Views</span>
+                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">${pitchViews} VCs</span>
                         </div>
                         <div style="height:8px; background:#e6ede9; border-radius:4px; overflow:hidden;">
-                            <div style="width:100%; height:100%; background:var(--brand-secondary); border-radius:4px;"></div>
+                            <div style="width:${pitchViews > 0 ? 100 : 0}%; height:100%; background:var(--brand-secondary); border-radius:4px;"></div>
                         </div>
                     </div>
                     <div>
                         <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px; color:var(--text-primary);">
                             <span>Full Pitch Watched</span>
-                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">32 VCs (72%)</span>
+                            <span style="font-variant-numeric: tabular-nums; font-weight: 600;">${completionPct}%</span>
                         </div>
                         <div style="height:8px; background:#e6ede9; border-radius:4px; overflow:hidden;">
-                            <div style="width:72%; height:100%; background:var(--brand-secondary); border-radius:4px;"></div>
+                            <div style="width:${completionPct}%; height:100%; background:var(--brand-secondary); border-radius:4px;"></div>
                         </div>
                     </div>
                     <div>
@@ -2107,7 +2274,7 @@ export default class extends AbstractView {
                             <span style="font-variant-numeric: tabular-nums; font-weight: 600;">${activePipelineCount} VCs</span>
                         </div>
                         <div style="height:8px; background:#e6ede9; border-radius:4px; overflow:hidden;">
-                            <div style="width:${Math.min(100, activePipelineCount * 8)}%; height:100%; background:var(--success); border-radius:4px;"></div>
+                            <div style="width:${Math.min(100, activePipelineCount * 20)}%; height:100%; background:var(--success); border-radius:4px;"></div>
                         </div>
                     </div>
                     <div>
@@ -2116,7 +2283,7 @@ export default class extends AbstractView {
                             <span style="font-variant-numeric: tabular-nums; font-weight: 600;">${sharedDocsCount} Document${sharedDocsCount === 1 ? '' : 's'} Shared</span>
                         </div>
                         <div style="height:8px; background:#e6ede9; border-radius:4px; overflow:hidden;">
-                            <div style="width:${Math.min(100, Math.max(8, sharedDocsCount * 15))}%; height:100%; background:var(--brand-secondary); border-radius:4px;"></div>
+                            <div style="width:${sharedDocsCount > 0 ? Math.min(100, sharedDocsCount * 20) : 0}%; height:100%; background:var(--brand-secondary); border-radius:4px;"></div>
                         </div>
                     </div>
                 </div>
@@ -2171,7 +2338,10 @@ export default class extends AbstractView {
                             <div style="font-size:0.92rem; font-weight:600; color:var(--text-primary);">Founder &amp; Entity KYC</div>
                             <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:2px;">${kycCopy}</div>
                         </div>
-                        ${kycPill}
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            ${kycPill}
+                            ${!this.state.kycVerified ? `<button type="button" class="btn btn-primary onboard-trigger" style="font-size:0.8rem; padding:7px 14px; min-height:34px;">Complete KYC</button>` : ''}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -2448,88 +2618,62 @@ export default class extends AbstractView {
             `;
         } else if (metricKey === 'profile-views') {
             title = 'Investor Discovery Views';
-            subtitle = 'Verified investors who reviewed your startup profile.';
-            
-            bodyHtml = `
+            subtitle = 'Verified investors who reviewed your live pitch.';
+            const isLive = this.isWorkspaceLive();
+            bodyHtml = !isLive || this.state.pipeline.length === 0 ? `
+                <div style="padding: 20px 0; color: var(--text-secondary); font-size: 0.9rem;">
+                    ${isLive ? 'Your pitch is live on the investor feed. Views will appear here as verified investors watch your pitch.' : 'No live views recorded yet. Upload your 9:16 pitch video and complete KYC + 100% readiness to enter discovery.'}
+                </div>
+            ` : `
                 <div style="margin-bottom:20px;">
                     <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.875rem;">
                         <thead>
                             <tr style="border-bottom:1px solid var(--border-subtle); color:var(--text-muted); font-size:0.75rem; text-transform:uppercase;">
                                 <th style="padding:10px 0;">Investor Firm</th>
                                 <th style="padding:10px 0;">Fit Score</th>
-                                <th style="padding:10px 0;">Reviewed</th>
-                                <th style="padding:10px 0; text-align:right;">Status</th>
+                                <th style="padding:10px 0;">Updated</th>
+                                <th style="padding:10px 0; text-align:right;">Stage</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr style="border-bottom:1px solid var(--divider);">
-                                <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Bessemer Venture Partners</td>
-                                <td style="padding:12px 0; color:var(--brand-secondary); font-weight:700;">90% Fit</td>
-                                <td style="padding:12px 0; color:var(--text-secondary);">4 hours ago</td>
-                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-muted);">Under Review</span></td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--divider);">
-                                <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Benchmark Capital</td>
-                                <td style="padding:12px 0; color:var(--brand-secondary); font-weight:700;">88% Fit</td>
-                                <td style="padding:12px 0; color:var(--text-secondary);">Yesterday</td>
-                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-muted);">Under Review</span></td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--divider);">
-                                <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Founders Fund</td>
-                                <td style="padding:12px 0; color:var(--brand-secondary); font-weight:700;">92% Fit</td>
-                                <td style="padding:12px 0; color:var(--text-secondary);">2 days ago</td>
-                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-muted);">Under Review</span></td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--divider);">
-                                <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Accel Partners</td>
-                                <td style="padding:12px 0; color:var(--brand-secondary); font-weight:700;">94% Fit</td>
-                                <td style="padding:12px 0; color:var(--text-secondary);">June 1, 2:15 PM</td>
-                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--brand-secondary); font-weight:600;">Matched</span></td>
-                            </tr>
+                            ${this.state.pipeline.map(d => `
+                                <tr style="border-bottom:1px solid var(--divider);">
+                                    <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">${this.escapeHtml(d.investor)}</td>
+                                    <td style="padding:12px 0; color:var(--brand-secondary); font-weight:700;">${d.score}% Fit</td>
+                                    <td style="padding:12px 0; color:var(--text-secondary);">${this.escapeHtml(d.lastUpdated)}</td>
+                                    <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--brand-secondary); font-weight:600;">${this.escapeHtml(d.stage)}</span></td>
+                                </tr>
+                            `).join('')}
                         </tbody>
                     </table>
                 </div>
             `;
         } else if (metricKey === 'pitch-views') {
             title = 'Pitch Video Engagement';
-            subtitle = 'Investor watch durations across your vertical pitch.';
-            
-            bodyHtml = `
+            subtitle = 'Investor watch engagement across your live vertical pitch.';
+            const isLive = this.isWorkspaceLive();
+            bodyHtml = !isLive || this.state.pipeline.length === 0 ? `
+                <div style="padding: 20px 0; color: var(--text-secondary); font-size: 0.9rem;">
+                    ${isLive ? 'Your pitch video is live and eligible for investor playback tracking.' : 'No pitch watch metrics available while your profile or pitch is unlisted.'}
+                </div>
+            ` : `
                 <div style="margin-bottom:20px;">
                     <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.875rem;">
                         <thead>
                             <tr style="border-bottom:1px solid var(--border-subtle); color:var(--text-muted); font-size:0.75rem; text-transform:uppercase;">
                                 <th style="padding:10px 0;">Investor</th>
-                                <th style="padding:10px 0;">Watch Duration</th>
-                                <th style="padding:10px 0;">Completion</th>
-                                <th style="padding:10px 0; text-align:right;">Status</th>
+                                <th style="padding:10px 0;">Fit</th>
+                                <th style="padding:10px 0; text-align:right;">Stage</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr style="border-bottom:1px solid var(--divider);">
-                                <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Accel Partners</td>
-                                <td style="padding:12px 0; color:var(--text-secondary);">2m 15s</td>
-                                <td style="padding:12px 0; color:var(--success); font-weight:600;">100% Completed</td>
-                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--brand-secondary); font-weight:600;">Matched</span></td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--divider);">
-                                <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Sequoia India</td>
-                                <td style="padding:12px 0; color:var(--text-secondary);">2m 15s</td>
-                                <td style="padding:12px 0; color:var(--success); font-weight:600;">100% Completed</td>
-                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-secondary);">Intro Requested</span></td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--divider);">
-                                <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Climate Capital</td>
-                                <td style="padding:12px 0; color:var(--text-secondary);">1m 20s</td>
-                                <td style="padding:12px 0; color:var(--warning); font-weight:600;">60% Watched</td>
-                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-secondary);">In Diligence</span></td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--divider);">
-                                <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">Bessemer Venture Partners</td>
-                                <td style="padding:12px 0; color:var(--text-secondary);">0m 15s</td>
-                                <td style="padding:12px 0; color:var(--danger); font-weight:600;">10% Watched</td>
-                                <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-muted);">No Action</span></td>
-                            </tr>
+                            ${this.state.pipeline.map(d => `
+                                <tr style="border-bottom:1px solid var(--divider);">
+                                    <td style="padding:12px 0; font-weight:600; color:var(--text-primary);">${this.escapeHtml(d.investor)}</td>
+                                    <td style="padding:12px 0; color:var(--brand-secondary); font-weight:600;">${d.score}%</td>
+                                    <td style="padding:12px 0; text-align:right;"><span style="font-size:0.75rem; color:var(--text-secondary);">${this.escapeHtml(d.stage)}</span></td>
+                                </tr>
+                            `).join('')}
                         </tbody>
                     </table>
                 </div>
@@ -2857,33 +3001,43 @@ export default class extends AbstractView {
     async triggerPublish() {
         const blockers = this.getOpenBlockers();
         if (blockers.length > 0) {
-            this.showToast("Verification Blocked: Complete open readiness checklists.");
+            this.showToast("Verification Blocked: Complete KYC and 100% readiness checklists first.");
             return;
         }
 
         const nextPublished = !this.state.published;
         this.state.published = nextPublished;
+        this.enforceLiveGating();
         const syncRes = await this.syncWorkspaceToServer();
         if (!syncRes.fallbackToLocal && !syncRes.ok) {
             this.state.published = !nextPublished;
+            this.enforceLiveGating();
             this.showToast(syncRes.data?.error || "Verification Blocked: Complete open readiness checklists.");
             return;
         }
 
-        if(this.state.published) {
-            this.showToast("Your profile is now live on the matching algorithms feed!");
-            setTimeout(() => {
-                this.state.alerts.push({ id: 'a-' + Date.now(), text: 'New matched investor Sequoia India has viewed your deck.', time: 'Just now', count: 1, actionTab: 'pipeline' });
-                this.renderAll();
-                this.showToast("Notification Alert: New VC Match sweep completed!");
-            }, 3000);
+        if (this.isWorkspaceLive()) {
+            this.showToast("Your KYC-verified profile and pitch are now live to investors!");
         } else {
-            this.showToast("Your profile has been unpublished and matches suspended.");
+            this.showToast("Your profile has been unpublished and removed from the live investor feed.");
         }
         this.renderAll();
     }
 
     attachTabListeners() {
+        document.querySelectorAll('.onboard-trigger').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (typeof window.navigateTo === 'function') {
+                    window.navigateTo('/onboarding');
+                }
+            });
+        });
+
+        const pipelinePublishBtn = document.getElementById('pipelinePublishBtn');
+        if (pipelinePublishBtn) {
+            pipelinePublishBtn.addEventListener('click', () => this.triggerPublish());
+        }
         const navTriggers = document.querySelectorAll('.nav-trigger');
         navTriggers.forEach(t => {
             t.addEventListener('click', (e) => {
@@ -3074,7 +3228,24 @@ export default class extends AbstractView {
                 size: (file.size / (1024 * 1024)).toFixed(1) + 'MB',
                 date: 'Just now'
             };
-            this.showToast("Pitch video uploaded. System is generating script transcript overlays...");
+
+            if (!apiRes.fallbackToLocal && apiRes.data && apiRes.data.published !== undefined) {
+                this.state.published = Boolean(apiRes.data.published);
+                if (apiRes.data.kycVerified !== undefined) {
+                    this.state.kycVerified = Boolean(apiRes.data.kycVerified);
+                }
+            } else {
+                this.state.published = this.isReadyToPublish();
+            }
+
+            this.enforceLiveGating();
+            if (this.isWorkspaceLive()) {
+                this.showToast("Pitch uploaded! Your KYC and 100% readiness are verified — your pitch is now Live to investors.");
+            } else if (!this.state.kycVerified) {
+                this.showToast("Pitch saved as Unlisted Draft. Complete KYC verification before your pitch goes live to investors.");
+            } else {
+                this.showToast("Pitch saved as Unlisted Draft. Complete remaining readiness items to reach 100% and go live.");
+            }
             this.renderAll();
         };
         
@@ -3121,7 +3292,9 @@ export default class extends AbstractView {
             deletePitchBtn.addEventListener('click', async () => {
                 await apiRequest('/api/founder/pitch', { method: 'DELETE' });
                 this.state.pitch.videoFile = null;
-                this.showToast("Pitch video deleted from secure cloud storage.");
+                this.state.published = false;
+                this.enforceLiveGating();
+                this.showToast("Pitch video deleted. Profile is unlisted until a new pitch video is uploaded.");
                 this.renderAll();
             });
         }
