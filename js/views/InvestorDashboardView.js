@@ -458,6 +458,10 @@ export default class InvestorDashboardView extends AbstractView {
                 .inv-meetings-crm-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
                 @media (max-width: 1024px) { .inv-meetings-layout { grid-template-columns: minmax(0, 1fr); } .inv-meetings-sidebar { border-right: none; border-bottom: 1px solid var(--inv-divider); } .inv-meetings-prep-grid, .inv-meetings-crm-grid { grid-template-columns: minmax(0, 1fr); } }
                 @media (max-width: 640px) { .inv-meetings-workspace { padding: 18px 16px 32px; } }
+                .inv-portfolio-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 0 28px; margin-bottom: 20px; }
+                .inv-portfolio-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+                @media (max-width: 1200px) { .inv-portfolio-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inv-portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+                @media (max-width: 640px) { .inv-portfolio-kpis { grid-template-columns: minmax(0, 1fr); padding: 0 16px; } .inv-portfolio-grid { grid-template-columns: minmax(0, 1fr); } }
                 .inv-kanban-4col { display: grid; grid-template-columns: repeat(4, minmax(175px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px; }
                 @media (max-width: 1180px) { .inv-pipeline-grid { grid-template-columns: minmax(0, 1fr); } }
                 @media (max-width: 640px) { .inv-pipeline-grid { padding: 16px; } .inv-kanban-4col { grid-template-columns: minmax(0, 1fr); } }
@@ -2191,6 +2195,12 @@ export default class InvestorDashboardView extends AbstractView {
                 if (this.attachVdrListeners) this.attachVdrListeners();
             } else if (this.state.activeTab === 'portfolio') {
                 main.innerHTML = this.getPortfolioHtml();
+                document.querySelectorAll('.portfolio-sector-pill').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.state.portfolioSectorFilter = btn.dataset.sector || 'All';
+                        this.render();
+                    });
+                });
             } else if (this.state.activeTab === 'insights') {
                 main.innerHTML = this.getInsightsHtml();
             } else if (this.state.activeTab === 'meetings') {
@@ -2989,6 +2999,11 @@ export default class InvestorDashboardView extends AbstractView {
     }
 
     getPortfolioHtml() {
+        const allHoldings = Array.isArray(this.state.portfolioDeals) ? this.state.portfolioDeals : [];
+        const activeSector = this.state.portfolioSectorFilter || 'All';
+        const sectors = ['All', ...Array.from(new Set(allHoldings.map(d => d.sector).filter(Boolean)))];
+        const filteredHoldings = activeSector === 'All' ? allHoldings : allHoldings.filter(d => d.sector === activeSector);
+
         const rollupStats = {
             totalInvested: "$12.00M",
             currentValue: "$18.50M",
@@ -2996,88 +3011,132 @@ export default class InvestorDashboardView extends AbstractView {
             netIrr: "32.4%"
         };
 
+        const bannerGradients = [
+            'linear-gradient(135deg, #13352b 0%, #1c4b3d 60%, #2e6b59 100%)',
+            'linear-gradient(135deg, #0f172a 0%, #1e3a34 65%, #245c4b 100%)',
+            'linear-gradient(135deg, #1c4b3d 0%, #14372d 65%, #0f172a 100%)',
+            'linear-gradient(135deg, #1e293b 0%, #1c4b3d 100%)'
+        ];
+
         let cardsHtml = '';
-        this.state.portfolioDeals.forEach(d => {
+        filteredHoldings.forEach((d, idx) => {
             const isWarning = d.runway !== 'Profitable' && parseInt(d.runway) <= 12;
-            const statusColor = d.runway === 'Profitable' ? 'var(--inv-success)' : (isWarning ? 'var(--inv-error)' : 'var(--inv-warning)');
-            const riskFlag = isWarning ? `<span style="font-size: 0.65rem; background: rgba(239, 68, 68, 0.1); color: var(--inv-error); padding: 2px 6px; border-radius: 4px; font-weight: 600;">⚠️ STALE COMPLIANCE / RUNWAY RISK</span>` : `<span style="font-size: 0.65rem; background: rgba(94, 143, 99, 0.1); color: var(--inv-success); padding: 2px 6px; border-radius: 4px; font-weight: 600;">✓ SECURE COMPLIANCE</span>`;
+            const statusColor = d.runway === 'Profitable' ? '#15803d' : (isWarning ? '#b91c1c' : '#b45309');
+            const riskFlag = isWarning
+                ? `<span style="font-size: 0.64rem; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 3px 8px; border-radius: 999px; font-weight: 700;">⚠ RUNWAY RISK</span>`
+                : `<span style="font-size: 0.64rem; background: #edf6f1; color: #15803d; border: 1px solid rgba(28,75,61,0.18); padding: 3px 8px; border-radius: 999px; font-weight: 700;">✓ SECURE COMPLIANCE</span>`;
+            const monogram = (d.name || 'CO').slice(0, 2).toUpperCase();
+            const grad = bannerGradients[idx % bannerGradients.length];
 
             cardsHtml += `
-                <div class="metric-card" style="border: 1px solid var(--inv-divider); padding: 20px; border-radius: 8px; background: var(--inv-surface); display: flex; flex-direction: column; gap: 12px;">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <h4 style="font-size: 1.1rem; font-weight: 600; color: var(--inv-text-primary);">${d.name}</h4>
-                            <span class="text-xs text-muted">${d.sector}</span>
+                <div class="metric-card" style="border: 1px solid var(--inv-divider); padding: 0; border-radius: 12px; background: #ffffff; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.04);">
+                    <div style="height: 86px; background: ${grad}; padding: 14px 16px; display: flex; justify-content: space-between; align-items: flex-end; color: #ffffff;">
+                        <span style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; background: rgba(255,255,255,0.14); padding: 3px 8px; border-radius: 999px;">${d.sector || 'Portfolio'}</span>
+                        <span style="font-size: 0.72rem; font-weight: 700; color: #a7f3d0;">IRR ${d.irr || '—'}</span>
+                    </div>
+
+                    <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px; flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 34px; height: 34px; border-radius: 8px; background: #1c4b3d; color: #ffffff; font-weight: 700; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${monogram}</div>
+                            <div style="min-width: 0;">
+                                <h4 style="font-size: 1rem; font-weight: 700; color: var(--inv-text-primary); margin: 0;">${d.name}</h4>
+                                <span class="text-xs text-muted">${d.sector}</span>
+                            </div>
                         </div>
-                        <div style="text-align: right;">
-                            <div style="font-size: 1.2rem; font-weight: 700; color: var(--inv-success);">${d.tvpi}</div>
-                            <span class="text-xs text-muted">Net IRR: ${d.irr}</span>
+
+                        <div style="background: #edf6f1; border: 1px solid rgba(28,75,61,0.16); border-radius: 8px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem;">
+                            <span style="color: #1c4b3d; font-weight: 600;">Valuation Multiple</span>
+                            <strong style="color: #1c4b3d; font-size: 0.92rem;">${d.tvpi} TVPI</strong>
                         </div>
-                    </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.75rem; border-top: 1px dashed var(--inv-divider); border-bottom: 1px dashed var(--inv-divider); padding: 8px 0; margin: 4px 0;">
-                        <div><span class="text-muted">Scale MRR:</span> <strong style="color: var(--inv-text-primary);">${d.mrr}</strong></div>
-                        <div><span class="text-muted">Burn Runway:</span> <strong style="color: ${statusColor};">${d.runway}</strong></div>
-                        <div><span class="text-muted">Next Round:</span> <strong style="color: var(--inv-text-primary);">${d.nextRound}</strong></div>
-                        <div><span class="text-muted">LP Tier:</span> <strong style="color: var(--inv-text-primary);">LP Pool A</strong></div>
-                    </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.74rem; border-top: 1px dashed var(--inv-divider); border-bottom: 1px dashed var(--inv-divider); padding: 10px 0;">
+                            <div><div class="text-muted" style="font-size: 0.66rem;">Scale MRR</div><strong style="color: var(--inv-text-primary);">${d.mrr}</strong></div>
+                            <div><div class="text-muted" style="font-size: 0.66rem;">Burn Runway</div><strong style="color: ${statusColor};">${d.runway}</strong></div>
+                            <div><div class="text-muted" style="font-size: 0.66rem;">Next Round</div><strong style="color: var(--inv-text-primary);">${d.nextRound}</strong></div>
+                            <div><div class="text-muted" style="font-size: 0.66rem;">LP Tier</div><strong style="color: var(--inv-text-primary);">Pool A</strong></div>
+                        </div>
 
-                    <div class="text-xs text-muted" style="line-height: 1.4; min-height: 36px;">
-                        <strong>Latest Update:</strong> ${d.update}
-                    </div>
+                        <div class="text-xs text-muted" style="line-height: 1.45; flex: 1;">
+                            <strong style="color: var(--inv-text-primary);">Latest Update:</strong> ${d.update}
+                        </div>
 
-                    <div class="flex justify-between items-center mt-2">
-                        ${riskFlag}
-                        <button class="btn btn-outline btn-xs" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'Portfolio ledger preview opened for ${d.name}.' }))" style="font-size: 0.65rem; padding: 2px 6px;">Ledger</button>
+                        <div class="flex justify-between items-center" style="padding-top: 6px; gap: 8px;">
+                            ${riskFlag}
+                            <button class="btn btn-outline btn-xs" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'Portfolio ledger preview opened for ${d.name}.' }))" style="font-size: 0.7rem; padding: 4px 10px; background: #ffffff;">Ledger</button>
+                        </div>
                     </div>
                 </div>
             `;
         });
 
         if (!cardsHtml) {
-            cardsHtml = `<div class="text-muted text-center p-6" style="grid-column: 1 / -1; padding: 40px; border: 1px dashed var(--inv-divider); border-radius: 8px; background: rgba(255,255,255,0.01);">No active holdings currently managed in this sector.</div>`;
+            cardsHtml = `<div class="text-muted text-center p-6" style="grid-column: 1 / -1; padding: 40px; border: 1px dashed var(--inv-divider); border-radius: 12px; background: #ffffff;">No active holdings currently managed in this sector.</div>`;
         }
 
+        const otherHoldings = allHoldings.filter(d => activeSector === 'All' || d.sector !== activeSector);
+
         return `
-            <div class="view-header flex justify-between items-center" style="margin-bottom: 24px;">
+            <div class="view-header flex justify-between items-center" style="margin-bottom: 20px;">
                 <div>
-                    <h1 style="font-size: 1.5rem; font-weight: 600; color: var(--inv-text-primary);">Portfolio Monitoring</h1>
-                    <p class="text-sm text-muted mt-1">Real-time performance rollup, burn rates, and TVPI analytics of active fund holdings.</p>
+                    <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--inv-text-primary); margin: 0;">Portfolio Monitoring</h1>
+                    <p class="text-sm text-muted mt-1" style="margin: 4px 0 0 0;">Real-time performance rollup, burn rates, and TVPI analytics of active fund holdings.${activeSector !== 'All' ? ` · Sector Focus: ${activeSector}` : ''}</p>
                 </div>
-                <button class="btn btn-primary btn-sm" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'LP report export queued for download.' }))">Generate LP Report</button>
+                <button class="btn btn-primary btn-sm" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'LP report export queued for download.' }))" style="background: #1c4b3d; border-color: #1c4b3d; color: #ffffff; font-weight: 600;">Generate LP Report</button>
             </div>
 
-            <!-- Fund Rollup Metrics Row -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; padding: 0 32px; margin-bottom: 24px;">
-                <div class="metric-card" style="border: 1px solid var(--inv-divider); padding: 16px; border-radius: 8px;">
-                    <div class="metric-label" style="font-size: 0.75rem; text-transform: uppercase;">Total Committed Capital</div>
-                    <div class="metric-value" style="font-size: 1.5rem; color: var(--inv-text-primary); font-weight: 700; margin-top: 4px;">${rollupStats.totalInvested}</div>
-                    <div class="text-xs text-muted" style="margin-top: 4px;">Across active segments</div>
+            <!-- 4-Card Fund Rollup Metrics Row -->
+            <div class="inv-portfolio-kpis">
+                <div class="metric-card" style="background: #ffffff; border: 1px solid var(--inv-divider); padding: 16px 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <div class="metric-label" style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Total Committed Capital</div>
+                    <div class="metric-value" style="font-size: 1.5rem; color: var(--inv-text-primary); font-weight: 700; margin: 4px 0;">${rollupStats.totalInvested}</div>
+                    <div class="text-xs text-muted">Across ${allHoldings.length} active holdings</div>
                 </div>
-                <div class="metric-card" style="border: 1px solid var(--inv-divider); padding: 16px; border-radius: 8px;">
-                    <div class="metric-label" style="font-size: 0.75rem; text-transform: uppercase;">Current NAV</div>
-                    <div class="metric-value" style="font-size: 1.5rem; color: var(--inv-accent); font-weight: 700; margin-top: 4px;">${rollupStats.currentValue}</div>
-                    <div class="text-xs text-success" style="color: var(--inv-success); margin-top: 4px;">+54% net appreciation</div>
+                <div class="metric-card" style="background: #ffffff; border: 1px solid var(--inv-divider); padding: 16px 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <div class="metric-label" style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Current NAV</div>
+                    <div class="metric-value" style="font-size: 1.5rem; color: #1c4b3d; font-weight: 700; margin: 4px 0;">${rollupStats.currentValue}</div>
+                    <div class="text-xs" style="color: #15803d; font-weight: 600;">+54% net appreciation</div>
                 </div>
-                <div class="metric-card" style="border: 1px solid var(--inv-divider); padding: 16px; border-radius: 8px;">
-                    <div class="metric-label" style="font-size: 0.75rem; text-transform: uppercase;">Average TVPI</div>
-                    <div class="metric-value" style="font-size: 1.5rem; color: var(--inv-success); font-weight: 700; margin-top: 4px;">${rollupStats.avgTvpi}</div>
-                    <div class="text-xs text-muted" style="margin-top: 4px;">LTM weighted average</div>
+                <div class="metric-card" style="background: #ffffff; border: 1px solid var(--inv-divider); padding: 16px 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <div class="metric-label" style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Average TVPI</div>
+                    <div class="metric-value" style="font-size: 1.5rem; color: #15803d; font-weight: 700; margin: 4px 0;">${rollupStats.avgTvpi}</div>
+                    <div class="text-xs text-muted">LTM weighted average</div>
                 </div>
-                <div class="metric-card" style="border: 1px solid var(--inv-divider); padding: 16px; border-radius: 8px;">
-                    <div class="metric-label" style="font-size: 0.75rem; text-transform: uppercase;">Fund Net IRR</div>
-                    <div class="metric-value" style="font-size: 1.5rem; color: var(--inv-text-primary); font-weight: 700; margin-top: 4px;">${rollupStats.netIrr}</div>
-                    <div class="text-xs text-muted" style="margin-top: 4px;">Institutional benchmark top-decile</div>
+                <div class="metric-card" style="background: #ffffff; border: 1px solid var(--inv-divider); padding: 16px 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <div class="metric-label" style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Fund Net IRR</div>
+                    <div class="metric-value" style="font-size: 1.5rem; color: var(--inv-text-primary); font-weight: 700; margin: 4px 0;">${rollupStats.netIrr}</div>
+                    <div class="text-xs text-muted">Top-decile institutional benchmark</div>
                 </div>
+            </div>
+
+            <!-- Sector Filter Pills -->
+            <div style="display: flex; gap: 8px; padding: 0 28px; margin-bottom: 18px; flex-wrap: wrap;">
+                ${sectors.map(sec => {
+                    const isSel = activeSector === sec;
+                    const count = sec === 'All' ? allHoldings.length : allHoldings.filter(d => d.sector === sec).length;
+                    return `<button type="button" class="btn btn-sm btn-outline portfolio-sector-pill" data-sector="${sec}" style="border-radius: 999px; padding: 5px 14px; font-size: 0.75rem; font-weight: ${isSel ? '700' : '500'}; background: ${isSel ? '#edf6f1' : '#ffffff'}; border-color: ${isSel ? '#1c4b3d' : 'var(--inv-divider)'}; color: ${isSel ? '#1c4b3d' : 'var(--inv-text-secondary)'};">${sec === 'All' ? 'All Sectors' : sec} (${count})</button>`;
+                }).join('')}
             </div>
 
             <!-- Holding Cards Grid -->
-            <div style="padding: 0 32px 32px 32px;">
-                <h3 class="font-semibold" style="font-size: 1rem; color: var(--inv-text-primary); margin-bottom: 16px;">Active Holdings Details</h3>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+            <div style="padding: 0 28px 24px;">
+                <h3 class="font-semibold" style="font-size: 0.98rem; color: var(--inv-text-primary); margin-bottom: 14px;">Active Holdings Details${activeSector !== 'All' ? ` — ${activeSector} Focus` : ''}</h3>
+                <div class="inv-portfolio-grid">
                     ${cardsHtml}
                 </div>
             </div>
+
+            <!-- Bottom Summary Strip -->
+            <div style="padding: 0 28px 32px;">
+                <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div style="font-size: 0.82rem; font-weight: 600; color: var(--inv-text-primary);">
+                        ${activeSector === 'All' ? 'Active Fund Holdings Summary' : `Other Active Holdings (${otherHoldings.map(h => h.name).join(' · ') || 'None'})`}
+                    </div>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        ${allHoldings.slice(0, 4).map(h => `<span style="width: 26px; height: 26px; border-radius: 6px; background: #1c4b3d; color: #ffffff; font-size: 0.64rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;" title="${h.name}">${(h.name || 'CO').slice(0, 2).toUpperCase()}</span>`).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
         `;
     }
 
