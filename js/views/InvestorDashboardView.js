@@ -2490,6 +2490,7 @@ export default class InvestorDashboardView extends AbstractView {
         ];
         const riskAlerts = allRiskAlerts.filter(a => activeSector === 'All' || a.sector === activeSector);
 
+        return `
                         <!-- Primary Info & Header -->
                         <div style="margin-bottom: 16px; padding: 0 28px;">
                             <div class="view-header" style="position: relative; background: transparent; border-bottom: 1px solid var(--inv-divider); padding: 20px 196px 16px 0; margin-bottom: 14px;">
