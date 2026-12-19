@@ -460,8 +460,11 @@ export default class InvestorDashboardView extends AbstractView {
                 @media (max-width: 640px) { .inv-meetings-workspace { padding: 18px 16px 32px; } }
                 .inv-portfolio-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 0 28px; margin-bottom: 20px; }
                 .inv-portfolio-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-                @media (max-width: 1200px) { .inv-portfolio-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inv-portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-                @media (max-width: 640px) { .inv-portfolio-kpis { grid-template-columns: minmax(0, 1fr); padding: 0 16px; } .inv-portfolio-grid { grid-template-columns: minmax(0, 1fr); } }
+                .inv-insights-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0 28px; margin-bottom: 20px; }
+                .inv-insights-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 0 28px 32px; align-items: start; }
+                .inv-sector-alloc-row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 20px; align-items: center; }
+                @media (max-width: 1200px) { .inv-portfolio-kpis, .inv-insights-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inv-portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inv-insights-grid { grid-template-columns: minmax(0, 1fr); } }
+                @media (max-width: 640px) { .inv-portfolio-kpis, .inv-insights-kpis { grid-template-columns: minmax(0, 1fr); padding: 0 16px; } .inv-portfolio-grid { grid-template-columns: minmax(0, 1fr); } .inv-insights-grid { padding: 0 16px 24px; } .inv-sector-alloc-row { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
                 .inv-kanban-4col { display: grid; grid-template-columns: repeat(4, minmax(175px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px; }
                 @media (max-width: 1180px) { .inv-pipeline-grid { grid-template-columns: minmax(0, 1fr); } }
                 @media (max-width: 640px) { .inv-pipeline-grid { padding: 16px; } .inv-kanban-4col { grid-template-columns: minmax(0, 1fr); } }
@@ -2839,107 +2842,187 @@ export default class InvestorDashboardView extends AbstractView {
         const activePct = Math.round(((activeCount + 80) / 342) * 100);
         const diligencePct = Math.round(((diligenceCount + 14) / 342) * 100);
 
+        const funnelRows = [
+            { label: 'Sourced / Discovery', sub: '342 Deals', width: 100, conv: '100%', color: '#1c4b3d' },
+            { label: 'Active Pipeline', sub: `${activeCount + 80} Deals`, width: Math.max(24, activePct * 2.2), conv: `${activePct}%`, color: '#245c4b' },
+            { label: 'Diligence & VDR', sub: `${diligenceCount + 14} Deals`, width: 32, conv: `${diligencePct}%`, color: '#2e6b59' },
+            { label: 'Term Sheets Issued', sub: '12 Deals', width: 22, conv: '85.7%', color: '#3b826d' },
+            { label: 'Closed Won', sub: '4 Deals', width: 12, conv: '1.17%', color: '#16a34a' }
+        ];
+
+        const velocityRows = [
+            { stage: 'Match → Request Intro', days: '4.2 days', pct: 84, color: '#1c4b3d', target: 'Target: <5.0d · Peer: 6.1d' },
+            { stage: 'Intro → Diligence Unlock', days: '8.5 days', pct: 85, color: '#16a34a', target: 'Target: <10.0d · Peer: 9.8d' },
+            { stage: 'Diligence → Term Sheet', days: '15.2 days', pct: 95, color: '#d97706', target: 'Target: <14.0d · Peer: 18.4d' },
+            { stage: 'Term Sheet → Close', days: '12.0 days', pct: 80, color: '#2e6b59', target: 'Target: <15.0d · Peer: 14.5d' }
+        ];
+
         return `
-            <div class="view-header"><h1 style="font-size: 1.5rem; font-weight: 600;">Insights & Analytics</h1></div>
-            <div class="insights-grid">
-                <!-- Funnel -->
-                <div class="chart-card">
-                    <h3 class="font-semibold mb-6">Pipeline Conversion (LTM)</h3>
-                    <div class="funnel-bar">
-                        <div class="funnel-fill" style="width: 100%;"></div>
-                        <div class="funnel-text">Discovery / Sourced (342)</div>
-                        <div class="funnel-label">100%</div>
-                    </div>
-                    <div class="funnel-bar">
-                        <div class="funnel-fill" style="width: ${activePct}%;"></div>
-                        <div class="funnel-text">Active Pipeline (${activeCount + 80})</div>
-                        <div class="funnel-label">${activePct}%</div>
-                    </div>
-                    <div class="funnel-bar">
-                        <div class="funnel-fill" style="width: ${diligencePct}%;"></div>
-                        <div class="funnel-text">Diligence & VDR (${diligenceCount + 14})</div>
-                        <div class="funnel-label">${diligencePct}%</div>
-                    </div>
-                    <div class="funnel-bar">
-                        <div class="funnel-fill" style="width: 3.5%;"></div>
-                        <div class="funnel-text">Term Sheets Issued (12)</div>
-                        <div class="funnel-label">3.5%</div>
-                    </div>
-                    <div class="funnel-bar">
-                        <div class="funnel-fill" style="width: 1.1%;"></div>
-                        <div class="funnel-text">Closed Won (4)</div>
-                        <div class="funnel-label">1.1%</div>
-                    </div>
-                </div>
-                
-                <!-- Decision Velocity KPIs -->
-                <div class="chart-card flex flex-col justify-between">
-                    <h3 class="font-semibold mb-4 w-full">Decision Velocity</h3>
-                    <div style="display:flex; flex-direction:column; gap:16px; flex:1; justify-content:center;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--inv-divider); padding-bottom: 8px;">
-                            <span class="text-sm text-muted">Match to Request Intro</span>
-                            <span style="font-weight:600; color:var(--inv-text-primary);">4.2 days</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--inv-divider); padding-bottom: 8px;">
-                            <span class="text-sm text-muted">Intro to Diligence Unlock</span>
-                            <span style="font-weight:600; color:var(--inv-text-primary);">8.5 days</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--inv-divider); padding-bottom: 8px;">
-                            <span class="text-sm text-muted">Diligence to Term Sheet</span>
-                            <span style="font-weight:600; color:var(--inv-warning);">15.2 days</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom: 4px;">
-                            <span class="text-sm text-muted">Average Decision Span</span>
-                            <span style="font-weight:600; color:var(--inv-premium);">27.9 days</span>
-                        </div>
-                    </div>
-                    <div class="text-xs text-muted" style="border-top:1px solid var(--inv-divider); padding-top:12px; margin-top:12px;">
-                        ${this.getIcon('WARNING')} Decision velocity is 4.1 days faster than industry average.
-                    </div>
+            <div class="view-header" style="margin-bottom: 16px; padding-bottom: 16px;">
+                <div>
+                    <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--inv-text-primary); margin: 0;">Insights &amp; Analytics</h1>
+                    <p class="text-sm text-muted mt-1" style="margin: 4px 0 0 0;">Portfolio funnel metrics, decision velocity, sector allocation, and sourcing momentum.</p>
                 </div>
             </div>
 
-            <div style="padding: 0 32px 32px 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
-                <!-- Conic Sector -->
-                <div class="chart-card flex flex-col items-center justify-center">
-                    <h3 class="font-semibold mb-6 align-self-start w-full">Sector Distribution</h3>
-                    <div class="donut-chart">
-                        <div class="donut-hole">
-                            <span class="font-semibold text-lg">342</span>
-                            <span class="text-xs text-muted">Total Deals</span>
+            <!-- Controls Bar -->
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 28px; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <select style="padding: 6px 12px; border: 1px solid var(--inv-divider); border-radius: 8px; background: #ffffff; color: var(--inv-text-primary); font-size: 0.78rem; font-weight: 600;">
+                        <option>LTM (Last 12 Months)</option>
+                        <option>Last 6 Months</option>
+                        <option>Quarter to Date</option>
+                    </select>
+                    <span style="background: #edf6f1; border: 1px solid rgba(28,75,61,0.18); color: #1c4b3d; padding: 5px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;">✓ Compared to Top-Decile VC Benchmark</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'Analytics report export queued.' }))" style="background: #ffffff; font-size: 0.74rem;">⬇ Export Analytics PDF/CSV</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'Analytics metrics refreshed.' }))" style="background: #ffffff; font-size: 0.74rem;">↻ Refresh Data</button>
+                </div>
+            </div>
+
+            <!-- 4-Card KPI Strip -->
+            <div class="inv-insights-kpis">
+                <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--inv-text-secondary);">Conversion Rate (Sourced → Closed)</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--inv-text-primary); margin: 6px 0 4px;">1.17%</div>
+                    <div style="font-size: 0.72rem; color: #15803d; font-weight: 600;">+0.2% vs. peer benchmark</div>
+                </div>
+                <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                        <span style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--inv-text-secondary);">Avg. Decision Velocity</span>
+                        <span style="font-size: 0.64rem; font-weight: 700; background: #edf6f1; color: #1c4b3d; padding: 2px 7px; border-radius: 999px;">-12% cycle time</span>
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #1c4b3d; margin: 6px 0 4px;">27.9 Days</div>
+                    <div style="font-size: 0.72rem; color: var(--inv-text-secondary);">4.1 days faster than industry avg</div>
+                </div>
+                <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--inv-text-secondary);">Total Active Pipeline Value</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--inv-text-primary); margin: 6px 0 4px;">$42.50M</div>
+                    <div style="font-size: 0.72rem; color: #15803d; font-weight: 600;">Across ${activeCount + 80} active deals · +18% QoQ</div>
+                </div>
+                <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--inv-text-secondary);">Term Sheet Win Rate</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--inv-text-primary); margin: 6px 0 4px;">33.3%</div>
+                    <div style="font-size: 0.72rem; color: var(--inv-text-secondary);">4 of 12 issued closed won · +5% YoY</div>
+                </div>
+            </div>
+
+            <!-- 2-Column Main Analytics Grid -->
+            <div class="inv-insights-grid">
+                <!-- LEFT COLUMN: Funnel + Sector Distribution -->
+                <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+                    <!-- Funnel -->
+                    <div class="chart-card" style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <h3 class="font-semibold" style="font-size: 0.98rem; margin: 0;">Pipeline Conversion Funnel (LTM)</h3>
+                            <span class="text-xs text-muted">Stage Conversion</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            ${funnelRows.map(r => `
+                                <div style="display: grid; grid-template-columns: 125px minmax(0, 1fr) 48px; gap: 10px; align-items: center;">
+                                    <div>
+                                        <div style="font-size: 0.76rem; font-weight: 600; color: var(--inv-text-primary);">${r.label}</div>
+                                        <div style="font-size: 0.68rem; color: var(--inv-text-secondary);">${r.sub}</div>
+                                    </div>
+                                    <div style="display: flex; justify-content: center;">
+                                        <div style="width: ${r.width}%; height: 26px; background: ${r.color}; border-radius: 6px; transition: width 0.3s;"></div>
+                                    </div>
+                                    <div style="text-align: right; font-size: 0.78rem; font-weight: 700; color: var(--inv-text-primary);">${r.conv}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div style="text-align: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--inv-divider);">
+                            <button type="button" class="btn btn-outline btn-xs" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'Stage drop-off breakdown opened.' }))" style="font-size: 0.72rem; background: #ffffff;">View Drop-off Analysis</button>
                         </div>
                     </div>
-                    <div class="mt-6 w-full text-sm">
-                        <div class="flex justify-between mb-2"><span style="color: var(--inv-accent);">■ FinTech</span> <span>45%</span></div>
-                        <div class="flex justify-between mb-2"><span style="color: var(--inv-premium);">■ SaaS</span> <span>30%</span></div>
-                        <div class="flex justify-between mb-2"><span style="color: var(--inv-warning);">■ DeepTech</span> <span>15%</span></div>
-                        <div class="flex justify-between mb-2"><span style="color: var(--inv-surface-2);">■ Other</span> <span>10%</span></div>
+
+                    <!-- Sector Distribution & Allocation -->
+                    <div class="chart-card" style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <h3 class="font-semibold mb-4" style="font-size: 0.98rem; margin-top: 0;">Sector Distribution &amp; Allocation</h3>
+                        <div class="inv-sector-alloc-row">
+                            <div class="donut-chart" style="width: 150px; height: 150px; margin: 0 auto;">
+                                <div class="donut-hole" style="width: 96px; height: 96px;">
+                                    <span class="font-semibold" style="font-size: 1.05rem;">342</span>
+                                    <span class="text-xs text-muted" style="font-size: 0.65rem;">$42.5M Value</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.78rem;">
+                                <div style="display: flex; justify-content: space-between;"><span><span style="color: #1c4b3d;">■</span> <strong>FinTech</strong></span><span>45% ($19.1M)</span></div>
+                                <div style="display: flex; justify-content: space-between;"><span><span style="color: #2e6b59;">■</span> <strong>SaaS</strong></span><span>30% ($12.8M)</span></div>
+                                <div style="display: flex; justify-content: space-between;"><span><span style="color: #d97706;">■</span> <strong>DeepTech</strong></span><span>15% ($6.4M)</span></div>
+                                <div style="display: flex; justify-content: space-between;"><span><span style="color: #0369a1;">■</span> <strong>HealthTech</strong></span><span>7% ($3.0M)</span></div>
+                                <div style="display: flex; justify-content: space-between;"><span><span style="color: #94a3b8;">■</span> <strong>Other</strong></span><span>3% ($1.2M)</span></div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--inv-divider); font-size: 0.74rem; color: var(--inv-text-secondary);">
+                            Concentration Index: <strong style="color: #15803d;">Well Diversified</strong>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Deal pipeline activity spark bar -->
-                <div class="chart-card">
-                    <h3 class="font-semibold mb-6">Pipeline Activity (Daily)</h3>
-                    <div class="flex" style="position: relative; height: 180px;">
-                        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 30px; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: 0.75rem; color: var(--inv-text-secondary); padding-right: 8px; border-right: 1px solid var(--inv-divider); pb-6">
-                            <span>25</span><span>12</span><span style="margin-bottom: 24px;">0</span>
+                <!-- RIGHT COLUMN: Decision Velocity Breakdown + Momentum + Strategic Insights -->
+                <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+                    <!-- Decision Velocity Breakdown -->
+                    <div class="chart-card" style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <h3 class="font-semibold mb-4" style="font-size: 0.98rem; margin-top: 0;">Decision Velocity Breakdown</h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            ${velocityRows.map(v => `
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; margin-bottom: 4px;">
+                                        <span style="font-weight: 600; color: var(--inv-text-primary);">${v.stage}</span>
+                                        <span style="font-weight: 700; color: ${v.color};">${v.days}</span>
+                                    </div>
+                                    <div style="height: 6px; background: #edf3f0; border-radius: 999px; overflow: hidden; margin-bottom: 3px;">
+                                        <div style="width: ${v.pct}%; height: 100%; background: ${v.color}; border-radius: 999px;"></div>
+                                    </div>
+                                    <div style="font-size: 0.66rem; color: var(--inv-text-secondary);">${v.target}</div>
+                                </div>
+                            `).join('')}
                         </div>
-                        <div style="display: flex; align-items: flex-end; gap: 16px; margin-left: 40px; flex: 1; height: 156px; border-bottom: 1px solid var(--inv-divider); padding-bottom: 0;">
-                            <div style="flex: 1; background: var(--inv-accent); height: 40%; border-radius: 4px 4px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; color: #fff; font-size: 0.75rem; font-weight: bold;">10</div>
-                            <div style="flex: 1; background: var(--inv-accent); height: 60%; border-radius: 4px 4px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; color: #fff; font-size: 0.75rem; font-weight: bold;">15</div>
-                            <div style="flex: 1; background: var(--inv-accent); height: 35%; border-radius: 4px 4px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; color: #fff; font-size: 0.75rem; font-weight: bold;">8</div>
-                            <div style="flex: 1; background: var(--inv-accent); height: 75%; border-radius: 4px 4px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; color: #fff; font-size: 0.75rem; font-weight: bold;">18</div>
-                            <div style="flex: 1; background: var(--inv-accent); height: 90%; border-radius: 4px 4px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; color: #fff; font-size: 0.75rem; font-weight: bold;">22</div>
-                            <div style="flex: 1; background: var(--inv-premium); height: 100%; border-radius: 4px 4px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; color: #fff; font-size: 0.75rem; font-weight: bold;">25</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--inv-divider); padding-top: 12px; margin-top: 14px; font-size: 0.8rem;">
+                            <span style="font-weight: 700;">Total Decision Span</span>
+                            <span><strong style="color: #1c4b3d;">27.9 days</strong> <span class="text-xs text-muted">(4.1d faster)</span></span>
                         </div>
                     </div>
-                    <div class="flex justify-between text-xs text-muted mt-2" style="margin-left: 40px;">
-                        <span style="flex: 1; text-align: center;">Mon</span>
-                        <span style="flex: 1; text-align: center;">Tue</span>
-                        <span style="flex: 1; text-align: center;">Wed</span>
-                        <span style="flex: 1; text-align: center;">Thu</span>
-                        <span style="flex: 1; text-align: center;">Fri</span>
-                        <span style="flex: 1; text-align: center;">Sat</span>
+
+                    <!-- Pipeline Activity & Sourcing Momentum -->
+                    <div class="chart-card" style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                            <h3 class="font-semibold" style="font-size: 0.98rem; margin: 0;">Pipeline Activity &amp; Sourcing Momentum</h3>
+                            <span style="font-size: 0.68rem; background: #edf6f1; color: #1c4b3d; padding: 3px 8px; border-radius: 6px; font-weight: 600;">Peak: Fri (22) &amp; Sat (25)</span>
+                        </div>
+                        <div class="flex" style="position: relative; height: 168px;">
+                            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 28px; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: 0.72rem; color: var(--inv-text-secondary); padding-right: 6px; border-right: 1px solid var(--inv-divider);">
+                                <span>25</span><span>12</span><span style="margin-bottom: 18px;">0</span>
+                            </div>
+                            <div style="display: flex; align-items: flex-end; gap: 14px; margin-left: 38px; flex: 1; height: 146px; border-bottom: 1px solid var(--inv-divider);">
+                                <div style="flex: 1; background: #1c4b3d; height: 40%; border-radius: 6px 6px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 6px; color: #fff; font-size: 0.72rem; font-weight: 700;">10</div>
+                                <div style="flex: 1; background: #1c4b3d; height: 60%; border-radius: 6px 6px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 6px; color: #fff; font-size: 0.72rem; font-weight: 700;">15</div>
+                                <div style="flex: 1; background: #2e6b59; height: 34%; border-radius: 6px 6px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 6px; color: #fff; font-size: 0.72rem; font-weight: 700;">8</div>
+                                <div style="flex: 1; background: #1c4b3d; height: 72%; border-radius: 6px 6px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 6px; color: #fff; font-size: 0.72rem; font-weight: 700;">18</div>
+                                <div style="flex: 1; background: #1c4b3d; height: 88%; border-radius: 6px 6px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 6px; color: #fff; font-size: 0.72rem; font-weight: 700;">22</div>
+                                <div style="flex: 1; background: #14372d; height: 100%; border-radius: 6px 6px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 6px; color: #fff; font-size: 0.72rem; font-weight: 700;">25</div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-xs text-muted mt-2" style="margin-left: 38px;">
+                            <span style="flex: 1; text-align: center;">Mon</span>
+                            <span style="flex: 1; text-align: center;">Tue</span>
+                            <span style="flex: 1; text-align: center;">Wed</span>
+                            <span style="flex: 1; text-align: center;">Thu</span>
+                            <span style="flex: 1; text-align: center;">Fri</span>
+                            <span style="flex: 1; text-align: center;">Sat</span>
+                        </div>
+                    </div>
+
+                    <!-- Strategic Insights Card -->
+                    <div style="background: #fef9ec; border: 1px solid #f5dfa6; border-radius: 12px; padding: 16px 18px; font-size: 0.76rem; color: #784b06; line-height: 1.55;">
+                        <div style="font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">💡 Strategic Insights</div>
+                        <ul style="margin: 0; padding-left: 18px;">
+                            <li>Diligence velocity improved by <strong>1.8 days</strong> following VDR checklist automation.</li>
+                            <li><strong>DeepTech</strong> deals show 24% higher progression rate to diligence.</li>
+                            <li><strong>Attention:</strong> Legal review currently averages +2.4 days over SLA.</li>
+                        </ul>
                     </div>
                 </div>
             </div>
