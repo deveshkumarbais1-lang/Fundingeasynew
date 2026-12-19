@@ -67,11 +67,34 @@ export default class extends AbstractView {
             coordFilterSla: 'All',
             selectedCoordinationId: null,
             dealsQueue: [
-                { id: 'DL-001', startup: 'SynthOS', sector: 'AI/ML', targetRaise: 3000000, committed: 1200000, status: 'Live', date: 'May 10', deadline: 'Jul 10', minTicket: 10000,
-                  commitments: [{ investor: 'Sarah Lee', amount: 500000, date: 'May 12' }, { investor: 'Fund X', amount: 700000, date: 'May 15' }] },
-                { id: 'DL-002', startup: 'Quantum Edge', sector: 'FinTech', targetRaise: 5000000, committed: 5000000, status: 'Closing', date: 'Apr 5', deadline: 'Jun 5', minTicket: 50000,
-                  commitments: [{ investor: 'Global Ventures', amount: 3000000, date: 'Apr 20' }, { investor: 'Angel Syndicate', amount: 2000000, date: 'May 1' }] }
+                { id: 'DL-001', startup: 'SynthOS', sector: 'AI/ML', round: 'Seed', targetRaise: 3000000, committed: 1200000, status: 'Live', statusLabel: 'LIVE SYNDICATE', date: 'May 10, 2026', deadline: 'Jul 10, 2026 (21 days remaining)', timeLeft: '21d left', minTicket: 10000, securityType: 'Convertible Note (6% Cap, 20% Disc.)', spvEntity: 'FE SynthOS SPV, LLC',
+                  commitments: [
+                      { investor: 'Peak Ventures', type: 'Institutional', amount: 500000, status: 'Verified / Funded', date: 'Jun 14, 14:30' },
+                      { investor: 'Sarah Sterling', type: 'Family Office', amount: 150000, status: 'Escrow Pending', date: 'Jun 18, 11:15' },
+                      { investor: 'Alex Wong', type: 'Angel', amount: 25000, status: 'Signed & Settled', date: 'Jun 19, 09:04' },
+                      { investor: 'Global Fund II', type: 'Institutional', amount: 200000, status: 'Soft Committed', date: 'Jun 19, 15:12' }
+                  ] },
+                { id: 'DL-002', startup: 'Quantum Edge', sector: 'Quantum', round: 'Series A', targetRaise: 5000000, committed: 5000000, status: 'Closing', statusLabel: 'CLOSING DOCS', date: 'Apr 5, 2026', deadline: 'Jun 5, 2026 (2 days remaining)', timeLeft: '2d left', minTicket: 50000, securityType: 'Preferred Equity (Series A)', spvEntity: 'FE Quantum SPV, LLC',
+                  commitments: [
+                      { investor: 'Global Ventures', type: 'Institutional', amount: 3000000, status: 'Verified / Funded', date: 'Apr 20, 10:10' },
+                      { investor: 'Angel Syndicate', type: 'Syndicate', amount: 2000000, status: 'Signed & Settled', date: 'May 1, 16:45' }
+                  ] },
+                { id: 'DL-003', startup: 'Aeris', sector: 'ClimateTech', round: 'Seed', targetRaise: 2500000, committed: 1800000, status: 'Live', statusLabel: 'LIVE SYNDICATE', date: 'May 18, 2026', deadline: 'Jul 1, 2026 (12 days remaining)', timeLeft: '12d left', minTicket: 25000, securityType: 'SAFE (Post-Money)', spvEntity: 'FE Aeris SPV, LLC',
+                  commitments: [
+                      { investor: 'Smith Ventures', type: 'Institutional', amount: 1000000, status: 'Verified / Funded', date: 'May 25, 11:30' },
+                      { investor: 'Green Angels', type: 'Angel', amount: 800000, status: 'Signed & Settled', date: 'Jun 2, 09:15' }
+                  ] },
+                { id: 'DL-004', startup: 'Nova Health', sector: 'HealthTech', round: 'Series A', targetRaise: 4000000, committed: 3850000, status: 'Closing', statusLabel: 'ESCROW REVIEW', date: 'Apr 22, 2026', deadline: 'Jun 24, 2026 (5 days remaining)', timeLeft: '5d left', minTicket: 50000, securityType: 'Preferred Equity', spvEntity: 'FE Nova SPV, LLC',
+                  commitments: [
+                      { investor: 'Peak Ventures', type: 'Institutional', amount: 2500000, status: 'Verified / Funded', date: 'May 10, 14:00' },
+                      { investor: 'Apex Health Fund', type: 'Family Office', amount: 1350000, status: 'Escrow Pending', date: 'Jun 15, 17:20' }
+                  ] }
             ],
+            dealsActiveTab: 'all',
+            dealsFilterStage: 'All',
+            dealsFilterAmount: 'All',
+            dealsFilterTarget: 'All',
+            dealsFilterInvestorType: 'All',
             selectedDealId: null,
             notificationsQueue: [
                 { id: 'n1', type: 'kyc', title: 'KYC Escalation Required', desc: 'John Doe identity verification failed Plaid check.', time: '2 hours ago', read: false, category: 'KYC Alert' },
@@ -2938,249 +2961,446 @@ export default class extends AbstractView {
     }
 
     getDealsHtml() {
-        let sidePanel = '';
-        if (this.state.selectedDealId) {
-            const deal = this.state.dealsQueue.find(d => d.id === this.state.selectedDealId);
-            if (deal) {
-                const percent = Math.min(100, Math.floor((deal.committed / deal.targetRaise) * 100));
-                
-                const commitRows = deal.commitments.length === 0 ? 
-                    `<tr><td colspan="3" style="text-align:center; color:var(--adm-text-muted); padding:24px;">No commitments yet.</td></tr>` :
-                    deal.commitments.map(c => `
-                        <tr>
-                            <td>${c.investor}</td>
-                            <td style="font-weight:600;">$${c.amount.toLocaleString()}</td>
-                            <td style="color:var(--adm-text-muted);">${c.date}</td>
-                        </tr>
-                    `).join('');
+        const deals = this.state.dealsQueue || [];
+        const total = deals.length;
+        const liveCount = deals.filter(d => d.status === 'Live').length;
+        const closingCount = deals.filter(d => d.status === 'Closing').length;
+        const fundedCount = deals.filter(d => d.status === 'Funded').length;
+        const totalCommitted = deals.reduce((sum, d) => sum + (d.committed || 0), 0);
+        const totalTarget = deals.reduce((sum, d) => sum + (d.targetRaise || 0), 0);
+        const overallPct = totalTarget > 0 ? ((totalCommitted / totalTarget) * 100).toFixed(1) : '0.0';
 
-                sidePanel = `
-                    <div class="adm-card" style="display: flex; flex-direction: column; min-height: 280px; max-height: calc(100vh - 180px); overflow-y: auto;">
-                        <div style="padding: 24px; border-bottom: 1px solid var(--adm-border); display: flex; justify-content: space-between; align-items: flex-start;">
-                            <div>
-                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                                    <span class="adm-badge" style="background:#1e293b; color:#fff;">${deal.id}</span>
-                                    <span class="adm-badge" style="background:var(--success-soft); color:#7bc08f; border:1px solid var(--success-soft);">${deal.status}</span>
-                                </div>
-                                <div style="color: var(--adm-text-muted); font-size: 0.875rem;">Started: ${deal.date}</div>
+        const activeTab = this.state.dealsActiveTab || 'all';
+        const filterStage = this.state.dealsFilterStage || 'All';
+        const filterAmount = this.state.dealsFilterAmount || 'All';
+        const filterTarget = this.state.dealsFilterTarget || 'All';
+        const filterInvestorType = this.state.dealsFilterInvestorType || 'All';
+
+        const filteredDeals = deals.filter(d => {
+            if (activeTab === 'syndication' && d.status !== 'Live') return false;
+            if (activeTab === 'closing' && d.status !== 'Closing') return false;
+            if (activeTab === 'completed' && d.status !== 'Funded') return false;
+
+            if (filterStage !== 'All' && d.status !== filterStage) return false;
+            if (filterTarget !== 'All' && (d.round || 'Seed') !== filterTarget) return false;
+            if (filterAmount === '<2M' && d.targetRaise >= 2000000) return false;
+            if (filterAmount === '2M-4M' && (d.targetRaise < 2000000 || d.targetRaise > 4000000)) return false;
+            if (filterAmount === '4M+' && d.targetRaise <= 4000000) return false;
+            if (filterInvestorType !== 'All' && !(d.commitments || []).some(c => c.type === filterInvestorType)) return false;
+            return true;
+        });
+
+        const fmtMillions = (n) => `$${(n / 1000000).toFixed(2)}M`;
+
+        const getDealStatusPill = (d) => {
+            const label = d.statusLabel || (d.status === 'Live' ? 'LIVE SYNDICATE' : d.status === 'Closing' ? 'CLOSING DOCS' : 'FUNDED');
+            if (label.includes('ESCROW')) return 'background:#ede9fe; color:#5b21b6; border:1px solid #ddd6fe;';
+            if (d.status === 'Closing') return 'background:#fef3c7; color:#b45309; border:1px solid #fde68a;';
+            if (d.status === 'Funded') return 'background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;';
+            return 'background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;';
+        };
+
+        const tbody = filteredDeals.length === 0
+            ? `<tr><td colspan="5" style="text-align:center; color:var(--adm-text-muted); padding:48px;">No deals match the active filters.</td></tr>`
+            : filteredDeals.map(d => {
+                const isSelected = this.state.selectedDealId === d.id;
+                const pct = d.targetRaise > 0 ? Math.min(100, Math.round((d.committed / d.targetRaise) * 100)) : 0;
+                return `
+                    <tr data-deal-id="${d.id}" style="${isSelected ? 'background:#edf5f0;' : ''} cursor:pointer;" tabindex="0" role="row">
+                        <td onclick="event.stopPropagation()"><input type="checkbox" class="deal-row-check" data-check-deal="${d.id}" aria-label="Select ${d.id}" ${isSelected ? 'checked' : ''}></td>
+                        <td>
+                            <div style="font-weight:700; color:var(--adm-text); font-size:13px;">${d.id} · ${d.startup}</div>
+                            <div style="font-size:11px; color:var(--adm-text-muted);">${d.sector}</div>
+                            <div style="font-size:11px; color:var(--adm-text-muted);">${d.round || 'Seed'} · $${d.targetRaise.toLocaleString()}</div>
+                        </td>
+                        <td>
+                            <div style="font-size:12.5px; font-weight:700; color:var(--adm-text); margin-bottom:5px;">${pct}% (${fmtMillions(d.committed)})</div>
+                            <div style="width:92px; height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                                <div style="width:${pct}%; height:100%; background:#1c4b3d;"></div>
+                            </div>
+                        </td>
+                        <td><span class="adm-badge" style="${getDealStatusPill(d)} font-size:10px; letter-spacing:0.3px;">${d.statusLabel || d.status.toUpperCase()}</span></td>
+                        <td style="font-size:12px; color:var(--adm-text-muted); white-space:nowrap;">${d.timeLeft || 'Active'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+        // IMPORTANT: Deal Intelligence inspector ONLY opens when a deal row is clicked (selectedDealId !== null)
+        let inspectorHtml = '';
+        const selectedDeal = this.state.selectedDealId ? deals.find(d => d.id === this.state.selectedDealId) : null;
+        if (selectedDeal) {
+            const pct = selectedDeal.targetRaise > 0 ? Math.min(100, Math.round((selectedDeal.committed / selectedDeal.targetRaise) * 100)) : 0;
+            const stages = ['Identified', 'Due Diligence', 'Term Sheet', 'SPV Created', `Active · ${pct}%`, 'Closing', 'Funded'];
+            let activeIdx = 4;
+            if (selectedDeal.status === 'Closing') activeIdx = 5;
+            if (selectedDeal.status === 'Funded') activeIdx = 6;
+
+            const commitRows = (selectedDeal.commitments || []).length === 0
+                ? `<tr><td colspan="5" style="text-align:center; color:var(--adm-text-muted); padding:20px;">No commitments yet.</td></tr>`
+                : selectedDeal.commitments.map(c => {
+                    const st = c.status || 'Verified / Funded';
+                    const stColor = st.includes('Verified') || st.includes('Signed') ? '#15803d' : st.includes('Pending') ? '#b45309' : '#4338ca';
+                    return `
+                        <tr>
+                            <td style="font-weight:600; color:var(--adm-text); font-size:12px;">${c.investor}</td>
+                            <td style="font-size:11.5px; color:var(--adm-text-muted);">${c.type || 'Institutional'}</td>
+                            <td style="font-weight:700; color:var(--adm-text); font-size:12px;">$${c.amount.toLocaleString()}</td>
+                            <td style="font-size:11px; font-weight:600; color:${stColor};">${st}</td>
+                            <td style="font-size:11px; color:var(--adm-text-muted); white-space:nowrap;">${c.date}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+            inspectorHtml = `
+                <aside class="adm-card" id="dealIntelligenceInspector" style="padding:20px; display:flex; flex-direction:column; gap:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--adm-border); padding-bottom:12px; gap:8px;">
+                        <div>
+                            <h3 style="font-size:15px; font-weight:700; margin:0; color:var(--adm-text);">Deal Intelligence: ${selectedDeal.id} · ${selectedDeal.startup}</h3>
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:5px;">
+                                <span style="font-size:12px; color:var(--adm-text-muted);">${selectedDeal.sector} · ${selectedDeal.round || 'Seed'}</span>
+                                <span class="adm-badge" style="${getDealStatusPill(selectedDeal)} font-size:10px;">${selectedDeal.statusLabel || selectedDeal.status.toUpperCase()}</span>
+                                <span style="font-size:11.5px; color:var(--adm-text-muted);">Started: ${selectedDeal.date}</span>
                             </div>
                         </div>
-                        <div style="padding: 24px; flex: 1;">
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Deal Pipeline</h4>
-                            ${(() => {
-                                const dealStages = ['Identified', 'DD', 'Term Sheet', 'SPV', 'Closing', 'Funded'];
-                                let dealStageIdx = 0;
-                                if (deal.status === 'Live') dealStageIdx = 2;
-                                if (deal.status === 'Closing') dealStageIdx = 4;
-                                if (deal.status === 'Funded') dealStageIdx = 5;
-                                return `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; position: relative;">
-                                    <div style="position: absolute; top: 12px; left: 8%; right: 8%; height: 2px; background: var(--adm-border); z-index: 1;"></div>
-                                    ${dealStages.map((s, idx) => `
-                                        <div style="display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; width: ${100/dealStages.length}%;">
-                                            <div style="width: 24px; height: 24px; border-radius: 50%; background: ${idx <= dealStageIdx ? 'var(--adm-accent)' : 'var(--adm-surface)'}; border: 2px solid ${idx <= dealStageIdx ? 'var(--adm-accent)' : 'var(--adm-border)'}; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.65rem; font-weight: bold; margin-bottom: 8px;">
-                                                ${idx < dealStageIdx ? '✓' : (idx === dealStageIdx ? '●' : '')}
-                                            </div>
-                                            <div style="font-size: 0.65rem; font-weight: 500; color: ${idx <= dealStageIdx ? 'var(--adm-text)' : 'var(--adm-text-muted)'}; text-align: center;">${s}</div>
-                                        </div>
-                                    `).join('')}
-                                </div>`;
-                            })()}
+                        <button type="button" id="closeDealPanelBtn" style="border:1px solid var(--adm-border); background:var(--adm-bg); width:28px; height:28px; border-radius:6px; font-size:14px; color:var(--adm-text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;" aria-label="Close deal intelligence">✕</button>
+                    </div>
 
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Funding Progress</h4>
-                            <div style="background: var(--bg-surface-2); padding: 24px; border-radius: 8px; border: 1px solid var(--adm-border); margin-bottom: 24px;">
-                                <div style="display:flex; justify-content:space-between; margin-bottom:12px; align-items:flex-end;">
-                                    <div>
-                                        <div style="font-size: 2rem; font-weight: 600; line-height:1; color: var(--adm-primary);">$${deal.committed.toLocaleString()}</div>
-                                        <div style="font-size: 0.875rem; color: var(--adm-text-muted); margin-top:4px;">committed of $${deal.targetRaise.toLocaleString()} target</div>
-                                    </div>
-                                    <div style="font-size: 1.25rem; font-weight: 600; color: var(--adm-success);">${percent}%</div>
+                    <!-- Pipeline Stepper -->
+                    <div style="display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; text-align:center; position:relative; padding:4px 0;">
+                        ${stages.map((s, idx) => `
+                            <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                                <div style="width:20px; height:20px; border-radius:50%; background:${idx <= activeIdx ? '#1c4b3d' : '#fff'}; border:2px solid ${idx <= activeIdx ? '#1c4b3d' : 'var(--adm-border)'}; color:#fff; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center;">
+                                    ${idx < activeIdx ? '✓' : (idx === activeIdx ? '●' : '')}
                                 </div>
-                                <div style="width: 100%; height: 8px; background: var(--adm-border); border-radius: 4px; overflow:hidden;">
-                                    <div style="height: 100%; width: ${percent}%; background: var(--adm-success); border-radius: 4px;"></div>
-                                </div>
+                                <div style="font-size:9.5px; line-height:1.2; font-weight:${idx <= activeIdx ? '600' : '400'}; color:${idx <= activeIdx ? 'var(--adm-text)' : 'var(--adm-text-muted)'};">${s}</div>
                             </div>
-                            
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Deal Operations</h4>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.875rem; margin-bottom: 24px;">
-                                <div style="display: flex; justify-content: space-between; padding:12px; background:var(--adm-surface); border:1px solid var(--adm-border); border-radius:6px;">
-                                    <span style="color:var(--adm-text-muted);">Deadline:</span> <strong>${deal.deadline}</strong>
-                                </div>
-                                <div style="display: flex; justify-content: space-between; padding:12px; background:var(--adm-surface); border:1px solid var(--adm-border); border-radius:6px;">
-                                    <span style="color:var(--adm-text-muted);">Min Ticket:</span> <strong>$${deal.minTicket.toLocaleString()}</strong>
-                                </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Funding Progress -->
+                    <div style="background:#f8faf9; padding:14px; border-radius:8px; border:1px solid var(--adm-border);">
+                        <div style="font-size:11.5px; font-weight:700; color:var(--adm-text); margin-bottom:6px;">Funding Progress</div>
+                        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                            <div>
+                                <span style="font-size:1.35rem; font-weight:700; color:var(--adm-text);">$${selectedDeal.committed.toLocaleString()}</span>
+                                <span style="font-size:12px; color:var(--adm-text-muted);"> committed of $${selectedDeal.targetRaise.toLocaleString()} target</span>
                             </div>
+                            <span style="font-size:12px; font-weight:700; color:#15803d;">${pct}% raised</span>
+                        </div>
+                        <div style="width:100%; height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                            <div style="width:${pct}%; height:100%; background:#1c4b3d;"></div>
+                        </div>
+                    </div>
 
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Commitment Ledger</h4>
-                            <div style="border: 1px solid var(--adm-border); border-radius:8px; margin-bottom: 24px; overflow:hidden;">
-                                <table class="adm-table" style="font-size:0.875rem;">
-                                    <thead><tr><th>Investor</th><th>Amount</th><th>Date</th></tr></thead>
-                                    <tbody>${commitRows}</tbody>
-                                </table>
+                    <!-- Deal Operations & Key Terms -->
+                    <div>
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 8px 0;">Deal Operations &amp; Key Terms</h4>
+                        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; font-size:12px;">
+                            <div style="padding:8px 10px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg);">
+                                <div style="font-size:10.5px; color:var(--adm-text-muted);">Deadline</div>
+                                <div style="font-weight:600; color:var(--adm-text); margin-top:2px;">${selectedDeal.deadline}</div>
                             </div>
-
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Admin Notes</h4>
-                            <textarea id="dealNote" placeholder="Internal deal notes..." style="width: 100%; height: 80px; padding: 12px; border: 1px solid var(--adm-border); border-radius: 6px; resize: none; font-family: inherit; font-size: 0.875rem; margin-bottom: 12px; outline: none; box-sizing:border-box;"></textarea>
-
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                                <button class="adm-btn adm-btn-primary deal-action-btn" data-action="Close" style="grid-column: span 2;">Close Deal & Escrow</button>
-                                <button class="adm-btn adm-btn-outline deal-action-btn" data-action="Extend">Extend Deadline</button>
-                                <button class="adm-btn adm-btn-outline deal-action-btn" data-action="Log">Add Manual Commitment</button>
+                            <div style="padding:8px 10px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg);">
+                                <div style="font-size:10.5px; color:var(--adm-text-muted);">Min Ticket</div>
+                                <div style="font-weight:600; color:var(--adm-text); margin-top:2px;">$${(selectedDeal.minTicket || 10000).toLocaleString()}</div>
+                            </div>
+                            <div style="padding:8px 10px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg);">
+                                <div style="font-size:10.5px; color:var(--adm-text-muted);">Security Type</div>
+                                <div style="font-weight:600; color:var(--adm-text); margin-top:2px;">${selectedDeal.securityType || 'Convertible Note'}</div>
+                            </div>
+                            <div style="padding:8px 10px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg);">
+                                <div style="font-size:10.5px; color:var(--adm-text-muted);">Escrow SPV Entity</div>
+                                <div style="font-weight:600; color:var(--adm-text); margin-top:2px;">${selectedDeal.spvEntity || 'FE Venture SPV, LLC'}</div>
                             </div>
                         </div>
                     </div>
-                `;
-            }
-        } else {
-            sidePanel = `
-                <div class="adm-card" style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--adm-text-muted); font-size: 0.875rem; flex-direction: column; gap: 12px;">
-                    <span style="font-size: 2.5rem; opacity:0.5;">📈</span>
-                    Select a deal to view funding progress and commitments.
-                </div>
+
+                    <!-- Commitment Ledger -->
+                    <div>
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 8px 0;">Commitment Ledger</h4>
+                        <div style="border:1px solid var(--adm-border); border-radius:8px; overflow-x:auto;">
+                            <table class="adm-table" style="min-width:440px;">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Investor</th>
+                                        <th scope="col">Type</th>
+                                        <th scope="col">Amount</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${commitRows}</tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Action Bar -->
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <button type="button" id="dealCallCapitalBtn" class="adm-btn adm-btn-primary" style="padding:8px 12px; font-size:12px;">Call Capital / Drawdown</button>
+                        <button type="button" id="dealBroadcastBtn" class="adm-btn adm-btn-outline" style="padding:8px 10px; font-size:12px;">Broadcast Update</button>
+                        <button type="button" id="dealCloseEscrowBtn" class="adm-btn adm-btn-outline" style="padding:8px 10px; font-size:12px;">Close &amp; Escrow</button>
+                        <button type="button" id="dealViewVdrBtn" class="adm-btn adm-btn-outline" style="padding:8px 10px; font-size:12px;">View VDR</button>
+                    </div>
+                </aside>
             `;
         }
 
-        const total = this.state.dealsQueue.length;
-        const live = this.state.dealsQueue.filter(i => i.status === 'Live').length;
-        const closing = this.state.dealsQueue.filter(i => i.status === 'Closing').length;
-
-        const getStatusStyle = (status) => {
-            if (status === 'Live') return 'background:var(--brand-secondary-soft); color:#6fd0d4; border:1px solid var(--brand-secondary-soft);';
-            if (status === 'Closing') return 'background:var(--warning-soft); color:#f0b35a; border:1px solid var(--warning-soft);';
-            return 'background:var(--bg-surface-2); color:var(--text-muted); border:1px solid var(--divider);';
-        };
-
-        const filteredDeals = this.state.dealsQueue.filter(d => this.state.dealsFilterStatus === 'All' || d.status === this.state.dealsFilterStatus);
-        const tbody = filteredDeals.length === 0 ? 
-            `<tr><td colspan="7" style="text-align:center; color:var(--adm-text-muted); padding:48px;">No active deals found.</td></tr>` :
-            this.state.dealsQueue.map(i => {
-                const pct = Math.min(100, Math.floor((i.committed / i.targetRaise) * 100));
-                return `
-                <tr data-deal-id="${i.id}" style="${this.state.selectedDealId === i.id ? 'background: var(--bg-hover);' : ''}; cursor:pointer;" tabindex="0" role="row">
-                    <td onclick="event.stopPropagation()"><input type="checkbox"></td>
-                    <td><span style="font-family: monospace; font-weight: 600; color: var(--adm-text-muted);">${i.id}</span></td>
-                    <td style="font-weight: 500;">${i.startup}</td>
-                    <td><span style="font-weight:600;">$${i.targetRaise.toLocaleString()}</span></td>
-                    <td>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <div style="width:60px; height:6px; background:var(--adm-border); border-radius:3px; overflow:hidden;">
-                                <div style="height:100%; width:${pct}%; background:${pct >= 100 ? 'var(--adm-success)' : 'var(--adm-accent)'}; border-radius:3px;"></div>
-                            </div>
-                            <span style="font-size:0.75rem; font-weight:600;">${pct}%</span>
-                        </div>
-                    </td>
-                    <td><span class="adm-badge" style="${getStatusStyle(i.status)}">${i.status}</span></td>
-                </tr>
-            `}).join('');
-
         return `
-            ${this.getBreadcrumbHtml('deals', this.state.selectedDealId)}
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-                <div>
-                    <h1 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 4px;">Live Deals</h1>
-                    <p style="color: var(--adm-text-muted); font-size: 0.875rem;">Monitor fundraising progress and capital commitments.</p>
+            <div style="font-size:12px; color:var(--adm-text-muted); margin-bottom:6px;">Home &rsaquo; Deals &rsaquo; Live Deals${selectedDeal ? ` &rsaquo; <span style="color:var(--adm-text); font-weight:500;">${selectedDeal.id}</span>` : ''}</div>
+
+            <div style="margin-bottom:20px;">
+                <h1 style="font-size:1.5rem; font-weight:700; margin:0 0 4px 0; color:var(--adm-text);">Live Deals Command Center</h1>
+                <p style="color:var(--adm-text-muted); font-size:0.875rem; margin:0;">Monitor fundraising progress, active capital commitments, SPV syndication, and closing timelines.</p>
+            </div>
+
+            <!-- 4-Card KPI Strip -->
+            <div class="adm-users-kpis">
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:12px; color:var(--adm-text-muted); font-weight:500;">Total Active Deals</span>
+                        <span class="adm-badge" style="background:#dcfce7; color:#15803d; font-size:10px;">+18% MoM</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                        <div>
+                            <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${total}</div>
+                            <div style="font-size:11px; color:var(--adm-text-muted); margin-top:6px;">${liveCount} Live · ${closingCount} Closing Docs</div>
+                        </div>
+                        <svg width="64" height="26" viewBox="0 0 64 26" fill="none" aria-hidden="true"><path d="M2 22 L16 14 L28 17 L44 8 L62 4" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
                 </div>
-                <div style="display: flex; gap: 16px;">
-                    <div style="display:flex; align-items:center; gap:8px; background:var(--adm-surface); padding:8px 16px; border-radius:6px; border:1px solid var(--adm-border);">
-                        <span style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--adm-text-muted);">Total Deals</span>
-                        <span style="font-weight:600;">${total}</span>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:6px;">Total Capital Committed</div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                        <div>
+                            <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${fmtMillions(totalCommitted)}</div>
+                            <div style="font-size:11px; color:var(--adm-text-muted); margin-top:6px;">Of ${fmtMillions(totalTarget)} target (${overallPct}%)</div>
+                        </div>
+                        <svg width="64" height="26" viewBox="0 0 64 26" fill="none" aria-hidden="true"><path d="M2 20 L18 16 L32 13 L48 9 L62 5" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </div>
-                    <div style="display:flex; align-items:center; gap:8px; background:var(--adm-surface); padding:8px 16px; border-radius:6px; border:1px solid var(--adm-border);">
-                        <span style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--adm-text-muted);">Live Syndicate</span>
-                        <span style="font-weight:600; color:#1d4ed8;">${live}</span>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:6px;">Avg. Round Velocity</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">26.4 Days</div>
+                    <div style="font-size:11px; color:#15803d; font-weight:600; margin-top:6px;">SLA target met · -4.2d faster</div>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:12px; color:var(--adm-text-muted); font-weight:500;">Pending Escrow Settled</span>
+                        <span class="adm-badge" style="background:#fef3c7; color:#b45309; font-size:10px;">Action needed</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:8px; background:var(--adm-surface); padding:8px 16px; border-radius:6px; border:1px solid var(--adm-border);">
-                        <span style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--adm-text-muted);">Closing Docs</span>
-                        <span style="font-weight:600; color:#f0b35a;">${closing}</span>
-                    </div>
+                    <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">$1.24M</div>
+                    <div style="font-size:11px; color:var(--adm-text-muted); margin-top:6px;">7 wire transfers pending</div>
                 </div>
             </div>
 
-            <div style="display: flex; gap: 12px; margin-bottom: 24px; padding: 12px; background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 8px;">
-                <select style="padding: 6px 12px; border: 1px solid var(--adm-border); border-radius: 4px; background: var(--adm-bg); font-size: 0.875rem; outline:none;"><option>Stage: All</option><option>Identified</option><option>DD</option><option>Term Sheet</option><option>SPV</option><option>Closing</option><option>Funded</option></select>
-                <select style="padding: 6px 12px; border: 1px solid var(--adm-border); border-radius: 4px; background: var(--adm-bg); font-size: 0.875rem; outline:none;"><option>Amount: All</option><option>&lt;$100K</option><option>$100K–$500K</option><option>$500K–$2M</option><option>$2M+</option></select>
-                <select style="padding: 6px 12px; border: 1px solid var(--adm-border); border-radius: 4px; background: var(--adm-bg); font-size: 0.875rem; outline:none;"><option>Date: All</option><option>This Week</option><option>This Month</option><option>This Quarter</option></select>
-                <select style="padding: 6px 12px; border: 1px solid var(--adm-border); border-radius: 4px; background: var(--adm-bg); font-size: 0.875rem; outline:none;"><option>Investor Type: All</option><option>Angel</option><option>VC</option><option>Corporate</option><option>Family Office</option><option>Fund</option></select>
-                <div style="flex:1;"></div>
-                <button id="exportDealsBtn" class="adm-btn adm-btn-outline" style="padding: 6px 12px; font-size: 0.875rem;">Export CSV</button>
+            <!-- Segment Tabs -->
+            <div class="adm-users-tabs" role="tablist">
+                <button type="button" class="adm-users-tab ${activeTab === 'all' ? 'active' : ''}" data-deal-tab="all">All Live Deals (${total})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'syndication' ? 'active' : ''}" data-deal-tab="syndication">Syndication Phase (${liveCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'closing' ? 'active' : ''}" data-deal-tab="closing">Closing / Escrow (${closingCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'completed' ? 'active' : ''}" data-deal-tab="completed">Completed (${fundedCount})</button>
             </div>
 
-            <div class="adm-split-view">
-                <div class="adm-card" style="overflow-x: auto; overflow-y: visible; flex: 0 0 auto;">
-                    <table class="adm-table">
+            <!-- Filter & Actions Toolbar -->
+            <div class="adm-users-toolbar">
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <select id="dealsFilterStage" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Stage">
+                        <option value="All" ${filterStage === 'All' ? 'selected' : ''}>Stage: All</option>
+                        <option value="Live" ${filterStage === 'Live' ? 'selected' : ''}>Live Syndicate</option>
+                        <option value="Closing" ${filterStage === 'Closing' ? 'selected' : ''}>Closing / Escrow</option>
+                        <option value="Funded" ${filterStage === 'Funded' ? 'selected' : ''}>Funded</option>
+                    </select>
+                    <select id="dealsFilterAmount" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Amount">
+                        <option value="All" ${filterAmount === 'All' ? 'selected' : ''}>Amount: All</option>
+                        <option value="<2M" ${filterAmount === '<2M' ? 'selected' : ''}>&lt;$2M</option>
+                        <option value="2M-4M" ${filterAmount === '2M-4M' ? 'selected' : ''}>$2M–$4M</option>
+                        <option value="4M+" ${filterAmount === '4M+' ? 'selected' : ''}>$4M+</option>
+                    </select>
+                    <select id="dealsFilterTarget" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Round">
+                        <option value="All" ${filterTarget === 'All' ? 'selected' : ''}>Round: All</option>
+                        <option value="Seed" ${filterTarget === 'Seed' ? 'selected' : ''}>Seed</option>
+                        <option value="Series A" ${filterTarget === 'Series A' ? 'selected' : ''}>Series A</option>
+                    </select>
+                    <select id="dealsFilterInvestorType" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Investor Type">
+                        <option value="All" ${filterInvestorType === 'All' ? 'selected' : ''}>Investor Type: All</option>
+                        <option value="Institutional" ${filterInvestorType === 'Institutional' ? 'selected' : ''}>Institutional</option>
+                        <option value="Family Office" ${filterInvestorType === 'Family Office' ? 'selected' : ''}>Family Office</option>
+                        <option value="Angel" ${filterInvestorType === 'Angel' ? 'selected' : ''}>Angel</option>
+                    </select>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button type="button" id="dealsBatchUpdateBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">↻ Batch Investor Update</button>
+                    <button type="button" id="exportDealsBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">↓ Export CSV</button>
+                    <button type="button" id="launchNewDealBtn" class="adm-btn adm-btn-primary" style="padding:7px 14px; font-size:12.5px;">+ Launch New Deal</button>
+                </div>
+            </div>
+
+            <!-- Live Deals Queue + Click-to-Open Deal Intelligence Inspector -->
+            <div class="adm-users-grid ${selectedDeal ? 'with-profile' : ''}">
+                <div class="adm-card" style="overflow-x:auto;">
+                    <div style="padding:14px 18px; border-bottom:1px solid var(--adm-border); font-weight:700; font-size:14px; color:var(--adm-text);">Live Deals Queue</div>
+                    <table class="adm-table" style="min-width:540px;">
                         <thead>
                             <tr>
-                                <th style="width: 40px;"><input type="checkbox"></th>
-                                <th>Deal ID</th>
-                                <th>Startup</th>
-                                <th>Target Raise</th>
-                                <th>Progress</th>
-                                <th>Status</th>
+                                <th style="width:36px;"><input type="checkbox" id="dealsSelectAll" aria-label="Select all deals"></th>
+                                <th scope="col">Deal ID</th>
+                                <th scope="col">Target Raise</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Time</th>
                             </tr>
                         </thead>
                         <tbody>${tbody}</tbody>
                     </table>
+                    <div style="padding:12px 16px; border-top:1px solid var(--adm-border); font-size:12px; color:var(--adm-text-muted);">
+                        Showing 1–${filteredDeals.length} of ${total} Active Deals
+                    </div>
                 </div>
-                ${sidePanel}
+                ${inspectorHtml}
             </div>
         `;
     }
-    
-    attachDealsListeners() {
-        document.querySelectorAll('.adm-metric-card').forEach(card => {
-            card.addEventListener('click', (e) => {
-                const filterVal = e.currentTarget.dataset.filter;
-                this.state.dealsFilterStatus = filterVal === this.state.dealsFilterStatus ? 'All' : filterVal;
-                this.renderModule();
-            });
-            card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } });
-        });
-        const dealsSelect = document.getElementById('dealsStatusSelect');
-        if (dealsSelect) {
-            dealsSelect.addEventListener('change', (e) => {
-                this.state.dealsFilterStatus = e.target.value;
-                this.renderModule();
-            });
-        }
 
+    attachDealsListeners() {
         document.querySelectorAll('tr[data-deal-id]').forEach(tr => {
-            tr.addEventListener('click', (e) => {
-                this.state.selectedDealId = tr.dataset.dealId;
+            tr.addEventListener('click', () => {
+                const clickedId = tr.dataset.dealId;
+                this.state.selectedDealId = this.state.selectedDealId === clickedId ? null : clickedId;
                 this.renderModule();
             });
             tr.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    this.state.selectedDealId = tr.dataset.dealId;
+                    const clickedId = tr.dataset.dealId;
+                    this.state.selectedDealId = this.state.selectedDealId === clickedId ? null : clickedId;
                     this.renderModule();
                 }
             });
         });
 
-        document.querySelectorAll('.deal-action-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const action = e.currentTarget.dataset.action;
-                const deal = this.state.dealsQueue.find(i => i.id === this.state.selectedDealId);
-                
-                if (!deal) return;
-
-                if (action === 'Close') {
-                    deal.status = 'Funded';
-                    this.state.selectedDealId = null;
-                    this.showToast("Deal successfully closed. Escrow release initiated.", "success");
-                } else if (action === 'Extend') {
-                    this.showToast("Deadline extension flow initiated.", "info");
-                } else if (action === 'Log') {
-                    const amt = prompt("Enter commitment amount ($):");
-                    if (amt && !isNaN(amt)) {
-                        deal.commitments.push({ investor: 'Manual Entry', amount: parseInt(amt), date: 'Just now' });
-                        deal.committed += parseInt(amt);
-                        this.showToast(`Logged commitment of $${parseInt(amt).toLocaleString()} successfully.`, "success");
-                    }
-                }
-                
+        document.querySelectorAll('[data-deal-tab]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                this.state.dealsActiveTab = tab.dataset.dealTab;
+                this.state.selectedDealId = null;
                 this.renderModule();
             });
         });
+
+        const closeBtn = document.getElementById('closeDealPanelBtn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                this.state.selectedDealId = null;
+                this.renderModule();
+            });
+        }
+
+        const bindFilter = (id, key) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('change', (e) => {
+                    this.state[key] = e.target.value;
+                    this.state.selectedDealId = null;
+                    this.renderModule();
+                });
+            }
+        };
+        bindFilter('dealsFilterStage', 'dealsFilterStage');
+        bindFilter('dealsFilterAmount', 'dealsFilterAmount');
+        bindFilter('dealsFilterTarget', 'dealsFilterTarget');
+        bindFilter('dealsFilterInvestorType', 'dealsFilterInvestorType');
+
+        const batchBtn = document.getElementById('dealsBatchUpdateBtn');
+        if (batchBtn) {
+            batchBtn.addEventListener('click', () => {
+                this.showToast('Investor syndicate update queued for live deals.', 'info');
+            });
+        }
+
+        const exportBtn = document.getElementById('exportDealsBtn');
+        if (exportBtn) {
+            exportBtn.addEventListener('click', () => {
+                const csvData = "Deal ID,Startup,Sector,Target Raise,Committed,Status\n" +
+                    this.state.dealsQueue.map(d => `${d.id},${d.startup},${d.sector},${d.targetRaise},${d.committed},${d.status}`).join("\n");
+                const blob = new Blob([csvData], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'live_deals_export.csv';
+                a.click();
+                window.URL.revokeObjectURL(url);
+            });
+        }
+
+        const launchBtn = document.getElementById('launchNewDealBtn');
+        if (launchBtn) {
+            launchBtn.addEventListener('click', () => {
+                const startup = prompt('Enter startup name:');
+                if (!startup) return;
+                const newId = 'DL-00' + (this.state.dealsQueue.length + 1);
+                this.state.dealsQueue.unshift({
+                    id: newId,
+                    startup,
+                    sector: 'FinTech',
+                    round: 'Seed',
+                    targetRaise: 2000000,
+                    committed: 250000,
+                    status: 'Live',
+                    statusLabel: 'LIVE SYNDICATE',
+                    date: 'Just now',
+                    deadline: '30 days remaining',
+                    timeLeft: '30d left',
+                    minTicket: 10000,
+                    securityType: 'SAFE (Post-Money)',
+                    spvEntity: `FE ${startup} SPV, LLC`,
+                    commitments: []
+                });
+                this.showToast(`Deal ${newId} (${startup}) launched.`, 'success');
+                this.renderModule();
+            });
+        }
+
+        const callCapBtn = document.getElementById('dealCallCapitalBtn');
+        if (callCapBtn) {
+            callCapBtn.addEventListener('click', () => {
+                const deal = this.state.dealsQueue.find(d => d.id === this.state.selectedDealId);
+                if (deal) {
+                    this.showToast(`Capital call / drawdown notice triggered for ${deal.id} (${deal.startup}).`, 'success');
+                }
+            });
+        }
+
+        const broadcastBtn = document.getElementById('dealBroadcastBtn');
+        if (broadcastBtn) {
+            broadcastBtn.addEventListener('click', () => {
+                const deal = this.state.dealsQueue.find(d => d.id === this.state.selectedDealId);
+                if (deal) {
+                    this.showToast(`Update broadcast to ${(deal.commitments || []).length} investor(s) in ${deal.startup}.`, 'info');
+                }
+            });
+        }
+
+        const closeEscrowBtn = document.getElementById('dealCloseEscrowBtn');
+        if (closeEscrowBtn) {
+            closeEscrowBtn.addEventListener('click', () => {
+                const deal = this.state.dealsQueue.find(d => d.id === this.state.selectedDealId);
+                if (deal) {
+                    deal.status = 'Funded';
+                    deal.statusLabel = 'FUNDED';
+                    this.showToast(`${deal.id} (${deal.startup}) closed and escrow settlement initiated.`, 'success');
+                    this.state.selectedDealId = null;
+                    this.renderModule();
+                }
+            });
+        }
+
+        const vdrBtn = document.getElementById('dealViewVdrBtn');
+        if (vdrBtn) {
+            vdrBtn.addEventListener('click', () => {
+                const deal = this.state.dealsQueue.find(d => d.id === this.state.selectedDealId);
+                if (deal) {
+                    this.showToast(`Opening VDR & Term Sheet for ${deal.id} (${deal.startup})...`, 'info');
+                }
+            });
+        }
     }
 
 
