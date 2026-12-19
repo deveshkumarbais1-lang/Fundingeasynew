@@ -147,9 +147,10 @@ export default class extends AbstractView {
 
             /* Hero */
             .fe-hero {
-                padding: 88px 0 76px;
+                padding: 56px 0 84px;
                 position: relative;
                 overflow: hidden;
+                background: linear-gradient(135deg, #f7faf8 0%, #edf4f0 60%, #e4efe9 100%);
             }
 
             .fe-hero::before {
@@ -161,14 +162,270 @@ export default class extends AbstractView {
                 height: 680px;
                 background: radial-gradient(circle, var(--accent-glow) 0%, transparent 65%);
                 pointer-events: none;
-                opacity: 0.38;
+                opacity: 0.35;
             }
 
             .fe-hero-grid {
                 display: grid;
                 grid-template-columns: 1.05fr 0.95fr;
-                gap: 64px;
+                gap: 48px;
                 align-items: center;
+            }
+
+            .fe-hero-portrait-wrap {
+                position: relative;
+                border-radius: 20px;
+                overflow: hidden;
+                background: linear-gradient(145deg, #e8f1ec 0%, #dcebe3 100%);
+                border: 1px solid rgba(46,107,89,0.14);
+                box-shadow: 0 18px 44px rgba(17,24,39,0.10);
+                aspect-ratio: 4 / 4.1;
+                max-height: 460px;
+                width: 100%;
+            }
+
+            .fe-hero-portrait-img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                object-position: center top;
+                display: block;
+            }
+
+            .fe-hero-float-badge {
+                position: absolute;
+                right: 18px;
+                bottom: 18px;
+                background: rgba(255,255,255,0.96);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(17,24,39,0.08);
+                border-radius: 12px;
+                padding: 12px 16px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                box-shadow: 0 10px 28px rgba(17,24,39,0.12);
+            }
+
+            .fe-hero-float-icon {
+                width: 34px;
+                height: 34px;
+                border-radius: 8px;
+                background: var(--accent-soft);
+                color: var(--accent);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            .fe-hero-float-text {
+                font-size: 0.78rem;
+                font-weight: 700;
+                line-height: 1.3;
+                color: var(--text-primary);
+            }
+
+            /* Floating 4-Column Value Bar */
+            .fe-value-bar-section {
+                position: relative;
+                z-index: 3;
+                margin-top: -42px;
+                margin-bottom: 36px;
+            }
+
+            .fe-value-bar {
+                background: #ffffff;
+                border: 1px solid var(--border);
+                border-radius: 16px;
+                box-shadow: 0 14px 36px rgba(17,24,39,0.08);
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                padding: 22px 12px;
+            }
+
+            .fe-value-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 6px 16px;
+                border-right: 1px solid var(--border);
+            }
+
+            .fe-value-item:last-child {
+                border-right: none;
+            }
+
+            .fe-value-icon {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                background: var(--accent-soft);
+                color: var(--accent);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 10px;
+            }
+
+            .fe-value-title {
+                font-size: 0.92rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin-bottom: 2px;
+            }
+
+            .fe-value-sub {
+                font-size: 0.78rem;
+                color: var(--text-muted);
+            }
+
+            /* Bifurcation Cards (For Entrepreneurs vs For Investors) */
+            .fe-bifurcation {
+                padding: 20px 0 64px;
+            }
+
+            .fe-bif-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 24px;
+            }
+
+            .fe-bif-card {
+                border-radius: 18px;
+                padding: 32px 0 0 32px;
+                display: grid;
+                grid-template-columns: 1.15fr 0.85fr;
+                align-items: end;
+                gap: 12px;
+                overflow: hidden;
+                border: 1px solid var(--border);
+                box-shadow: var(--shadow-card);
+                min-height: 290px;
+                transition: transform var(--transition), box-shadow var(--transition);
+            }
+
+            .fe-bif-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 16px 38px rgba(17,24,39,0.10);
+            }
+
+            .fe-bif-card.entrepreneur {
+                background: linear-gradient(135deg, #edf2fb 0%, #e4ecf9 100%);
+            }
+
+            .fe-bif-card.investor {
+                background: linear-gradient(135deg, #e7f4ed 0%, #ddf0e6 100%);
+            }
+
+            .fe-bif-content {
+                padding-bottom: 32px;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                justify-content: center;
+                height: 100%;
+            }
+
+            .fe-bif-pill {
+                display: inline-block;
+                font-size: 0.72rem;
+                font-weight: 700;
+                padding: 5px 12px;
+                border-radius: 999px;
+                margin-bottom: 14px;
+            }
+
+            .fe-bif-card.entrepreneur .fe-bif-pill {
+                background: rgba(29, 78, 216, 0.10);
+                color: #1e40af;
+            }
+
+            .fe-bif-card.investor .fe-bif-pill {
+                background: rgba(46, 107, 89, 0.14);
+                color: #1c4b3d;
+            }
+
+            .fe-bif-title {
+                font-size: 1.5rem;
+                font-weight: 700;
+                line-height: 1.2;
+                letter-spacing: -0.02em;
+                color: var(--text-primary);
+                margin-bottom: 10px;
+            }
+
+            .fe-bif-desc {
+                font-size: 0.88rem;
+                color: var(--text-secondary);
+                line-height: 1.55;
+                margin-bottom: 20px;
+            }
+
+            .fe-bif-media {
+                height: 100%;
+                display: flex;
+                align-items: flex-end;
+                justify-content: flex-end;
+            }
+
+            .fe-bif-img {
+                width: 100%;
+                height: 250px;
+                object-fit: cover;
+                object-position: center top;
+                border-top-left-radius: 14px;
+                display: block;
+            }
+
+            .fe-cta-banner-section {
+                padding: 20px 0 12px;
+            }
+
+            .fe-cta-banner {
+                background: linear-gradient(135deg, #13352b 0%, #1c4b3d 65%, #245c4b 100%);
+                color: #ffffff;
+                border-radius: 16px;
+                padding: 36px 40px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 24px;
+                flex-wrap: wrap;
+                box-shadow: 0 14px 34px rgba(19,53,43,0.22);
+            }
+
+            .fe-cta-banner h3 {
+                font-size: 1.55rem;
+                font-weight: 700;
+                margin-bottom: 6px;
+                color: #ffffff;
+            }
+
+            .fe-cta-banner p {
+                font-size: 0.92rem;
+                color: #cfe4dc;
+                margin: 0;
+            }
+
+            .fe-cta-banner-btn {
+                background: #ffffff;
+                color: #13352b;
+                padding: 13px 24px;
+                border-radius: 8px;
+                font-weight: 700;
+                font-size: 0.9rem;
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                transition: transform var(--transition), box-shadow var(--transition);
+            }
+
+            .fe-cta-banner-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(0,0,0,0.18);
             }
 
             .fe-hero-eyebrow {
@@ -674,9 +931,12 @@ export default class extends AbstractView {
             @media (max-width: 1024px) {
                 .fe-hero-grid {
                     grid-template-columns: 1fr;
-                    gap: 44px;
+                    gap: 36px;
                 }
-                .fe-hero-mockup { max-width: 520px; }
+                .fe-hero-portrait-wrap { max-width: 480px; margin: 0 auto; }
+                .fe-value-bar { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+                .fe-value-item:nth-child(2n) { border-right: none; }
+                .fe-bif-grid { grid-template-columns: 1fr; }
                 .fe-steps { grid-template-columns: repeat(2, 1fr); }
                 .fe-benefits-grid,
                 .fe-testimonials-row { grid-template-columns: 1fr; }
@@ -684,7 +944,15 @@ export default class extends AbstractView {
             }
 
             @media (max-width: 768px) {
-                .fe-hero { padding: 52px 0 44px; }
+                .fe-hero { padding: 40px 0 64px; }
+                .fe-value-bar-section { margin-top: -28px; }
+                .fe-value-bar { grid-template-columns: 1fr; }
+                .fe-value-item { border-right: none; border-bottom: 1px solid var(--border); padding: 12px 8px; }
+                .fe-value-item:last-child { border-bottom: none; }
+                .fe-bif-card { grid-template-columns: 1fr; padding: 24px 24px 0 24px; }
+                .fe-bif-content { padding-bottom: 12px; }
+                .fe-bif-img { height: 220px; border-radius: 12px 12px 0 0; }
+                .fe-cta-banner { padding: 28px 24px; }
                 .fe-how, .fe-benefits, .fe-security, .fe-traction, .fe-pricing { padding: 48px 0; }
                 .fe-hero-ctas { flex-direction: column; align-items: stretch; }
                 .fe-steps,
@@ -711,72 +979,89 @@ export default class extends AbstractView {
                     <div class="fe-hero-grid">
                         <div class="fe-hero-content">
                             <div class="fe-hero-eyebrow">KYC-Verified Private Capital Matching</div>
-                            <h1 class="fe-hero-headline">Clear the path from introduction to <em>committed capital</em>.</h1>
-                            <p class="fe-hero-desc">Funding Easy replaces cold outreach and public data leaks with a controlled, double opt-in workspace connecting verified founders and mandate-fit investors.</p>
+                            <h1 class="fe-hero-headline">Funding Easy.<br><em>Clear the path to growth.</em></h1>
+                            <p class="fe-hero-desc">For entrepreneurs, access verified capital. For investors, discover vetted opportunities in a controlled, double opt-in workspace.</p>
                             <div class="fe-hero-ctas">
-                                <a href="/signup?role=founder" class="fe-btn fe-btn-primary" data-link>Apply as Founder</a>
-                                <a href="/signup?role=investor" class="fe-btn fe-btn-secondary" data-link>Apply as Investor</a>
+                                <a href="/signup?role=founder" class="fe-btn fe-btn-primary" data-link>I'm an Entrepreneur &rarr;</a>
+                                <a href="/signup?role=investor" class="fe-btn fe-btn-secondary" data-link>I'm an Investor &rarr;</a>
                             </div>
                             <div class="fe-hero-microcopy">Free to apply · Private by default · No public profiles</div>
-                            <div class="fe-hero-pillars">
-                                <div class="fe-hero-pillar">
-                                    <span class="fe-hero-pillar-title">Verified participants</span>
-                                    <span class="fe-hero-pillar-sub">KYC/AML checked before access</span>
+                        </div>
+
+                        <div class="fe-hero-portrait-wrap">
+                            <img src="/images/hero-founder.jpg" alt="Indian startup founder on Funding Easy" class="fe-hero-portrait-img">
+                            <div class="fe-hero-float-badge">
+                                <div class="fe-hero-float-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                                 </div>
-                                <div class="fe-hero-pillar">
-                                    <span class="fe-hero-pillar-title">Strict mandate fit</span>
-                                    <span class="fe-hero-pillar-sub">Stage, sector, cheque & geo</span>
-                                </div>
-                                <div class="fe-hero-pillar">
-                                    <span class="fe-hero-pillar-title">Permissioned vault</span>
-                                    <span class="fe-hero-pillar-sub">Unlocked only on mutual opt-in</span>
-                                </div>
+                                <div class="fe-hero-float-text">Fueling Dreams.<br>Building Tomorrow.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 1B: 4-COLUMN VALUE BAR -->
+            <section class="fe-value-bar-section">
+                <div class="fe-container">
+                    <div class="fe-value-bar">
+                        <div class="fe-value-item">
+                            <div class="fe-value-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            </div>
+                            <div class="fe-value-title">Fast &amp; Simple</div>
+                            <div class="fe-value-sub">Get started in minutes</div>
+                        </div>
+                        <div class="fe-value-item">
+                            <div class="fe-value-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            </div>
+                            <div class="fe-value-title">Trusted Platform</div>
+                            <div class="fe-value-sub">KYC-verified &amp; transparent</div>
+                        </div>
+                        <div class="fe-value-item">
+                            <div class="fe-value-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            </div>
+                            <div class="fe-value-title">Curated Opportunities</div>
+                            <div class="fe-value-sub">Quality over quantity</div>
+                        </div>
+                        <div class="fe-value-item">
+                            <div class="fe-value-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/></svg>
+                            </div>
+                            <div class="fe-value-title">Mutual Growth</div>
+                            <div class="fe-value-sub">For a stronger ecosystem</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 1C: BIFURCATION CARDS (ENTREPRENEURS vs INVESTORS) -->
+            <section class="fe-bifurcation">
+                <div class="fe-container">
+                    <div class="fe-bif-grid">
+                        <div class="fe-bif-card entrepreneur fe-reveal">
+                            <div class="fe-bif-content">
+                                <span class="fe-bif-pill">For Entrepreneurs</span>
+                                <h2 class="fe-bif-title">Raise Capital with Confidence</h2>
+                                <p class="fe-bif-desc">Upload your 9:16 founder pitch, connect with mandate-fit investors, and accelerate your business growth.</p>
+                                <a href="/signup?role=founder" class="fe-btn fe-btn-primary" style="background:#1e40af;border-color:#1e40af;" data-link>Explore Opportunities &rarr;</a>
+                            </div>
+                            <div class="fe-bif-media">
+                                <img src="/images/card-entrepreneur.jpg" alt="Entrepreneur raising capital" class="fe-bif-img">
                             </div>
                         </div>
 
-                        <div class="fe-hero-mockup">
-                            <div class="fe-mockup-glow"></div>
-                            <div class="fe-mockup-card">
-                                <div class="fe-mockup-header">
-                                    <div class="fe-mockup-dots">
-                                        <div class="fe-mockup-dot" style="background:#ef4444"></div>
-                                        <div class="fe-mockup-dot" style="background:#f59e0b"></div>
-                                        <div class="fe-mockup-dot" style="background:#22c55e"></div>
-                                    </div>
-                                    <span style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:600">Match Workspace</span>
-                                </div>
-                                <div class="fe-mockup-body">
-                                    <div class="fe-match-card">
-                                        <div class="fe-match-header">
-                                            <span class="fe-match-name">Meridian Ventures</span>
-                                            <span class="fe-match-badge fe-badge-accepted">Opted In</span>
-                                        </div>
-                                        <div class="fe-match-details">
-                                            <div class="fe-match-detail"><span class="fe-match-detail-label">Stage</span><br><span class="fe-match-detail-value">Series A</span></div>
-                                            <div class="fe-match-detail"><span class="fe-match-detail-label">Cheque</span><br><span class="fe-match-detail-value">$500K–$2M</span></div>
-                                            <div class="fe-match-detail"><span class="fe-match-detail-label">Sector</span><br><span class="fe-match-detail-value">FinTech, SaaS</span></div>
-                                            <div class="fe-match-detail"><span class="fe-match-detail-label">Geo</span><br><span class="fe-match-detail-value">India, US</span></div>
-                                        </div>
-                                    </div>
-                                    <div class="fe-match-card">
-                                        <div class="fe-match-header">
-                                            <span class="fe-match-name">Greenfield Capital</span>
-                                            <span class="fe-match-badge fe-badge-reviewing">Reviewing</span>
-                                        </div>
-                                        <div class="fe-match-details">
-                                            <div class="fe-match-detail"><span class="fe-match-detail-label">Stage</span><br><span class="fe-match-detail-value">Seed</span></div>
-                                            <div class="fe-match-detail"><span class="fe-match-detail-label">Cheque</span><br><span class="fe-match-detail-value">$150K–$500K</span></div>
-                                            <div class="fe-match-detail"><span class="fe-match-detail-label">Sector</span><br><span class="fe-match-detail-value">ClimateTech</span></div>
-                                            <div class="fe-match-detail"><span class="fe-match-detail-label">Geo</span><br><span class="fe-match-detail-value">India, SEA</span></div>
-                                        </div>
-                                    </div>
-                                    <div class="fe-mockup-notification">
-                                        <div class="fe-notif-icon">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                                        </div>
-                                        <div class="fe-notif-text"><strong>Vault access granted</strong> — Meridian Ventures opened your data room after mutual opt-in.</div>
-                                    </div>
-                                </div>
+                        <div class="fe-bif-card investor fe-reveal">
+                            <div class="fe-bif-content">
+                                <span class="fe-bif-pill">For Investors</span>
+                                <h2 class="fe-bif-title">Discover Promising Opportunities</h2>
+                                <p class="fe-bif-desc">Explore KYC-verified startups with structured diligence rooms and invest in high-conviction founders.</p>
+                                <a href="/signup?role=investor" class="fe-btn fe-btn-primary" data-link>Explore Startups &rarr;</a>
+                            </div>
+                            <div class="fe-bif-media">
+                                <img src="/images/card-investor.jpg" alt="Investor exploring startups" class="fe-bif-img">
                             </div>
                         </div>
                     </div>
@@ -953,6 +1238,19 @@ export default class extends AbstractView {
                             </ul>
                             <a href="/signup?role=investor" class="fe-btn fe-btn-secondary" data-link style="width:100%">Apply as Investor</a>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 6B: READY CTA BANNER -->
+            <section class="fe-cta-banner-section">
+                <div class="fe-container">
+                    <div class="fe-cta-banner fe-reveal">
+                        <div>
+                            <h3>Ready to take the next step?</h3>
+                            <p>Join verified founders and mandate-fit investors on Funding Easy today.</p>
+                        </div>
+                        <a href="/signup" class="fe-cta-banner-btn" data-link>Get Started &rarr;</a>
                     </div>
                 </div>
             </section>
