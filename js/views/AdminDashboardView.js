@@ -147,8 +147,10 @@ export default class extends AbstractView {
                 .adm-nav-item.active { background: rgba(255,255,255,0.16); color: #ffffff; font-weight: 600; border-left-color: #6ee7b7; }
                 .adm-overview-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
                 .adm-overview-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 18px; align-items: start; }
-                @media (max-width: 1220px) { .adm-overview-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .adm-overview-grid { grid-template-columns: minmax(0, 1fr); } }
-                @media (max-width: 640px) { .adm-overview-kpis { grid-template-columns: minmax(0, 1fr); } }
+                .adm-verif-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+                .adm-verif-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+                @media (max-width: 1220px) { .adm-overview-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .adm-overview-grid, .adm-verif-grid { grid-template-columns: minmax(0, 1fr); } .adm-verif-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+                @media (max-width: 640px) { .adm-overview-kpis, .adm-verif-kpis { grid-template-columns: minmax(0, 1fr); } }
                 
                 /* Keyboard Accessibility Focus Styles */
                 [tabindex="0"]:focus, a:focus, button:focus, select:focus, input:focus, textarea:focus {
@@ -937,106 +939,146 @@ export default class extends AbstractView {
     }
 
     getVerificationHtml() {
-        let sidePanel = '';
-        if (this.state.selectedKycId) {
-            const kyc = this.state.kycQueue.find(k => k.id === this.state.selectedKycId);
-            if (kyc) {
-                sidePanel = `
-                    <div class="adm-drawer-overlay active" onclick="document.dispatchEvent(new CustomEvent('closeDrawer'))"></div>
-                    <div class="adm-drawer active">
-                        <div class="adm-drawer-header">
-                            <h3 style="font-size: 1.125rem; font-weight: 600; margin: 0;">Details</h3>
-                            <button class="adm-drawer-close" onclick="document.dispatchEvent(new CustomEvent('closeDrawer'))">&times;</button>
-                        </div>
-                        <div class="adm-drawer-content">
-                            <div class="adm-card" style="display: flex; flex-direction: column; min-height: 280px; max-height: calc(100vh - 180px); overflow-y: auto;">
-                                <div style="padding: 24px; border-bottom: 1px solid var(--adm-border); display: flex; justify-content: space-between; align-items: flex-start;">
-                                    <div>
-                                        <h3 style="font-size: 1.125rem; font-weight: 600;">${kyc.name}</h3>
-                                        <div style="color: var(--adm-text-muted); font-size: 0.875rem; margin-top:4px;">${kyc.type} • ID: ${kyc.id}</div>
-                                    </div>
-                                    <span class="adm-badge pending">${kyc.status}</span>
-                                </div>
-                                <div style="padding: 24px; flex: 1;">
-                                    <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Submitted Documents</h4>
-                                    <div style="display: flex; gap: 12px; margin-bottom: 24px;">
-                                        <div style="width: 120px; height: 160px; background: var(--bg-surface-2); border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--adm-text-muted); border:1px dashed var(--divider); cursor:pointer;"><span style="font-size:1.5rem; margin-bottom:4px;">📄</span>ID_Front.jpg</div>
-                                        <div style="width: 120px; height: 160px; background: var(--bg-surface-2); border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--adm-text-muted); border:1px dashed var(--divider); cursor:pointer;"><span style="font-size:1.5rem; margin-bottom:4px;">📄</span>ID_Back.jpg</div>
-                                    </div>
-                                    
-                                    <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Extracted Metadata (Plaid)</h4>
-                                    <div style="background: var(--bg-surface-2); padding: 12px; border-radius: 6px; border: 1px solid var(--adm-border); margin-bottom: 24px; font-size: 0.875rem; display: grid; gap: 8px;">
-                                        <div style="display: flex; justify-content: space-between;"><span style="color: var(--adm-text-muted);">Name Match:</span> <span style="color: var(--adm-success); font-weight: 500;">99%</span></div>
-                                        <div style="display: flex; justify-content: space-between;"><span style="color: var(--adm-text-muted);">DOB Match:</span> <span style="color: var(--adm-success); font-weight: 500;">Exact</span></div>
-                                        <div style="display: flex; justify-content: space-between;"><span style="color: var(--adm-text-muted);">Watchlist Hit:</span> <span style="font-weight:500;">None</span></div>
-                                        <div style="display: flex; justify-content: space-between;"><span style="color: var(--adm-text-muted);">Verified Check:</span> <span style="font-family: monospace; color: var(--adm-text);">${kyc.lastPlaidCheck}</span></div>
-                                    </div>
+        const kycList = Array.isArray(this.state.kycQueue) ? this.state.kycQueue : [];
+        const selectedKyc = kycList.find(k => k.id === this.state.selectedKycId) || kycList[0] || null;
+        if (selectedKyc && !this.state.selectedKycId) {
+            this.state.selectedKycId = selectedKyc.id;
+        }
+        const escalatedCount = kycList.filter(k => k.status === 'Escalated' || k.risk === 'High' || k.risk === 'Medium').length;
 
-                                    <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Reviewer Notes</h4>
-                                    <textarea placeholder="Add internal notes regarding this decision..." style="width: 100%; height: 80px; padding: 12px; border: 1px solid var(--adm-border); border-radius: 6px; resize: none; font-family: inherit; font-size: 0.875rem; margin-bottom: 24px; outline: none; box-sizing:border-box;"></textarea>
-                                </div>
-                                <div style="padding: 24px; border-top: 1px solid var(--adm-border); display: flex; flex-direction: column; gap: 12px;">
-                                    <button class="adm-btn adm-btn-primary" style="width: 100%;">Approve Verification</button>
-                                    <div style="display: flex; gap: 12px;">
-                                        <button class="adm-btn adm-btn-outline" style="flex: 1;">Request Resubmission</button>
-                                        <button class="adm-btn adm-btn-danger" style="flex: 1;">Reject</button>
-                                    </div>
-                                </div>
+        const tbody = kycList.length === 0
+            ? `<tr><td colspan="7" style="text-align:center; color:var(--adm-text-muted); padding:48px;">Queue is empty. All verifications complete! 🎉</td></tr>`
+            : kycList.map(k => {
+                const statusClass = k.status === 'Approved' ? 'approved' : (k.status === 'Escalated' ? 'escalated' : 'pending');
+                const isSel = selectedKyc && selectedKyc.id === k.id;
+                const init = String(k.name || 'KY').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                return `
+                <tr data-kyc-id="${k.id}" style="background: ${isSel ? '#f4f9f6' : 'transparent'}; cursor:pointer;" tabindex="0" role="row">
+                    <td style="padding: 12px 10px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 28px; height: 28px; border-radius: 50%; background: #1c4b3d; color: #ffffff; font-size: 0.65rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${init}</div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 0.82rem;">${k.name}</div>
+                                <div style="font-size: 0.7rem; color: var(--adm-text-muted);">${k.role}</div>
                             </div>
                         </div>
-                    </div>
-                `;
-            }
-        }
-
-        const tbody = this.state.kycQueue.length === 0 ? 
-            `<tr><td colspan="6" style="text-align:center; color:var(--adm-text-muted); padding:48px;">Queue is empty. All verifications complete! 🎉</td></tr>` :
-            this.state.kycQueue.map(k => {
-                const statusClass = k.status === 'Approved' ? 'approved' : (k.status === 'Escalated' ? 'escalated' : 'pending');
-                return `
-                <tr data-kyc-id="${k.id}" style="${this.state.selectedKycId === k.id ? 'background: var(--bg-hover);' : ''}; cursor:pointer;" tabindex="0" role="row">
-                    <td>
-                        <div style="font-weight: 500;">${k.name}</div>
-                        <div style="font-size: 0.75rem; color: var(--adm-text-muted); margin-top:2px;">${k.role}</div>
                     </td>
-                    <td>${k.type}</td>
-                    <td>${k.submitted}</td>
-                    <td><span class="adm-badge ${k.risk === 'Low' ? 'approved' : 'pending'}">${k.risk}</span></td>
-                    <td><span class="adm-badge ${statusClass}">${k.status}</span></td>
-                    <td style="color: var(--adm-text-muted);">${k.assigned}</td>
+                    <td style="padding: 12px 10px; font-size: 0.78rem;">${k.type}</td>
+                    <td style="padding: 12px 10px; font-size: 0.76rem;">
+                        <div>${k.submitted}</div>
+                        <div style="font-size: 0.68rem; color: ${k.risk === 'Medium' || k.risk === 'High' ? '#b91c1c' : 'var(--adm-text-muted)'};">SLA ${k.risk === 'Low' ? '1.2h' : 'Overdue'}</div>
+                    </td>
+                    <td style="padding: 12px 10px;"><span class="adm-badge ${k.risk === 'Low' ? 'approved' : 'pending'}" style="font-size: 0.66rem;">${k.risk}</span></td>
+                    <td style="padding: 12px 10px;"><span class="adm-badge ${statusClass}" style="font-size: 0.66rem;">${k.status}</span></td>
+                    <td style="padding: 12px 10px; color: var(--adm-text-muted); font-size: 0.76rem;">${k.assigned}</td>
+                    <td style="padding: 12px 10px; text-align: right;">
+                        <button type="button" class="adm-btn adm-btn-outline" style="padding: 4px 10px; font-size: 0.72rem; background: ${isSel ? '#1c4b3d' : '#ffffff'}; color: ${isSel ? '#ffffff' : 'var(--adm-text)'}; border-color: ${isSel ? '#1c4b3d' : 'var(--adm-border)'};">${isSel ? 'Reviewing' : 'Review'}</button>
+                    </td>
                 </tr>
             `}).join('');
 
+        const inspectorHtml = selectedKyc ? `
+            <div class="adm-card" style="padding: 20px; border-radius: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px;">
+                    <div>
+                        <h3 style="font-size: 1.02rem; font-weight: 700; margin: 0;">${selectedKyc.name} · ${selectedKyc.type}</h3>
+                        <div style="color: var(--adm-text-muted); font-size: 0.74rem; margin-top: 3px;">${selectedKyc.role} · ID: ${selectedKyc.id}</div>
+                    </div>
+                    <span class="adm-badge pending" style="font-size: 0.66rem;">Reviewing</span>
+                </div>
+
+                <div style="display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--adm-border);">
+                    <button type="button" id="kycApproveBtn" class="adm-btn adm-btn-primary" style="background: #1c4b3d; border-color: #1c4b3d; padding: 6px 12px; font-size: 0.75rem; font-weight: 600;">Approve</button>
+                    <button type="button" id="kycRequestInfoBtn" class="adm-btn adm-btn-outline" style="background: #ffffff; padding: 6px 10px; font-size: 0.75rem;">Request Info</button>
+                    <button type="button" id="kycEscalateBtn" class="adm-btn adm-btn-outline" style="background: #ffffff; padding: 6px 10px; font-size: 0.75rem;">Escalate</button>
+                    <button type="button" id="kycRejectBtn" class="adm-btn adm-btn-outline" style="background: #fef2f2; color: #b91c1c; border-color: #fecaca; padding: 6px 10px; font-size: 0.75rem;">Reject</button>
+                </div>
+
+                <h4 style="font-size: 0.72rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 700; margin: 0 0 8px 0; letter-spacing: 0.05em;">Automated Compliance Checks</h4>
+                <div style="display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; font-size: 0.76rem; background: #f8faf9; border: 1px solid var(--adm-border); border-radius: 8px; padding: 10px 12px;">
+                    <div style="display: flex; justify-content: space-between;"><span>Identity Document Match</span><strong style="color: ${selectedKyc.risk === 'Low' ? '#15803d' : '#b45309'};">${selectedKyc.risk === 'Low' ? 'Verified' : 'Partial'}</strong></div>
+                    <div style="display: flex; justify-content: space-between;"><span>AML / Sanctions Screening</span><strong style="color: #15803d;">Clear</strong></div>
+                    <div style="display: flex; justify-content: space-between;"><span>Address Verification</span><strong style="color: ${selectedKyc.risk === 'Low' ? '#15803d' : '#b91c1c'};">${selectedKyc.risk === 'Low' ? 'Clear' : 'Flagged'}</strong></div>
+                    <div style="display: flex; justify-content: space-between;"><span>PEP Check</span><strong style="color: #15803d;">Clear</strong></div>
+                </div>
+
+                <h4 style="font-size: 0.72rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 700; margin: 0 0 8px 0; letter-spacing: 0.05em;">Submitted Documents</h4>
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--adm-border); border-radius: 8px; font-size: 0.78rem;">
+                        <span>📄 Passport_ID.pdf</span>
+                        <button type="button" class="adm-btn adm-btn-outline" onclick="document.dispatchEvent(new CustomEvent('admToast', { detail: 'Viewing Passport_ID.pdf' }))" style="padding: 3px 10px; font-size: 0.7rem; background: #ffffff;">View</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--adm-border); border-radius: 8px; font-size: 0.78rem;">
+                        <span>📄 Utility_Bill.pdf</span>
+                        <button type="button" class="adm-btn adm-btn-outline" onclick="document.dispatchEvent(new CustomEvent('admToast', { detail: 'Viewing Utility_Bill.pdf' }))" style="padding: 3px 10px; font-size: 0.7rem; background: #ffffff;">View</button>
+                    </div>
+                </div>
+
+                <h4 style="font-size: 0.72rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 700; margin: 0 0 6px 0; letter-spacing: 0.05em;">Compliance Notes</h4>
+                <textarea placeholder="Add internal reviewer notes regarding this decision..." style="width: 100%; height: 74px; padding: 10px; border: 1px solid var(--adm-border); border-radius: 8px; resize: vertical; font-family: inherit; font-size: 0.78rem; outline: none; box-sizing: border-box;"></textarea>
+            </div>
+        ` : `<div class="adm-card" style="padding: 24px; text-align: center; color: var(--adm-text-muted);">Select an item from the queue to inspect credentials.</div>`;
+
         return `
             ${this.getBreadcrumbHtml('verification', this.state.selectedKycId)}
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+            <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
                 <div>
-                    <h1 style="font-size: 1.5rem; font-weight: 600; margin: 0;">Verification Queue</h1>
+                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0;">Verification Queue</h1>
                     <p style="color: var(--adm-text-muted); font-size: 0.875rem; margin: 4px 0 0 0;">Approve identity and entity credentials.</p>
                 </div>
-                <div style="display: flex; gap: 12px;">
-                    <select style="padding: 8px 12px; border: 1px solid var(--adm-border); border-radius: 6px; background: var(--adm-surface); font-size: 0.875rem; outline:none;"><option>All Roles</option><option>Entrepreneurs</option><option>Investors</option></select>
-                    <select style="padding: 8px 12px; border: 1px solid var(--adm-border); border-radius: 6px; background: var(--adm-surface); font-size: 0.875rem; outline:none;"><option>Pending Only</option><option>Escalated</option></select>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <select style="padding: 6px 10px; border: 1px solid var(--adm-border); border-radius: 6px; background: #ffffff; font-size: 0.8rem; outline:none;"><option>All Roles</option><option>Entrepreneurs</option><option>Investors</option></select>
+                    <select style="padding: 6px 10px; border: 1px solid var(--adm-border); border-radius: 6px; background: #ffffff; font-size: 0.8rem; outline:none;"><option>Pending Only</option><option>Escalated</option></select>
+                    <button type="button" class="adm-btn adm-btn-outline" onclick="document.dispatchEvent(new CustomEvent('admToast', { detail: 'Verification CSV exported.' }))" style="background: #ffffff; padding: 6px 12px; font-size: 0.78rem;">⬇ Export CSV</button>
                 </div>
             </div>
 
-            <div class="adm-split-view">
-                <div class="adm-card" style="overflow-x: auto;">
-                    <table class="adm-table">
+            <!-- 4-Card KPI Strip -->
+            <div class="adm-verif-kpis">
+                <div class="adm-card" style="padding: 16px; border-radius: 12px;">
+                    <div style="font-size: 0.72rem; color: var(--adm-text-muted); font-weight: 600;">Pending Reviews</div>
+                    <div style="font-size: 1.6rem; font-weight: 700; color: #1c4b3d; margin: 4px 0;">${kycList.length}</div>
+                    <div style="font-size: 0.68rem; color: var(--adm-text-muted);">SLA target: &lt;2h</div>
+                </div>
+                <div class="adm-card" style="padding: 16px; border-radius: 12px;">
+                    <div style="font-size: 0.72rem; color: var(--adm-text-muted); font-weight: 600;">Avg. Review Time</div>
+                    <div style="font-size: 1.6rem; font-weight: 700; color: var(--adm-text); margin: 4px 0;">1.4h</div>
+                    <div style="font-size: 0.68rem; color: #15803d;">-12% this week</div>
+                </div>
+                <div class="adm-card" style="padding: 16px; border-radius: 12px;">
+                    <div style="font-size: 0.72rem; color: var(--adm-text-muted); font-weight: 600;">Auto-Verified Today</div>
+                    <div style="font-size: 1.6rem; font-weight: 700; color: var(--adm-text); margin: 4px 0;">18</div>
+                    <div style="font-size: 0.68rem; color: var(--adm-text-muted);">84% pass rate</div>
+                </div>
+                <div class="adm-card" style="padding: 16px; border-radius: 12px;">
+                    <div style="font-size: 0.72rem; color: var(--adm-text-muted); font-weight: 600;">Flagged / Escalated</div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin: 4px 0;">
+                        <span style="font-size: 1.6rem; font-weight: 700; color: #b45309;">${escalatedCount}</span>
+                        <span style="font-size: 0.66rem; background: #fef9ec; color: #b45309; padding: 2px 8px; border-radius: 999px; font-weight: 600;">⚠ Reviewing</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2-Column Queue + Inline Inspector -->
+            <div class="adm-verif-grid">
+                <div class="adm-card" style="overflow-x: auto; border-radius: 12px;">
+                    <div style="padding: 14px 16px; border-bottom: 1px solid var(--adm-border); font-weight: 700; font-size: 0.9rem;">Enriched Verification Queue Table</div>
+                    <table class="adm-table" style="font-size: 0.78rem;">
                         <thead>
                             <tr>
-                                <th>Entity</th>
-                                <th>Type</th>
-                                <th>Submitted</th>
-                                <th>Risk</th>
-                                <th>Status</th>
-                                <th>Assigned</th>
+                                <th style="padding: 10px;">Entity</th>
+                                <th style="padding: 10px;">Type</th>
+                                <th style="padding: 10px;">Submitted &amp; SLA</th>
+                                <th style="padding: 10px;">Risk</th>
+                                <th style="padding: 10px;">Status</th>
+                                <th style="padding: 10px;">Assigned</th>
+                                <th style="padding: 10px; text-align: right;">Action</th>
                             </tr>
                         </thead>
                         <tbody>${tbody}</tbody>
                     </table>
                 </div>
-                ${sidePanel}
+                ${inspectorHtml}
             </div>
         `;
     }
@@ -1182,20 +1224,40 @@ export default class extends AbstractView {
             });
         });
         
-        const approveBtn = document.querySelector('.adm-btn-primary');
-        if (approveBtn && approveBtn.innerText.includes('Approve Verification')) {
+        const approveBtn = document.getElementById('kycApproveBtn');
+        if (approveBtn) {
             approveBtn.addEventListener('click', () => {
                 const kyc = this.state.kycQueue.find(k => k.id === this.state.selectedKycId);
                 if (kyc) {
                     this.state.notificationsQueue.forEach(n => {
-                        if (n.desc.includes(kyc.name) || n.title.includes(kyc.name)) {
-                            n.read = true;
-                        }
+                        if (n.desc.includes(kyc.name) || n.title.includes(kyc.name)) n.read = true;
                     });
                 }
                 this.state.kycQueue = this.state.kycQueue.filter(k => k.id !== this.state.selectedKycId);
-                this.state.selectedKycId = null;
+                this.state.selectedKycId = this.state.kycQueue[0] ? this.state.kycQueue[0].id : null;
                 this.showToast('Verification approved successfully.', 'success');
+                this.renderModule();
+            });
+        }
+        const reqInfoBtn = document.getElementById('kycRequestInfoBtn');
+        if (reqInfoBtn) {
+            reqInfoBtn.addEventListener('click', () => this.showToast('Requested updated compliance documents.', 'info'));
+        }
+        const escalateBtn = document.getElementById('kycEscalateBtn');
+        if (escalateBtn) {
+            escalateBtn.addEventListener('click', () => {
+                const kyc = this.state.kycQueue.find(k => k.id === this.state.selectedKycId);
+                if (kyc) kyc.status = 'Escalated';
+                this.showToast('Verification escalated to senior compliance.', 'warning');
+                this.renderModule();
+            });
+        }
+        const rejectBtn = document.getElementById('kycRejectBtn');
+        if (rejectBtn) {
+            rejectBtn.addEventListener('click', () => {
+                this.state.kycQueue = this.state.kycQueue.filter(k => k.id !== this.state.selectedKycId);
+                this.state.selectedKycId = this.state.kycQueue[0] ? this.state.kycQueue[0].id : null;
+                this.showToast('Verification rejected.', 'error');
                 this.renderModule();
             });
         }
