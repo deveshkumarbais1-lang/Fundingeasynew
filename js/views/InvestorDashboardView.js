@@ -447,6 +447,10 @@ export default class InvestorDashboardView extends AbstractView {
                 .inv-watchlist-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; padding: 0 28px 32px 28px; align-items: start; }
                 @media (max-width: 1080px) { .inv-watchlist-grid { grid-template-columns: minmax(0, 1fr); } }
                 @media (max-width: 640px) { .inv-watchlist-grid { padding: 0 16px 24px; } }
+                .inv-pipeline-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(270px, 0.9fr); gap: 20px; padding: 20px 28px 32px; align-items: start; }
+                .inv-kanban-4col { display: grid; grid-template-columns: repeat(4, minmax(175px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+                @media (max-width: 1180px) { .inv-pipeline-grid { grid-template-columns: minmax(0, 1fr); } }
+                @media (max-width: 640px) { .inv-pipeline-grid { padding: 16px; } .inv-kanban-4col { grid-template-columns: minmax(0, 1fr); } }
 
                 /* Collapsed overrides */
                 .collapsed-nav .inv-left-rail { width: 72px; }
@@ -3431,92 +3435,118 @@ export default class InvestorDashboardView extends AbstractView {
 
         const activeFilterStage = this.state.dealsFilterStage;
 
+        const selectedDeal = deals.find(d => d.id === this.state.selectedDealId) || deals[0] || this.state.deals[0];
+        const selMonogram = selectedDeal ? (selectedDeal.name || 'S').slice(0, 2).toUpperCase() : 'FE';
+        const selVdrFiles = (selectedDeal && Array.isArray(selectedDeal.vdrFiles) && selectedDeal.vdrFiles.length > 0)
+            ? selectedDeal.vdrFiles
+            : [
+                { name: 'Pitch_Deck_v1.pdf', state: 'open' },
+                { name: 'Tech_Architecture_Spec.pdf', state: 'locked' }
+            ];
+        const selHistory = (selectedDeal && Array.isArray(selectedDeal.stageHistory) && selectedDeal.stageHistory.length > 0)
+            ? selectedDeal.stageHistory
+            : [
+                { stage: 'Sourced', timestamp: 'May 22, 2026 · 10:40 AM', done: true },
+                { stage: 'Interest Expressed', timestamp: 'May 23, 2026 · 03:30 PM', done: true }
+            ];
+
         let html = `
             <div class="view-header" style="margin-bottom: 0; padding-bottom: 16px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 12px;">
                     <div>
-                        <h1 style="font-size: 1.5rem; font-weight: 600; color: var(--inv-text-primary);">Active Pipeline</h1>
-                        <p class="text-sm text-muted mt-1">Manage negotiation stages, VDR checklists, and founder response SLAs.</p>
+                        <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--inv-text-primary); margin: 0;">Active Pipeline</h1>
+                        <p class="text-sm text-muted mt-1" style="margin: 4px 0 0 0;">Manage negotiation stages, VDR checklists, and founder response SLAs.</p>
                     </div>
-                    <div class="flex items-center gap-2" style="background: rgba(255,255,255,0.02); border: 1px solid var(--inv-divider); padding: 6px 12px; border-radius: 6px; font-size: 0.72rem;">
-                        <span style="color: var(--inv-accent); font-weight: bold;">⚡ Funnel Velocity:</span>
-                        <span style="color: var(--inv-text-secondary);">12.7 days sourced-to-diligence (benchmark: 16 days)</span>
+                    <div class="flex items-center gap-2" style="background: #fef9ec; border: 1px solid #f5dfa6; padding: 6px 12px; border-radius: 8px; font-size: 0.72rem; color: #784b06;">
+                        <span style="font-weight: 700;">⚡ Funnel Velocity:</span>
+                        <span>12.7 days sourced-to-diligence (Benchmark: 16 days)</span>
                     </div>
                 </div>
             </div>
-            
-            <div class="kanban-board" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; overflow-x: auto; padding-bottom: 24px;">
+
+            <div class="inv-pipeline-grid">
+                <!-- LEFT: 4-Column Kanban Board -->
+                <div class="inv-kanban-4col" style="min-width: 0;">
         `;
 
         cols.forEach(col => {
             const colDeals = deals.filter(d => d.status === col.id);
             const isHighlightedColumn = activeFilterStage === col.id;
-            const columnStyle = isHighlightedColumn ? 'border-color: var(--inv-accent); background: rgba(47, 107, 94, 0.05);' : '';
+            const columnStyle = isHighlightedColumn ? 'border-color: #1c4b3d; background: #edf6f1;' : '';
 
             html += `
-                <div class="kanban-col" style="background: rgba(255,255,255,0.01); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 12px; ${columnStyle}">
-                    <div class="kanban-header" style="display:flex; flex-direction:column; gap:4px; margin-bottom:16px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:0.9rem;">
+                <div class="kanban-col" style="background: #f5f8f6; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 12px; min-height: 380px; display: flex; flex-direction: column; ${columnStyle}">
+                    <div class="kanban-header" style="display:flex; flex-direction:column; gap:3px; margin-bottom:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:0.86rem;">
                             <span style="color: var(--inv-text-primary);">${col.title}</span>
-                            <span style="background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; color: var(--inv-text-primary); border: 1px solid var(--inv-divider);">${colDeals.length}</span>
+                            <span style="background: #ffffff; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; color: var(--inv-text-primary); border: 1px solid var(--inv-divider);">${colDeals.length}</span>
                         </div>
-                        <span style="font-size: 0.65rem; color: var(--inv-text-secondary); font-style: italic;">${col.benchmark}</span>
+                        <span style="font-size: 0.66rem; color: var(--inv-text-secondary);">${col.benchmark}</span>
                     </div>
             `;
 
+            if (colDeals.length === 0) {
+                html += `
+                    <div style="flex: 1; border: 1px dashed #cbd5e1; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 12px; color: var(--inv-text-secondary); background: rgba(255,255,255,0.5);">
+                        <div style="font-size: 1.25rem; margin-bottom: 6px; opacity: 0.7;">📄</div>
+                        <div style="font-weight: 600; font-size: 0.76rem; color: var(--inv-text-primary);">${col.id === 'diligence' ? '0 deals in diligence' : col.id === 'live_deals' ? '0 live deals' : 'No deals in stage'}</div>
+                        <div style="font-size: 0.66rem; margin-top: 3px;">${col.id === 'diligence' ? 'Advance intro deals to initiate diligence' : 'No active closings'}</div>
+                    </div>
+                `;
+            }
+
             colDeals.forEach(d => {
+                const isSel = selectedDeal && selectedDeal.id === d.id;
                 let contextActionHtml = '';
                 if (d.status === 'interest_sent') {
                     contextActionHtml = `
-                        <div style="margin-top: 10px; display: flex; gap: 8px;">
-                            <button class="btn btn-outline btn-sm action-btn" data-action="ping-founder" data-id="${d.id}" style="flex: 1; font-size: 0.7rem; padding: 4px 8px; border-color: var(--inv-divider);">Ping Founder</button>
-                            <button class="btn btn-outline btn-sm action-btn" data-action="pass" data-id="${d.id}" style="border-color: rgba(239, 68, 68, 0.3); color: var(--inv-error); background: rgba(239, 68, 68, 0.05); font-size: 0.7rem; padding: 4px 8px;">Pass</button>
+                        <div style="margin-top: 8px; display: flex; gap: 6px;">
+                            <button class="btn btn-outline btn-sm action-btn" data-action="ping-founder" data-id="${d.id}" style="flex: 1; font-size: 0.68rem; padding: 5px 6px; border-color: var(--inv-divider); background: #ffffff;">View Status</button>
+                            <button class="btn btn-outline btn-sm action-btn" data-action="pass" data-id="${d.id}" style="border-color: rgba(220,38,38,0.25); color: #b91c1c; background: #ffffff; font-size: 0.68rem; padding: 5px 8px;">Pass</button>
                         </div>
-                        <div style="font-size: 0.65rem; color: var(--inv-warning); margin-top: 8px; background: rgba(245, 158, 11, 0.1); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(245, 158, 11, 0.2);">⏳ Responsiveness: ${d.responsiveness}</div>
+                        <div style="font-size: 0.64rem; color: #925408; margin-top: 6px; background: #fef9ec; padding: 4px 6px; border-radius: 5px; border: 1px solid #f5dfa6;">⏳ Responsiveness: ${d.responsiveness}</div>
                     `;
                 } else if (d.status === 'intro_review') {
                     contextActionHtml = `
-                        <div style="margin-top: 10px; display: flex; gap: 8px;">
-                            <button class="btn btn-primary btn-sm action-btn" data-action="schedule-intro" data-id="${d.id}" style="flex: 1; font-size: 0.7rem; padding: 4px 8px;">Schedule Meeting</button>
+                        <div style="margin-top: 8px; display: flex; gap: 6px;">
+                            <button class="btn btn-primary btn-sm action-btn" data-action="schedule-intro" data-id="${d.id}" style="flex: 1; font-size: 0.68rem; padding: 6px 8px; background: #1c4b3d; border-color: #1c4b3d; color: #ffffff; font-weight: 600;">Schedule Meeting</button>
                         </div>
-                        <div style="font-size: 0.65rem; color: var(--inv-success); margin-top: 8px; background: rgba(94, 143, 99, 0.1); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(94, 143, 99, 0.2);">📅 Next: Intro call ready</div>
+                        <div style="font-size: 0.64rem; color: #15803d; margin-top: 6px; background: #edf6f1; padding: 4px 6px; border-radius: 5px; border: 1px solid rgba(28,75,61,0.18);">📅 Next: Intro call ready</div>
                     `;
                 } else if (d.status === 'diligence') {
                     let missingAlert = '';
                     if (d.diligenceMetrics && d.diligenceMetrics.missingFiles.length > 0) {
-                        missingAlert = `<div style="font-size: 0.65rem; color: var(--inv-error); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); padding: 4px 6px; border-radius: 4px; margin-top: 8px;">⚠️ Missing ${d.diligenceMetrics.missingFiles.length} Files</div>`;
+                        missingAlert = `<div style="font-size: 0.64rem; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 4px 6px; border-radius: 5px; margin-top: 6px;">⚠️ Missing ${d.diligenceMetrics.missingFiles.length} Files</div>`;
                     }
                     contextActionHtml = `
-                        <div style="margin-top: 10px; display: flex; gap: 8px;">
-                            <button class="btn btn-outline btn-sm action-btn" data-action="open_vdr" data-id="${d.id}" style="flex: 1; border-color: var(--inv-accent); color: var(--inv-accent); font-size: 0.7rem; padding: 4px 8px;">Review Docs</button>
+                        <div style="margin-top: 8px; display: flex; gap: 6px;">
+                            <button class="btn btn-primary btn-sm action-btn" data-action="open_vdr" data-id="${d.id}" style="flex: 1; background: #1c4b3d; border-color: #1c4b3d; color: #ffffff; font-size: 0.68rem; padding: 6px 8px; font-weight: 600;">Review Docs</button>
                         </div>
                         ${missingAlert}
                     `;
                 } else if (d.status === 'live_deals') {
                     contextActionHtml = `
-                        <div style="margin-top: 10px; display: flex; gap: 8px;">
-                            <button class="btn btn-primary btn-sm action-btn" data-action="issue-term-sheet" data-id="${d.id}" style="flex: 1; font-size: 0.7rem; padding: 4px 8px; background: var(--inv-success);">Issue Term Sheet</button>
+                        <div style="margin-top: 8px; display: flex; gap: 6px;">
+                            <button class="btn btn-primary btn-sm action-btn" data-action="issue-term-sheet" data-id="${d.id}" style="flex: 1; font-size: 0.68rem; padding: 6px 8px; background: #1c4b3d; border-color: #1c4b3d; color: #ffffff; font-weight: 600;">Issue Term Sheet</button>
                         </div>
-                        <div style="font-size: 0.65rem; color: var(--inv-success); margin-top: 8px; font-weight: bold; background: rgba(94, 143, 99, 0.1); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(94, 143, 99, 0.2);">🎯 Closing Date: ${d.closingDate || 'TBD'}</div>
+                        <div style="font-size: 0.64rem; color: #15803d; margin-top: 6px; font-weight: 700; background: #edf6f1; padding: 4px 6px; border-radius: 5px; border: 1px solid rgba(28,75,61,0.18);">🎯 Closing: ${d.closingDate || 'TBD'}</div>
                     `;
                 }
 
                 html += `
-                    <div class="kanban-card ${this.state.selectedDealId === d.id ? 'selected' : ''}" data-id="${d.id}" style="padding: 14px; background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
-                        <div class="flex justify-between mb-3" style="align-items: flex-start;">
+                    <div class="kanban-card ${isSel ? 'selected' : ''}" data-id="${d.id}" style="padding: 12px; background: #ffffff; border: 1px solid ${isSel ? '#1c4b3d' : 'var(--inv-divider)'}; border-radius: 10px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 6px rgba(15,23,42,0.04);">
+                        <div class="flex justify-between mb-2" style="align-items: flex-start; gap: 6px;">
                             <div>
                                 <div class="font-semibold text-sm" style="color: var(--inv-text-primary); margin-bottom: 2px;">${d.name}</div>
-                                <div style="font-size: 0.65rem; color: var(--inv-text-secondary);">${d.sector} • ${d.stage}</div>
+                                <div style="font-size: 0.66rem; color: var(--inv-text-secondary);">${d.stage} • ${d.sector}</div>
                             </div>
-                            <div style="background: rgba(201, 162, 39, 0.1); border: 1px solid var(--inv-premium); color: var(--inv-premium); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: bold;">★ ${d.match}%</div>
+                            <span style="background: #edf6f1; border: 1px solid rgba(28,75,61,0.20); color: #1c4b3d; padding: 2px 6px; border-radius: 6px; font-size: 0.64rem; font-weight: 700; white-space: nowrap;">${d.match}%</span>
                         </div>
-                        <div style="display: flex; gap: 12px; font-size: 0.7rem; color: var(--inv-text-primary); margin-bottom: 8px; border-top: 1px dashed var(--inv-divider); padding-top: 8px;">
+                        <div style="display: flex; gap: 10px; font-size: 0.68rem; color: var(--inv-text-primary); margin-bottom: 6px; border-top: 1px dashed var(--inv-divider); padding-top: 6px; flex-wrap: wrap;">
                             <div><span class="text-muted">Ask:</span> <strong>${d.ask}</strong></div>
-                            <div><span class="text-muted">Rev:</span> <strong style="color: var(--inv-success);">${d.revenue}</strong></div>
+                            <div><span class="text-muted">Rev:</span> <strong style="color: #15803d;">${d.revenue}</strong></div>
                         </div>
-                        
-                        <!-- Contextual Action Layer -->
-                        <div style="border-top: 1px solid var(--inv-divider); padding-top: 4px; margin-top: 8px;">
+                        <div style="border-top: 1px solid var(--inv-divider); padding-top: 4px; margin-top: 6px;">
                             ${contextActionHtml}
                         </div>
                     </div>
@@ -3524,7 +3554,84 @@ export default class InvestorDashboardView extends AbstractView {
             });
             html += `</div>`;
         });
-        return html + `</div>`;
+
+        html += `
+                </div>
+
+                <!-- RIGHT: Active Deal Tracker Inspector Panel -->
+                <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); min-width: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--inv-divider);">
+                        <span style="font-size: 0.85rem; font-weight: 700; color: var(--inv-text-primary);">Active Deal Tracker</span>
+                        <span style="font-size: 0.7rem; color: var(--inv-text-secondary);">Inspector</span>
+                    </div>
+
+                    ${selectedDeal ? `
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 36px; height: 36px; border-radius: 8px; background: #1c4b3d; color: #ffffff; font-weight: 700; font-size: 0.82rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${selMonogram}</div>
+                                <div>
+                                    <div style="font-size: 1rem; font-weight: 700; color: var(--inv-text-primary);">${selectedDeal.name}</div>
+                                    <div class="text-xs text-muted">${selectedDeal.stage} • ${selectedDeal.sector}</div>
+                                </div>
+                            </div>
+                            <span style="font-size: 0.76rem; font-weight: 700; color: #1c4b3d; background: #edf6f1; padding: 3px 8px; border-radius: 6px;">${selectedDeal.match}% Match</span>
+                        </div>
+
+                        <button class="btn btn-primary action-btn" data-action="request_intro" data-id="${selectedDeal.id}" style="width: 100%; background: #1c4b3d; border-color: #1c4b3d; color: #ffffff; font-weight: 600; padding: 9px 12px; border-radius: 8px; margin-bottom: 16px; font-size: 0.78rem;">Express Interest to Advance</button>
+
+                        <div style="margin-bottom: 14px;">
+                            <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary); margin-bottom: 8px;">Raise &amp; Traction</div>
+                            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.75rem;">
+                                <div style="display: flex; justify-content: space-between;"><span class="text-muted">Instrument</span><strong>${selectedDeal.ask || 'SAFE'}</strong></div>
+                                <div style="display: flex; justify-content: space-between;"><span class="text-muted">Revenue</span><strong>${selectedDeal.revenue || 'Pre-revenue'}</strong></div>
+                                <div style="display: flex; justify-content: space-between;"><span class="text-muted">Business Model</span><strong>${selectedDeal.businessModel || 'B2B SaaS'}</strong></div>
+                                <div style="display: flex; justify-content: space-between;"><span class="text-muted">Validation</span><strong>${selectedDeal.growth || 'Verified'}</strong></div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--inv-divider); border-bottom: 1px solid var(--inv-divider); margin-bottom: 14px;">
+                            <span style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary);">Conviction</span>
+                            <span style="font-size: 0.75rem; font-weight: 700; background: #fef9ec; border: 1px solid #f5dfa6; color: #925408; padding: 2px 9px; border-radius: 6px;">★ ${selectedDeal.convictionScore || 8} / 10</span>
+                        </div>
+
+                        <div style="background: #f8faf9; border: 1px solid var(--inv-divider); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary);">Virtual Data Room</span>
+                                <span style="font-size: 0.64rem; font-weight: 700; color: var(--inv-text-secondary);">${selectedDeal.vaultState === 'unlocked' ? '🔓 UNLOCKED' : '🔒 LOCKED'}</span>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;">
+                                ${selVdrFiles.slice(0, 2).map(f => `
+                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--inv-text-primary);">
+                                        <span>📄 ${f.name}</span>
+                                        <span style="color: var(--inv-text-secondary); font-size: 0.68rem;">${f.state === 'open' ? 'Open' : '🔒 Locked'}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <button class="btn btn-outline btn-sm action-btn" data-action="request_vdr" data-id="${selectedDeal.id}" style="width: 100%; background: #ffffff; border-color: var(--inv-divider); color: var(--inv-text-primary); font-weight: 600; font-size: 0.74rem;">Request Vault Access</button>
+                        </div>
+
+                        <div>
+                            <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary); margin-bottom: 8px;">Stage History</div>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                ${selHistory.map(sh => `
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 0.73rem;">
+                                        <div style="display: flex; align-items: flex-start; gap: 8px;">
+                                            <span style="width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; background: ${sh.done ? '#1c4b3d' : '#cbd5e1'};"></span>
+                                            <div>
+                                                <div style="font-weight: ${sh.done ? '700' : '500'}; color: var(--inv-text-primary);">${sh.stage}</div>
+                                                <div class="text-xs text-muted" style="font-size: 0.66rem;">${sh.timestamp || ''}</div>
+                                            </div>
+                                        </div>
+                                        ${sh.done ? '<span style="color:#15803d;font-size:0.68rem;font-weight:600;">✓ Done</span>' : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : '<div class="text-sm text-muted">Select a deal to inspect details.</div>'}
+                </div>
+            </div>
+        `;
+        return html;
 
 
     }
