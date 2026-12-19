@@ -99,17 +99,20 @@ export default class extends AbstractView {
                 'Permissions':    { 'Super Admin': true, 'Compliance Officer': false, 'Operations': false, 'Support': false }
             },
             usersQueue: [
-                { id: 'usr-1', name: 'John Doe', email: 'john.doe@gmail.com', role: 'Investor', investorType: 'Angel', kycStatus: 'Failed', status: 'Active', joined: '2026-04-12', company: 'Self', lastActive: '2 hours ago', notes: 'Identity KYC mismatch reported.' },
-                { id: 'usr-2', name: 'Alice Smith', email: 'alice@acme.co', role: 'Entrepreneur', startup: 'Acme Corp', kycStatus: 'Cleared', verifiedAt: '2026-05-02 10:15:00 UTC', status: 'Active', joined: '2026-05-01', company: 'Acme Corp', lastActive: '10 mins ago', notes: 'Founder of Acme Corp.' },
-                { id: 'usr-3', name: 'Sarah Lee', email: 'sarah.lee@capital.vc', role: 'Investor', investorType: 'VC', kycStatus: 'Cleared', verifiedAt: '2026-03-21 09:30:00 UTC', status: 'Active', joined: '2026-03-20', company: 'Omega Partners', lastActive: '5 hours ago', notes: 'VC general partner.' },
-                { id: 'usr-4', name: 'Bob Jones', email: 'bob@synthos.io', role: 'Entrepreneur', startup: 'SynthOS', kycStatus: 'Pending', status: 'Active', joined: '2026-05-15', company: 'SynthOS', lastActive: '1 day ago', notes: 'Entity verification in progress.' },
-                { id: 'usr-5', name: 'System Admin', email: 'admin@fundingeasy.com', role: 'Admin', kycStatus: 'Cleared', verifiedAt: '2024-01-01 00:00:00 UTC', status: 'Active', joined: '2024-01-01', company: 'Funding Easy', lastActive: 'Just now', notes: 'Platform super administrator.' },
-                { id: 'usr-6', name: 'Support Bot', email: 'support@fundingeasy.com', role: 'Admin', kycStatus: 'Cleared', verifiedAt: '2025-06-12 00:00:00 UTC', status: 'Inactive', joined: '2025-06-12', company: 'Funding Easy', lastActive: '3 days ago', notes: 'Support automation agent.' }
+                { id: 'usr-1', name: 'John Doe', email: 'john.doe@gmail.com', phone: '+1 (555) 019-2834', location: 'New York, US', role: 'Investor', investorType: 'Investor Tier 2', kycStatus: 'Failed', kycSubnote: 'ID Address Mismatch', status: 'Active', riskTier: 'High', portfolioSummary: '4 deals · $1.2M', accountType: 'Accredited Investor (Reg D)', committedAmount: '$1,200,000 (4 Deals)', dataRoomsAccessed: '3 VDRs', joined: '2026-04-12', company: 'Self', lastActive: '2 hours ago', notes: 'Address mismatch noted on utility bill vs government ID.' },
+                { id: 'usr-2', name: 'Alice Smith', email: 'alice@acme.co', phone: '+91 98201 44120', location: 'Bengaluru, IN', role: 'Entrepreneur', startup: 'Acme Corp', kycStatus: 'Cleared', verifiedAt: '2026-05-02 10:15:00 UTC', status: 'Active', riskTier: 'Low', portfolioSummary: 'Acme Co · Series A', accountType: 'Verified Founder (Pvt Ltd)', committedAmount: '$4.5M Target Raise', dataRoomsAccessed: '1 Own VDR', joined: '2026-05-01', company: 'Acme Corp', lastActive: '10 mins ago', notes: 'Founder of Acme Corp.' },
+                { id: 'usr-3', name: 'Sarah Lee', email: 'sarah.lee@capital.vc', phone: '+1 (415) 890-3312', location: 'San Francisco, US', role: 'Investor', investorType: 'VC Partner', kycStatus: 'Cleared', verifiedAt: '2026-03-21 09:30:00 UTC', status: 'Active', riskTier: 'Low', portfolioSummary: 'Capital VC · $3.5M', accountType: 'Institutional Fund (GP)', committedAmount: '$3,500,000 (6 Deals)', dataRoomsAccessed: '8 VDRs', joined: '2026-03-20', company: 'Omega Partners', lastActive: '5 hours ago', notes: 'VC general partner.' },
+                { id: 'usr-4', name: 'Bob Jones', email: 'bob@synthos.io', phone: '+91 99104 77210', location: 'Mumbai, IN', role: 'Entrepreneur', startup: 'SynthOS', kycStatus: 'Pending', kycSubnote: 'Awaiting UBO Check', status: 'Active', riskTier: 'Medium', portfolioSummary: 'SynthOS · Seed', accountType: 'Founder Applicant', committedAmount: '$1.5M Target Raise', dataRoomsAccessed: '1 Own VDR', joined: '2026-05-15', company: 'SynthOS', lastActive: '1 day ago', notes: 'Entity verification in progress.' },
+                { id: 'usr-5', name: 'Jane Sterling', email: 'jane@fundingeasy.com', phone: '+91 80 4120 9900', location: 'Bengaluru, IN', role: 'Admin', kycStatus: 'Cleared', verifiedAt: '2024-01-01 00:00:00 UTC', status: 'Active', riskTier: 'Low', portfolioSummary: 'System Team', accountType: 'Super Admin', committedAmount: 'N/A', dataRoomsAccessed: 'Full Audit Access', joined: '2024-01-01', company: 'Funding Easy', lastActive: 'Just now', notes: 'Platform super administrator.' },
+                { id: 'usr-6', name: 'Support Bot', email: 'support@fundingeasy.com', phone: 'Automated', location: 'Cloud', role: 'System', kycStatus: 'Cleared', verifiedAt: '2025-09-12 00:00:00 UTC', status: 'Active', riskTier: 'Low', portfolioSummary: 'Automated Services', accountType: 'Service Account', committedAmount: 'N/A', dataRoomsAccessed: 'System Scope', joined: '2025-09-12', company: 'Funding Easy', lastActive: '3 mins ago', notes: 'Support automation agent.' },
+                { id: 'usr-7', name: 'Elena Rostova', email: 'elena@rostovcap.com', phone: '+44 20 7946 0821', location: 'London, UK', role: 'Investor', investorType: 'Family Office', kycStatus: 'Cleared', verifiedAt: '2026-01-12 14:20:00 UTC', status: 'Active', riskTier: 'Low', portfolioSummary: 'Rostov Cap · $2.1M', accountType: 'Family Office Mandate', committedAmount: '$2,100,000 (3 Deals)', dataRoomsAccessed: '5 VDRs', joined: '2026-01-10', company: 'Rostov Capital', lastActive: '4 hours ago', notes: 'Cross-border mandate approved.' }
             ],
             selectedUserId: null,
+            usersActiveTab: 'all',
             usersFilterRole: 'All',
             usersFilterKyc: 'All',
-            usersFilterStatus: 'All'
+            usersFilterStatus: 'All',
+            usersFilterRisk: 'All'
         };
     }
 
@@ -198,6 +201,21 @@ export default class extends AbstractView {
                 .adm-metric-card:hover { background: var(--bg-hover) !important; }
                 .adm-metric-card.active { border-color: var(--adm-accent) !important; box-shadow: 0 0 0 2px var(--brand-primary-soft); }
                 .adm-split-view { display: flex; flex-direction: column; gap: 24px; height: auto; min-height: 0; align-items: stretch; }
+                .adm-users-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+                .adm-users-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--adm-border); margin-bottom: 16px; overflow-x: auto; }
+                .adm-users-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 10px 14px; font-size: 13px; font-weight: 500; color: var(--adm-text-muted); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+                .adm-users-tab:hover { color: var(--adm-text); }
+                .adm-users-tab.active { color: var(--adm-accent); border-bottom-color: var(--adm-accent); font-weight: 600; }
+                .adm-users-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+                .adm-users-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+                .adm-users-grid.with-profile { grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); }
+                @media (max-width: 1100px) {
+                    .adm-users-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                    .adm-users-grid.with-profile { grid-template-columns: minmax(0, 1fr); }
+                }
+                @media (max-width: 640px) {
+                    .adm-users-kpis { grid-template-columns: minmax(0, 1fr); }
+                }
                 .adm-split-view > .adm-card { flex: 0 0 auto; }
                 .adm-drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
                 .adm-drawer-overlay.active { opacity: 1; pointer-events: auto; }
@@ -3428,228 +3446,399 @@ export default class extends AbstractView {
     }
 
     getUsersHtml() {
-        const total = this.state.usersQueue.length;
-        const active = this.state.usersQueue.filter(u => u.status === 'Active').length;
-        const pendingKyc = this.state.usersQueue.filter(u => u.kycStatus === 'Pending' || u.kycStatus === 'Failed').length;
-        const admins = this.state.usersQueue.filter(u => u.role === 'Admin').length;
+        const users = this.state.usersQueue || [];
+        const total = users.length;
+        const investorsCount = users.filter(u => u.role === 'Investor').length;
+        const foundersCount = users.filter(u => u.role === 'Entrepreneur').length;
+        const teamCount = users.filter(u => u.role === 'Admin' || u.role === 'System').length;
+        const flaggedCount = users.filter(u => u.kycStatus === 'Failed' || u.status === 'Inactive' || u.status === 'Suspended').length;
+        const activeCount = users.filter(u => u.status === 'Active').length;
+        const pendingKyc = users.filter(u => u.kycStatus === 'Pending' || u.kycStatus === 'Failed').length;
 
-        // Apply filters
+        const activeTab = this.state.usersActiveTab || 'all';
         const filterRole = this.state.usersFilterRole || 'All';
         const filterKyc = this.state.usersFilterKyc || 'All';
         const filterStatus = this.state.usersFilterStatus || 'All';
+        const filterRisk = this.state.usersFilterRisk || 'All';
 
-        let filtered = this.state.usersQueue.filter(u => {
+        let filtered = users.filter(u => {
+            if (activeTab === 'investors' && u.role !== 'Investor') return false;
+            if (activeTab === 'founders' && u.role !== 'Entrepreneur') return false;
+            if (activeTab === 'team' && u.role !== 'Admin' && u.role !== 'System') return false;
+            if (activeTab === 'flagged' && u.kycStatus !== 'Failed' && u.status === 'Active') return false;
+
             if (filterRole !== 'All' && u.role !== filterRole) return false;
             if (filterKyc !== 'All' && u.kycStatus !== filterKyc) return false;
             if (filterStatus !== 'All' && u.status !== filterStatus) return false;
+            if (filterRisk !== 'All' && (u.riskTier || 'Low') !== filterRisk) return false;
             return true;
         });
 
-        const getKycStyle = (status) => {
-            if (status === 'Cleared') return 'background:var(--success-soft); color:#7bc08f; border:1px solid var(--success-soft);';
-            if (status === 'Pending') return 'background:var(--warning-soft); color:#f0b35a; border:1px solid var(--warning-soft);';
-            return 'background:var(--danger-soft); color:#e08b8b; border:1px solid var(--danger-soft);';
+        const getRolePill = (role) => {
+            if (role === 'Investor') return 'background:#fef3c7; color:#92400e; border:1px solid #fde68a;';
+            if (role === 'Entrepreneur') return 'background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;';
+            if (role === 'Admin') return 'background:#ede9fe; color:#5b21b6; border:1px solid #ddd6fe;';
+            return 'background:#f1f5f9; color:#475569; border:1px solid #e2e8f0;';
         };
 
-        const getStatusStyle = (status) => {
-            if (status === 'Active') return 'background:rgba(16,185,129,0.1); color:var(--adm-success);';
-            return 'background:rgba(128,128,128,0.1); color:var(--adm-text-muted);';
+        const getKycBadge = (u) => {
+            if (u.kycStatus === 'Cleared') {
+                return `<span class="adm-badge" style="background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;">CLEARED</span>`;
+            }
+            if (u.kycStatus === 'Pending') {
+                return `<span class="adm-badge" style="background:#fef3c7; color:#b45309; border:1px solid #fde68a;">PENDING</span>`;
+            }
+            return `
+                <div style="display:flex; flex-direction:column; align-items:flex-start; gap:3px;">
+                    <span class="adm-badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;">FAILED KYC</span>
+                    ${u.kycSubnote ? `<span style="font-size:11px; color:#dc2626; font-weight:500;">${u.kycSubnote}</span>` : ''}
+                </div>
+            `;
         };
 
-        const tbody = filtered.length === 0 ?
-            `<tr><td colspan="6" style="text-align:center; color:var(--adm-text-muted); padding:48px;">No users match the active filters.</td></tr>` :
-            filtered.map(u => `
-                <tr data-user-id="${u.id}" style="${this.state.selectedUserId === u.id ? 'background: var(--bg-hover);' : ''}; cursor:pointer;" tabindex="0" role="row">
-                    <td onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select user ${u.name}"></td>
-                    <td>
-                        <div style="display:flex; align-items:center; gap:10px;">
-                            <div style="width:32px; height:32px; border-radius:50%; background:var(--adm-primary); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:12px;">
-                                ${u.name.split(' ').map(n => n[0]).join('')}
+        const getActivityBadge = (status) => {
+            if (status === 'Active') {
+                return `<span class="adm-badge" style="background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;">ACTIVE</span>`;
+            }
+            return `<span class="adm-badge" style="background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0;">${status.toUpperCase()}</span>`;
+        };
+
+        const getAvatarBg = (u) => {
+            if (u.kycStatus === 'Failed') return '#1c4b3d';
+            if (u.role === 'Entrepreneur') return '#0f766e';
+            if (u.role === 'Admin' || u.role === 'System') return '#1e3a32';
+            return '#1c4b3d';
+        };
+
+        const tbody = filtered.length === 0
+            ? `<tr><td colspan="8" style="text-align:center; color:var(--adm-text-muted); padding:48px;">No users match the active filters.</td></tr>`
+            : filtered.map(u => {
+                const isSelected = this.state.selectedUserId === u.id;
+                const actionLabel = u.kycStatus === 'Failed' || u.kycStatus === 'Pending' ? 'Review' : 'Edit';
+                return `
+                    <tr data-user-id="${u.id}" style="${isSelected ? 'background:#edf5f0;' : ''} cursor:pointer;" tabindex="0" role="row">
+                        <td onclick="event.stopPropagation()"><input type="checkbox" class="user-row-check" data-check-id="${u.id}" aria-label="Select user ${u.name}" ${isSelected ? 'checked' : ''}></td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:34px; height:34px; border-radius:50%; background:${getAvatarBg(u)}; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; flex-shrink:0;">
+                                    ${u.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600; color:var(--adm-text); font-size:13px;">${u.name}</div>
+                                    <div style="font-size:11px; color:var(--adm-text-muted);">${u.email}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="adm-badge" style="${getRolePill(u.role)} text-transform:uppercase; font-size:10px; letter-spacing:0.4px;">${u.role}</span></td>
+                        <td>${getKycBadge(u)}</td>
+                        <td>${getActivityBadge(u.status)}</td>
+                        <td style="font-size:12.5px; color:var(--adm-text); font-weight:500;">${u.portfolioSummary || u.company || 'Self'}</td>
+                        <td style="color:var(--adm-text-muted); font-size:12px; white-space:nowrap;">${u.joined}</td>
+                        <td onclick="event.stopPropagation()">
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <button type="button" class="adm-btn ${isSelected ? 'adm-btn-primary' : 'adm-btn-outline'} user-action-open-btn" data-open-user="${u.id}" style="padding:5px 12px; font-size:12px;">${actionLabel}</button>
+                                <button type="button" class="adm-btn adm-btn-outline user-more-btn" data-more-user="${u.id}" style="padding:5px 8px; font-size:12px;" aria-label="More actions for ${u.name}">···</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+        // IMPORTANT: User Profile panel ONLY opens when a user is clicked (selectedUserId !== null)
+        let profilePanelHtml = '';
+        const selectedUser = this.state.selectedUserId ? users.find(u => u.id === this.state.selectedUserId) : null;
+        if (selectedUser) {
+            const kycBanner = selectedUser.kycStatus === 'Cleared'
+                ? `<span class="adm-badge" style="background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;">● KYC Verified &amp; Cleared</span>`
+                : selectedUser.kycStatus === 'Pending'
+                    ? `<span class="adm-badge" style="background:#fef3c7; color:#b45309; border:1px solid #fde68a;">● KYC Verification Pending</span>`
+                    : `<span class="adm-badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;">● KYC Verification Failed</span>`;
+
+            const idMatchStatus = selectedUser.kycStatus === 'Failed'
+                ? `<div style="text-align:right;"><div style="font-size:12px; font-weight:600; color:#b45309;">Address Mismatch</div><div style="font-size:11px; color:var(--adm-text-muted);">${selectedUser.kycSubnote || 'Submitted utility bill mismatch'}</div></div>`
+                : selectedUser.kycStatus === 'Pending'
+                    ? `<span style="font-size:12px; font-weight:600; color:#b45309;">In Review</span>`
+                    : `<span style="font-size:12px; font-weight:600; color:#15803d;">Cleared</span>`;
+
+            profilePanelHtml = `
+                <aside class="adm-card" id="userProfileInspector" style="padding:20px; display:flex; flex-direction:column; gap:18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--adm-border); padding-bottom:14px;">
+                        <h3 style="font-size:15px; font-weight:700; margin:0; color:var(--adm-text);">User Profile: ${selectedUser.name}</h3>
+                        <button type="button" id="closeUserPanelBtn" style="border:1px solid var(--adm-border); background:var(--adm-bg); width:28px; height:28px; border-radius:6px; font-size:14px; color:var(--adm-text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center;" aria-label="Close user profile">✕</button>
+                    </div>
+
+                    <div style="display:flex; gap:12px; align-items:center;">
+                        <div style="width:46px; height:46px; border-radius:50%; background:#1c4b3d; color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; flex-shrink:0;">
+                            ${selectedUser.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="font-size:15px; font-weight:700; color:var(--adm-text);">${selectedUser.name}</div>
+                            <div style="font-size:12px; color:var(--adm-text-muted); margin-bottom:6px;">${selectedUser.investorType || selectedUser.role} · ID: ${selectedUser.id.toUpperCase()}</div>
+                            ${kycBanner}
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <button type="button" class="adm-btn adm-btn-primary" id="resolveUserKycBtn" style="font-size:12px; padding:7px 12px;">${selectedUser.kycStatus === 'Cleared' ? 'Re-Verify KYC' : 'Resolve KYC'}</button>
+                        <button type="button" class="adm-btn adm-btn-outline" id="sendUserMessageBtn" style="font-size:12px; padding:7px 12px;">Send Message</button>
+                        <button type="button" class="adm-btn adm-btn-outline" id="viewUserActivityBtn" style="font-size:12px; padding:7px 12px;">View Activity Log</button>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; padding:12px; background:#f8faf9; border:1px solid var(--adm-border); border-radius:8px; font-size:12px;">
+                        <div style="min-width:0;">
+                            <div style="color:var(--adm-text-muted); font-size:11px; margin-bottom:2px;">Email</div>
+                            <div style="font-weight:600; color:var(--adm-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${selectedUser.email}">${selectedUser.email}</div>
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="color:var(--adm-text-muted); font-size:11px; margin-bottom:2px;">Phone</div>
+                            <div style="font-weight:600; color:var(--adm-text);">${selectedUser.phone || 'N/A'}</div>
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="color:var(--adm-text-muted); font-size:11px; margin-bottom:2px;">Location</div>
+                            <div style="font-weight:600; color:var(--adm-text);">${selectedUser.location || 'India'}</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 10px 0;">KYC &amp; Risk Check</h4>
+                        <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="color:var(--adm-text);">✅ AML &amp; Sanctions Check</span>
+                                <span style="font-weight:600; color:#15803d;">Cleared</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                                <span style="color:var(--adm-text);">${selectedUser.kycStatus === 'Cleared' ? '✅' : '⚠️'} Identity Document Match</span>
+                                ${idMatchStatus}
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="color:var(--adm-text);">✅ OFAC Watchlist Check</span>
+                                <span style="font-weight:600; color:#15803d;">Clear</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="border-top:1px solid var(--adm-border); padding-top:14px;">
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 10px 0;">Financial Profile</h4>
+                        <div style="display:flex; flex-direction:column; gap:8px; font-size:12.5px;">
+                            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Account Type</span><span style="font-weight:600; color:var(--adm-text); text-align:right;">${selectedUser.accountType || selectedUser.role}</span></div>
+                            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Invested / Committed</span><span style="font-weight:600; color:var(--adm-text); text-align:right;">${selectedUser.committedAmount || selectedUser.portfolioSummary || 'N/A'}</span></div>
+                            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Active Data Rooms Accessed</span><span style="font-weight:600; color:var(--adm-text); text-align:right;">${selectedUser.dataRoomsAccessed || '0 VDRs'}</span></div>
+                        </div>
+                    </div>
+
+                    <div style="border-top:1px solid var(--adm-border); padding-top:14px; display:flex; flex-direction:column; gap:10px;">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div>
+                                <label style="font-size:11px; font-weight:600; color:var(--adm-text-muted); display:block; margin-bottom:4px;">KYC Override</label>
+                                <select id="userKycOverride" style="width:100%; padding:7px 8px; border-radius:6px; border:1px solid var(--adm-border); background:var(--adm-bg); color:var(--adm-text); font-size:12px;">
+                                    <option value="Cleared" ${selectedUser.kycStatus === 'Cleared' ? 'selected' : ''}>Cleared</option>
+                                    <option value="Pending" ${selectedUser.kycStatus === 'Pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="Failed" ${selectedUser.kycStatus === 'Failed' ? 'selected' : ''}>Failed</option>
+                                </select>
                             </div>
                             <div>
-                                <div style="font-weight: 500; color: var(--adm-text);">${u.name}</div>
-                                <div style="font-size: 11px; color: var(--adm-text-muted);">${u.email}</div>
+                                <label style="font-size:11px; font-weight:600; color:var(--adm-text-muted); display:block; margin-bottom:4px;">Role Type</label>
+                                <select id="userRoleOverride" style="width:100%; padding:7px 8px; border-radius:6px; border:1px solid var(--adm-border); background:var(--adm-bg); color:var(--adm-text); font-size:12px;">
+                                    <option value="Investor" ${selectedUser.role === 'Investor' ? 'selected' : ''}>Investor</option>
+                                    <option value="Entrepreneur" ${selectedUser.role === 'Entrepreneur' ? 'selected' : ''}>Entrepreneur</option>
+                                    <option value="Admin" ${selectedUser.role === 'Admin' ? 'selected' : ''}>Admin</option>
+                                    <option value="System" ${selectedUser.role === 'System' ? 'selected' : ''}>System</option>
+                                </select>
                             </div>
                         </div>
-                    </td>
-                    <td>
-                        <span class="adm-badge" style="background:var(--brand-primary-soft); color:#f0cc63; border:1px solid var(--brand-primary-soft);">${u.role}</span>
-                    </td>
-                    <td>
-                        <span class="adm-badge" style="${getKycStyle(u.kycStatus)}">${u.kycStatus}</span>
-                    </td>
-                    <td>
-                        <span class="adm-badge" style="${getStatusStyle(u.status)}">${u.status}</span>
-                    </td>
-                    <td style="color:var(--adm-text-muted); font-size:12px;">${u.joined}</td>
-                </tr>
-            `).join('');
-
-        let drawerHtml = '';
-        if (this.state.selectedUserId) {
-            const user = this.state.usersQueue.find(u => u.id === this.state.selectedUserId);
-            if (user) {
-                drawerHtml = `
-                    <div class="adm-drawer-overlay active" onclick="document.dispatchEvent(new CustomEvent('closeDrawer'))"></div>
-                    <div class="adm-drawer active">
-                        <div class="adm-drawer-header">
-                            <h3 style="font-size: 1.125rem; font-weight: 600; margin: 0;">Details</h3>
-                            <button class="adm-drawer-close" onclick="document.dispatchEvent(new CustomEvent('closeDrawer'))">&times;</button>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="adm-btn ${selectedUser.status === 'Active' ? 'adm-btn-outline' : 'adm-btn-primary'}" id="toggleUserStatusBtn" style="flex:1; font-size:12px; padding:7px 8px;">${selectedUser.status === 'Active' ? 'Suspend User' : 'Activate User'}</button>
+                            <button type="button" class="adm-btn adm-btn-outline" id="resetPasswordBtn" style="flex:1; font-size:12px; padding:7px 8px;">Reset Password</button>
                         </div>
-                        <div class="adm-drawer-content">
-                            
-                    <div class="adm-card" style="padding: 24px; position: sticky; top: 0; display:flex; flex-direction:column; gap:20px;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--adm-border); padding-bottom: 16px;">
-                            <div style="display:flex; gap:12px; align-items:center;">
-                                <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--adm-primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700;">
-                                    ${user.name.split(' ').map(n => n[0]).join('')}
-                                </div>
-                                <div>
-                                    <h3 style="font-size: 1.125rem; font-weight: 600; margin:0 0 2px 0;">${user.name}</h3>
-                                    <span style="font-size: 12px; color: var(--adm-text-muted);">Active ${user.lastActive}</span>
-                                </div>
-                            </div>
-                            <button id="closeUserPanelBtn" style="border: none; background: none; font-size: 18px; color: var(--adm-text-muted); cursor: pointer;" aria-label="Close user panel">✕</button>
-                        </div>
-
                         <div>
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Account Details</h4>
-                            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
-                                <div style="display: flex; justify-content: space-between;"><span style="color: var(--adm-text-muted);">User ID:</span><span style="font-family: monospace;">${user.id}</span></div>
-                                <div style="display: flex; justify-content: space-between;"><span style="color: var(--adm-text-muted);">Email Address:</span><span>${user.email}</span></div>
-                                <div style="display: flex; justify-content: space-between;"><span style="color: var(--adm-text-muted);">User Role:</span><span>${user.role}</span></div>
-                                <div style="display: flex; justify-content: space-between;"><span style="color: var(--adm-text-muted);">Company / Startup:</span><span>${user.company || 'Self'}</span></div>
-                                <div style="display: flex; justify-content: space-between;"><span style="color: var(--adm-text-muted);">Joining Date:</span><span>${user.joined}</span></div>
-                                ${user.verifiedAt ? `<div style="display: flex; justify-content: space-between;"><span style="color: var(--adm-text-muted);">Last Verified:</span><span style="color: var(--adm-success); font-family: monospace;">${user.verifiedAt}</span></div>` : ''}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Operational Controls</h4>
-                            <div style="display: flex; flex-direction: column; gap: 12px;">
-                                <div>
-                                    <label style="font-size: 12px; font-weight: 600; color: var(--adm-text-muted); display:block; margin-bottom:4px;">KYC Override Status</label>
-                                    <select id="userKycOverride" style="width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--adm-border); background: var(--adm-bg); color: var(--adm-text); font-size: 13px;">
-                                        <option value="Cleared" ${user.kycStatus === 'Cleared' ? 'selected' : ''}>Cleared</option>
-                                        <option value="Pending" ${user.kycStatus === 'Pending' ? 'selected' : ''}>Pending</option>
-                                        <option value="Failed" ${user.kycStatus === 'Failed' ? 'selected' : ''}>Failed</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label style="font-size: 12px; font-weight: 600; color: var(--adm-text-muted); display:block; margin-bottom:4px;">Account Role Type</label>
-                                    <select id="userRoleOverride" style="width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--adm-border); background: var(--adm-bg); color: var(--adm-text); font-size: 13px;">
-                                        <option value="Investor" ${user.role === 'Investor' ? 'selected' : ''}>Investor</option>
-                                        <option value="Entrepreneur" ${user.role === 'Entrepreneur' ? 'selected' : ''}>Entrepreneur</option>
-                                        <option value="Admin" ${user.role === 'Admin' ? 'selected' : ''}>Admin</option>
-                                    </select>
-                                </div>
-                                <div style="display:flex; gap:10px; margin-top:4px;">
-                                    <button class="adm-btn ${user.status === 'Active' ? 'adm-btn-outline' : 'adm-btn-primary'}" id="toggleUserStatusBtn" style="flex:1; font-size:12px; padding:8px 0;">
-                                        ${user.status === 'Active' ? '⛔ Deactivate User' : '✅ Activate User'}
-                                    </button>
-                                    <button class="adm-btn adm-btn-outline" id="resetPasswordBtn" style="flex:1; font-size:12px; padding:8px 0;">
-                                        🔑 Reset Password
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Admin Audit Notes</h4>
-                            <textarea id="userAdminNotes" style="width:100%; height:80px; padding:8px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg); color:var(--adm-text); font-size:13px; outline:none; resize:none;" placeholder="Enter audit or override justification...">${user.notes || ''}</textarea>
+                            <label style="font-size:11px; font-weight:600; color:var(--adm-text-muted); display:block; margin-bottom:4px;">Compliance Notes</label>
+                            <textarea id="userAdminNotes" style="width:100%; height:64px; padding:8px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg); color:var(--adm-text); font-size:12px; outline:none; resize:vertical;" placeholder="Enter compliance or override notes...">${selectedUser.notes || ''}</textarea>
                         </div>
                     </div>
-                
-                        </div>
-                    </div>
-                `;
-            }
+                </aside>
+            `;
         }
 
         return `
-            ${this.getBreadcrumbHtml('users', this.state.selectedUserId)}
-            
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-                <div>
-                    <h1 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 4px;">User Directory</h1>
-                    <p style="color: var(--adm-text-muted); font-size: 0.875rem;">Manage founders, investors, and platform team accounts.</p>
+            <div style="font-size:12px; color:var(--adm-text-muted); margin-bottom:6px;">Home &rsaquo; Users &rsaquo; <span style="color:var(--adm-text); font-weight:500;">Directory</span></div>
+
+            <div style="margin-bottom:20px;">
+                <h1 style="font-size:1.5rem; font-weight:700; margin:0 0 4px 0; color:var(--adm-text);">User Directory</h1>
+                <p style="color:var(--adm-text-muted); font-size:0.875rem; margin:0;">Manage founders, investors, platform team accounts, verification tiers, and access control.</p>
+            </div>
+
+            <!-- 4-Card KPI Strip -->
+            <div class="adm-users-kpis">
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">Total Registered Users</div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:8px;">
+                        <div>
+                            <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${total}</div>
+                            <div style="font-size:11.5px; color:#15803d; font-weight:600; margin-top:6px;">↗ +14.2% MoM</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <svg width="64" height="26" viewBox="0 0 64 26" fill="none" aria-hidden="true"><path d="M2 22 L16 14 L28 17 L44 8 L62 4" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <div style="font-size:11px; color:var(--adm-text-muted); margin-top:2px;">Active: ${activeCount}</div>
+                        </div>
+                    </div>
                 </div>
-                <div style="display: flex; gap: 16px;">
-                    <div style="display:flex; align-items:center; gap:8px; background:var(--adm-surface); padding:8px 16px; border-radius:6px; border:1px solid var(--adm-border);">
-                        <span style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--adm-text-muted);">Total Users</span>
-                        <span style="font-weight:600;">${total}</span>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">Active Investors</div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:8px;">
+                        <div>
+                            <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${investorsCount}</div>
+                            <div style="font-size:11.5px; color:var(--adm-text-muted); margin-top:6px;">Deploying capital</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <svg width="64" height="26" viewBox="0 0 64 26" fill="none" aria-hidden="true"><path d="M2 20 L18 16 L32 13 L48 9 L62 5" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <div style="font-size:11px; color:var(--adm-text-muted); margin-top:2px;">Verified Tier</div>
+                        </div>
                     </div>
-                    <div style="display:flex; align-items:center; gap:8px; background:var(--adm-surface); padding:8px 16px; border-radius:6px; border:1px solid var(--adm-border);">
-                        <span style="font-weight:600; color:var(--adm-success); font-size:12px;">🟢 Active: ${active}</span>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">Active Entrepreneurs</div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:8px;">
+                        <div>
+                            <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${foundersCount}</div>
+                            <div style="font-size:11.5px; color:var(--adm-text-muted); margin-top:6px;">Active dealrooms</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <svg width="64" height="26" viewBox="0 0 64 26" fill="none" aria-hidden="true"><path d="M2 22 L20 18 L34 11 L48 12 L62 4" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <div style="font-size:11px; color:var(--adm-text-muted); margin-top:2px;">Pre-Seed to Series B</div>
+                        </div>
                     </div>
-                    <div style="display:flex; align-items:center; gap:8px; background:var(--adm-surface); padding:8px 16px; border-radius:6px; border:1px solid var(--adm-border);">
-                        <span style="font-weight:600; color:var(--adm-danger); font-size:12px;">⚠️ Pending KYC: ${pendingKyc}</span>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">Pending KYC &amp; Verification</div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:8px;">
+                        <div>
+                            <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${pendingKyc}</div>
+                            <div style="font-size:11.5px; color:#dc2626; font-weight:600; margin-top:6px;">${users.filter(u => u.kycStatus === 'Failed').length} critical flags</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <svg width="64" height="26" viewBox="0 0 64 26" fill="none" aria-hidden="true"><path d="M2 8 L16 14 L28 6 L44 19 L62 16" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <div style="font-size:11px; color:var(--adm-text-muted); margin-top:2px;">Avg. turnaround: 1.4h</div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Filters -->
-            <div style="display: flex; gap: 12px; margin-bottom: 24px; padding: 12px; background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 8px;">
-                <select id="userFilterRole" style="padding: 6px 12px; border: 1px solid var(--adm-border); border-radius: 4px; background: var(--adm-bg); color: var(--adm-text); font-size: 0.875rem; outline:none;" aria-label="Filter by Role">
-                    <option value="All" ${filterRole === 'All' ? 'selected' : ''}>Role: All</option>
-                    <option value="Investor" ${filterRole === 'Investor' ? 'selected' : ''}>Investor</option>
-                    <option value="Entrepreneur" ${filterRole === 'Entrepreneur' ? 'selected' : ''}>Entrepreneur</option>
-                    <option value="Admin" ${filterRole === 'Admin' ? 'selected' : ''}>Admin</option>
-                </select>
-                <select id="userFilterKyc" style="padding: 6px 12px; border: 1px solid var(--adm-border); border-radius: 4px; background: var(--adm-bg); color: var(--adm-text); font-size: 0.875rem; outline:none;" aria-label="Filter by KYC status">
-                    <option value="All" ${filterKyc === 'All' ? 'selected' : ''}>KYC: All</option>
-                    <option value="Cleared" ${filterKyc === 'Cleared' ? 'selected' : ''}>Cleared</option>
-                    <option value="Pending" ${filterKyc === 'Pending' ? 'selected' : ''}>Pending</option>
-                    <option value="Failed" ${filterKyc === 'Failed' ? 'selected' : ''}>Failed</option>
-                </select>
-                <select id="userFilterStatus" style="padding: 6px 12px; border: 1px solid var(--adm-border); border-radius: 4px; background: var(--adm-bg); color: var(--adm-text); font-size: 0.875rem; outline:none;" aria-label="Filter by Account status">
-                    <option value="All" ${filterStatus === 'All' ? 'selected' : ''}>Status: All</option>
-                    <option value="Active" ${filterStatus === 'Active' ? 'selected' : ''}>Active</option>
-                    <option value="Inactive" ${filterStatus === 'Inactive' ? 'selected' : ''}>Inactive</option>
-                </select>
-                <div style="flex:1;"></div>
-                <button id="addUserBtn" class="adm-btn adm-btn-primary" style="padding: 6px 16px; font-size: 0.875rem;">+ Add User</button>
+            <!-- Directory Tabs -->
+            <div class="adm-users-tabs" role="tablist">
+                <button type="button" class="adm-users-tab ${activeTab === 'all' ? 'active' : ''}" data-user-tab="all">All Users (${total})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'investors' ? 'active' : ''}" data-user-tab="investors">Investors (${investorsCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'founders' ? 'active' : ''}" data-user-tab="founders">Founders (${foundersCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'team' ? 'active' : ''}" data-user-tab="team">Team &amp; Admins (${teamCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'flagged' ? 'active' : ''}" data-user-tab="flagged">Flagged / Suspended (${flaggedCount})</button>
             </div>
 
-            <!-- Main Layout Grid -->
-            <div class="adm-split-view">
-                <div class="adm-card" style="overflow-x: auto;">
-                    <table class="adm-table">
+            <!-- Filter & Actions Toolbar -->
+            <div class="adm-users-toolbar">
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <select id="userFilterRole" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Role">
+                        <option value="All" ${filterRole === 'All' ? 'selected' : ''}>Role: All</option>
+                        <option value="Investor" ${filterRole === 'Investor' ? 'selected' : ''}>Investor</option>
+                        <option value="Entrepreneur" ${filterRole === 'Entrepreneur' ? 'selected' : ''}>Entrepreneur</option>
+                        <option value="Admin" ${filterRole === 'Admin' ? 'selected' : ''}>Admin</option>
+                        <option value="System" ${filterRole === 'System' ? 'selected' : ''}>System</option>
+                    </select>
+                    <select id="userFilterKyc" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by KYC status">
+                        <option value="All" ${filterKyc === 'All' ? 'selected' : ''}>KYC Status: All</option>
+                        <option value="Cleared" ${filterKyc === 'Cleared' ? 'selected' : ''}>Cleared</option>
+                        <option value="Pending" ${filterKyc === 'Pending' ? 'selected' : ''}>Pending</option>
+                        <option value="Failed" ${filterKyc === 'Failed' ? 'selected' : ''}>Failed</option>
+                    </select>
+                    <select id="userFilterStatus" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Account status">
+                        <option value="All" ${filterStatus === 'All' ? 'selected' : ''}>Account: All</option>
+                        <option value="Active" ${filterStatus === 'Active' ? 'selected' : ''}>Active</option>
+                        <option value="Inactive" ${filterStatus === 'Inactive' ? 'selected' : ''}>Inactive</option>
+                    </select>
+                    <select id="userFilterRisk" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Risk Tier">
+                        <option value="All" ${filterRisk === 'All' ? 'selected' : ''}>Risk Tier: All</option>
+                        <option value="Low" ${filterRisk === 'Low' ? 'selected' : ''}>Low</option>
+                        <option value="Medium" ${filterRisk === 'Medium' ? 'selected' : ''}>Medium</option>
+                        <option value="High" ${filterRisk === 'High' ? 'selected' : ''}>High</option>
+                    </select>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button type="button" id="usersBulkActionsBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">Bulk Actions ▾</button>
+                    <button type="button" id="usersExportCsvBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">↓ Export CSV</button>
+                    <button type="button" id="addUserBtn" class="adm-btn adm-btn-primary" style="padding:7px 14px; font-size:12.5px;">+ Add User</button>
+                </div>
+            </div>
+
+            <!-- Table + Click-to-Open User Profile Panel -->
+            <div class="adm-users-grid ${selectedUser ? 'with-profile' : ''}">
+                <div class="adm-card" style="overflow-x:auto;">
+                    <table class="adm-table" style="min-width:720px;">
                         <thead>
                             <tr>
-                                <th style="width: 40px;"><input type="checkbox" aria-label="Select all users"></th>
+                                <th style="width:36px;"><input type="checkbox" id="usersSelectAll" aria-label="Select all users"></th>
                                 <th scope="col">User</th>
                                 <th scope="col">Role</th>
                                 <th scope="col">KYC Status</th>
-                                <th scope="col">Status</th>
+                                <th scope="col">Activity</th>
+                                <th scope="col">Portfolio / Deals</th>
                                 <th scope="col">Joined</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>${tbody}</tbody>
                     </table>
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-top:1px solid var(--adm-border); font-size:12px; color:var(--adm-text-muted);">
+                        <span>Showing 1–${filtered.length} of ${total} users</span>
+                        <span>Page 1 of 1</span>
+                    </div>
                 </div>
-                ${drawerHtml}
+                ${profilePanelHtml}
             </div>
         `;
     }
 
     attachUsersListeners() {
-        // Selection clicks
+        // Click user row or Review/Edit button to open (or toggle) User Profile panel
         document.querySelectorAll('tr[data-user-id]').forEach(tr => {
             tr.addEventListener('click', () => {
-                this.state.selectedUserId = tr.dataset.userId;
+                const clickedId = tr.dataset.userId;
+                this.state.selectedUserId = this.state.selectedUserId === clickedId ? null : clickedId;
                 this.renderModule();
             });
             tr.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    this.state.selectedUserId = tr.dataset.userId;
+                    const clickedId = tr.dataset.userId;
+                    this.state.selectedUserId = this.state.selectedUserId === clickedId ? null : clickedId;
                     this.renderModule();
                 }
             });
         });
 
-        // Close details
+        document.querySelectorAll('.user-action-open-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.state.selectedUserId = btn.dataset.openUser;
+                this.renderModule();
+            });
+        });
+
+        document.querySelectorAll('.user-more-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.state.selectedUserId = btn.dataset.moreUser;
+                this.renderModule();
+            });
+        });
+
+        // Segment tabs
+        document.querySelectorAll('[data-user-tab]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                this.state.usersActiveTab = tab.dataset.userTab;
+                this.state.selectedUserId = null;
+                this.renderModule();
+            });
+        });
+
+        // Close profile panel
         const closeBtn = document.getElementById('closeUserPanelBtn');
         if (closeBtn) {
             closeBtn.addEventListener('click', () => {
@@ -3663,6 +3852,7 @@ export default class extends AbstractView {
         if (filterRole) {
             filterRole.addEventListener('change', (e) => {
                 this.state.usersFilterRole = e.target.value;
+                this.state.selectedUserId = null;
                 this.renderModule();
             });
         }
@@ -3670,6 +3860,7 @@ export default class extends AbstractView {
         if (filterKyc) {
             filterKyc.addEventListener('change', (e) => {
                 this.state.usersFilterKyc = e.target.value;
+                this.state.selectedUserId = null;
                 this.renderModule();
             });
         }
@@ -3677,7 +3868,31 @@ export default class extends AbstractView {
         if (filterStatus) {
             filterStatus.addEventListener('change', (e) => {
                 this.state.usersFilterStatus = e.target.value;
+                this.state.selectedUserId = null;
                 this.renderModule();
+            });
+        }
+        const filterRisk = document.getElementById('userFilterRisk');
+        if (filterRisk) {
+            filterRisk.addEventListener('change', (e) => {
+                this.state.usersFilterRisk = e.target.value;
+                this.state.selectedUserId = null;
+                this.renderModule();
+            });
+        }
+
+        // Toolbar buttons
+        const bulkBtn = document.getElementById('usersBulkActionsBtn');
+        if (bulkBtn) {
+            bulkBtn.addEventListener('click', () => {
+                const checked = document.querySelectorAll('.user-row-check:checked').length;
+                this.showToast(checked > 0 ? `Bulk action menu ready for ${checked} selected user(s).` : 'Select one or more users first to run bulk actions.', 'info');
+            });
+        }
+        const exportBtn = document.getElementById('usersExportCsvBtn');
+        if (exportBtn) {
+            exportBtn.addEventListener('click', () => {
+                this.showToast('User directory CSV exported.', 'success');
             });
         }
 
@@ -3690,14 +3905,20 @@ export default class extends AbstractView {
                 const email = prompt("Enter new user's email address:");
                 if (!email) return;
                 const role = prompt("Enter user role (Investor/Entrepreneur/Admin):", "Investor");
-                
                 const newUser = {
                     id: 'usr-' + (this.state.usersQueue.length + 1),
                     name,
                     email,
+                    phone: 'Pending',
+                    location: 'India',
                     role: role || 'Investor',
                     kycStatus: 'Pending',
                     status: 'Active',
+                    riskTier: 'Low',
+                    portfolioSummary: 'Onboarding',
+                    accountType: role || 'Investor',
+                    committedAmount: 'N/A',
+                    dataRoomsAccessed: '0 VDRs',
                     joined: new Date().toISOString().split('T')[0],
                     company: 'Self',
                     lastActive: 'Just now',
@@ -3709,6 +3930,39 @@ export default class extends AbstractView {
             });
         }
 
+        // Profile panel actions
+        const resolveBtn = document.getElementById('resolveUserKycBtn');
+        if (resolveBtn) {
+            resolveBtn.addEventListener('click', () => {
+                const user = this.state.usersQueue.find(u => u.id === this.state.selectedUserId);
+                if (user) {
+                    user.kycStatus = 'Cleared';
+                    user.kycSubnote = '';
+                    user.verifiedAt = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+                    this.showToast(`KYC resolved and cleared for ${user.name}.`, 'success');
+                    this.renderModule();
+                }
+            });
+        }
+        const msgBtn = document.getElementById('sendUserMessageBtn');
+        if (msgBtn) {
+            msgBtn.addEventListener('click', () => {
+                const user = this.state.usersQueue.find(u => u.id === this.state.selectedUserId);
+                if (user) {
+                    this.showToast(`Direct compliance message composer opened for ${user.email}.`, 'info');
+                }
+            });
+        }
+        const activityBtn = document.getElementById('viewUserActivityBtn');
+        if (activityBtn) {
+            activityBtn.addEventListener('click', () => {
+                const user = this.state.usersQueue.find(u => u.id === this.state.selectedUserId);
+                if (user) {
+                    this.showToast(`Last active: ${user.lastActive} · ${user.dataRoomsAccessed || '0 VDRs'} accessed.`, 'info');
+                }
+            });
+        }
+
         // KYC override dropdown
         const userKycOverride = document.getElementById('userKycOverride');
         if (userKycOverride) {
@@ -3716,7 +3970,8 @@ export default class extends AbstractView {
                 const user = this.state.usersQueue.find(u => u.id === this.state.selectedUserId);
                 if (user) {
                     user.kycStatus = e.target.value;
-                    this.showToast(`KYC status for ${user.name} overridden to "${user.kycStatus}".`, 'success');
+                    if (e.target.value === 'Cleared') user.kycSubnote = '';
+                    this.showToast(`KYC status for ${user.name} updated to "${user.kycStatus}".`, 'success');
                     this.renderModule();
                 }
             });
@@ -3742,7 +3997,7 @@ export default class extends AbstractView {
                 const user = this.state.usersQueue.find(u => u.id === this.state.selectedUserId);
                 if (user) {
                     user.status = user.status === 'Active' ? 'Inactive' : 'Active';
-                    this.showToast(`User ${user.name} has been ${user.status === 'Active' ? 'activated' : 'deactivated'}.`, 'warning');
+                    this.showToast(`User ${user.name} has been ${user.status === 'Active' ? 'activated' : 'suspended'}.`, 'warning');
                     this.renderModule();
                 }
             });
