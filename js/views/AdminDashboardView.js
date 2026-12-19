@@ -3910,12 +3910,12 @@ export default class extends AbstractView {
                     ? 'background:#fef3c7; color:#b45309; border:1px solid #fde68a;'
                     : 'background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe;';
             return `
-                <div data-analytics-investor="${inv.id}" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-bottom:1px solid var(--adm-border); cursor:pointer; border-radius:6px; background:${isSelected ? '#edf5f0' : 'transparent'};" tabindex="0" role="button">
-                    <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div data-analytics-investor="${inv.id}" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-bottom:1px solid var(--adm-border); cursor:pointer; border-radius:6px; background:${isSelected ? '#edf5f0' : 'transparent'};" tabindex="0" role="button">
+                    <div style="display:flex; align-items:center; gap:10px; min-width:140px; flex:1;">
                         <span style="font-size:12px; color:var(--adm-text-muted); font-weight:600; width:16px;">${idx + 1}</span>
-                        <span style="font-size:13px; font-weight:600; color:var(--adm-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${inv.name}</span>
+                        <span style="font-size:13px; font-weight:600; color:var(--adm-text);">${inv.name}</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:14px; flex-shrink:0;">
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                         <span style="font-size:12px; color:var(--adm-text-muted);">${inv.deals} deals</span>
                         <span style="font-size:12.5px; font-weight:700; color:var(--adm-text);">${inv.committed} committed</span>
                         <span class="adm-badge" style="${badgeStyle} font-size:10.5px;">${inv.tier}</span>
@@ -3939,7 +3939,7 @@ export default class extends AbstractView {
                     </div>
                     <button type="button" id="closeAnalyticsInvestorBtn" style="border:1px solid var(--adm-border); background:#fff; width:28px; height:28px; border-radius:6px; font-size:14px; color:var(--adm-text-muted); cursor:pointer;" aria-label="Close investor profile">✕</button>
                 </div>
-                <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; font-size:12.5px;">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; font-size:12.5px;">
                     <div style="padding:10px 12px; background:#fff; border:1px solid var(--adm-border); border-radius:8px;">
                         <div style="font-size:11px; color:var(--adm-text-muted);">Capital Committed</div>
                         <div style="font-weight:700; color:var(--adm-text); margin-top:3px;">${selectedInv.committed} (${selectedInv.deals} deals)</div>
