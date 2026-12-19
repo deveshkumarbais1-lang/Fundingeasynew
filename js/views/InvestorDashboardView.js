@@ -444,6 +444,9 @@ export default class InvestorDashboardView extends AbstractView {
                 @media (max-width: 640px) { .inv-kpi-strip { grid-template-columns: minmax(0, 1fr); padding: 0 16px; } .inv-cmd-grid { padding: 0 16px 24px; } .inv-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
                 .discover-video-card { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px; padding: 20px; align-items: stretch; }
                 @media (max-width: 768px) { .discover-video-card { grid-template-columns: 1fr; padding: 16px; } .discover-video-card .video-section { max-width: 260px; margin: 0 auto; height: 340px !important; } }
+                .inv-watchlist-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; padding: 0 28px 32px 28px; align-items: start; }
+                @media (max-width: 1080px) { .inv-watchlist-grid { grid-template-columns: minmax(0, 1fr); } }
+                @media (max-width: 640px) { .inv-watchlist-grid { padding: 0 16px 24px; } }
 
                 /* Collapsed overrides */
                 .collapsed-nav .inv-left-rail { width: 72px; }
@@ -3231,91 +3234,180 @@ export default class InvestorDashboardView extends AbstractView {
             { startup: "Finflow", event: "MAS Regulatory audit report approved", time: "2 days ago", icon: "🛡️" }
         ];
 
+        const selectedDeal = deals.find(d => d.id === this.state.selectedDealId) || deals[0] || allWatchlistDeals[0] || this.state.deals[0];
+        const selMonogram = selectedDeal ? (selectedDeal.name || 'S').slice(0, 2).toUpperCase() : 'FE';
+        const selVdrFiles = (selectedDeal && Array.isArray(selectedDeal.vdrFiles) && selectedDeal.vdrFiles.length > 0)
+            ? selectedDeal.vdrFiles
+            : [
+                { name: 'Pitch_Deck_v2.pdf', state: 'open' },
+                { name: 'Q3_Financials.xlsx', state: 'locked' },
+                { name: 'Cap_Table_Detailed.pdf', state: 'locked' }
+            ];
+        const selHistory = (selectedDeal && Array.isArray(selectedDeal.stageHistory) && selectedDeal.stageHistory.length > 0)
+            ? selectedDeal.stageHistory
+            : [
+                { stage: 'Sourced', timestamp: 'May 20, 2026 · 10:30 AM', done: true },
+                { stage: 'Intro Call Scheduled', timestamp: 'Pending opt-in', done: false },
+                { stage: 'Diligence / VDR Review', timestamp: 'Awaiting VDR', done: false },
+                { stage: 'Term Sheet', timestamp: '—', done: false }
+            ];
+
         let html = `
-            <div class="view-header flex justify-between items-center" style="margin-bottom: 24px;">
+            <div class="view-header flex justify-between items-center" style="margin-bottom: 20px;">
                 <div>
-                    <h1 style="font-size: 1.5rem; font-weight: 600; color: var(--inv-text-primary);">Watchlist Monitoring</h1>
-                    <p class="text-sm text-muted mt-1">Track passive watchlist deals, chronological updates, and promote opportunities to Active Review.</p>
+                    <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--inv-text-primary); margin: 0;">Watchlist Monitoring</h1>
+                    <p class="text-sm text-muted mt-1" style="margin: 4px 0 0 0;">Track passive watchlist opportunities, monitor chronological updates, and promote candidates.</p>
                 </div>
-                <button class="btn btn-outline btn-sm" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'Watchlist CSV export prepared.' }))">Export CSV</button>
+                <button class="btn btn-outline btn-sm" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'Watchlist CSV export prepared.' }))" style="background: #ffffff; border-color: var(--inv-divider); color: var(--inv-text-primary); font-weight: 600;">⬇ Export CSV</button>
             </div>
             
-            <div style="display: grid; grid-template-columns: 1.8fr 1fr; gap: 24px; padding: 0 32px 32px 32px;">
-                <!-- Watchlist Table -->
-                <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                        <h3 class="font-semibold" style="font-size: 0.95rem; color: var(--inv-text-primary);">⭐ Monitored Opportunities (${deals.length})</h3>
+            <div class="inv-watchlist-grid">
+                <!-- LEFT COLUMN: Monitored Opportunities + Watchlist Activity Feed -->
+                <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+                    <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                            <h3 class="font-semibold" style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--inv-text-secondary); margin: 0;">Monitored Opportunities (${deals.length})</h3>
+                        </div>
+                        
+                        <!-- Segmented Filter Tabs -->
+                        <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+                            <button class="btn btn-sm action-btn wl-filter-btn" data-action="wl-filter" data-filter="all" style="border-radius: 8px; padding: 5px 12px; font-size: 0.74rem; font-weight: 600; background: ${filter === 'all' ? '#edf6f1' : '#ffffff'}; border: 1px solid ${filter === 'all' ? '#1c4b3d' : 'var(--inv-divider)'}; color: ${filter === 'all' ? '#1c4b3d' : 'var(--inv-text-secondary)'};">All Opportunities</button>
+                            <button class="btn btn-sm action-btn wl-filter-btn" data-action="wl-filter" data-filter="recent" style="border-radius: 8px; padding: 5px 12px; font-size: 0.74rem; font-weight: 600; background: ${filter === 'recent' ? '#edf6f1' : '#ffffff'}; border: 1px solid ${filter === 'recent' ? '#1c4b3d' : 'var(--inv-divider)'}; color: ${filter === 'recent' ? '#1c4b3d' : 'var(--inv-text-secondary)'};">Recently Updated</button>
+                            <button class="btn btn-sm action-btn wl-filter-btn" data-action="wl-filter" data-filter="review" style="border-radius: 8px; padding: 5px 12px; font-size: 0.74rem; font-weight: 600; background: ${filter === 'review' ? '#edf6f1' : '#ffffff'}; border: 1px solid ${filter === 'review' ? '#1c4b3d' : 'var(--inv-divider)'}; color: ${filter === 'review' ? '#1c4b3d' : 'var(--inv-text-secondary)'};">Needs Review</button>
+                            <button class="btn btn-sm action-btn wl-filter-btn" data-action="wl-filter" data-filter="priority" style="border-radius: 8px; padding: 5px 12px; font-size: 0.74rem; font-weight: 600; background: ${filter === 'priority' ? '#edf6f1' : '#ffffff'}; border: 1px solid ${filter === 'priority' ? '#1c4b3d' : 'var(--inv-divider)'}; color: ${filter === 'priority' ? '#1c4b3d' : 'var(--inv-text-secondary)'};">High Priority</button>
+                        </div>
+
+                        <div style="overflow-x: auto;">
+                            <table class="wl-table" style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid var(--inv-divider);">
+                                        <th style="padding: 10px 8px; color: var(--inv-text-secondary); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; text-align: left;">Startup</th>
+                                        <th style="padding: 10px 8px; color: var(--inv-text-secondary); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; text-align: left;">Thesis Fit</th>
+                                        <th style="padding: 10px 8px; color: var(--inv-text-secondary); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; text-align: left;">Match Score</th>
+                                        <th style="padding: 10px 8px; color: var(--inv-text-secondary); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${deals.length === 0 ? `
+                                        <tr>
+                                            <td colspan="4" style="padding: 24px; text-align: center; color: var(--inv-text-secondary);">
+                                                No opportunities found for the selected filter.
+                                            </td>
+                                        </tr>
+                                    ` : deals.map(d => {
+                                        const isSel = selectedDeal && selectedDeal.id === d.id;
+                                        return `
+                                        <tr style="border-bottom: 1px solid var(--inv-divider); cursor: pointer; background: ${isSel ? '#f4f9f6' : 'transparent'};" class="wl-row ${isSel ? 'selected' : ''}" data-id="${d.id}">
+                                            <td style="padding: 12px 8px;">
+                                                <div style="font-weight: 700; color: var(--inv-text-primary);">${d.name}</div>
+                                                <div class="text-xs text-muted">${d.stage} • ${d.sector}</div>
+                                            </td>
+                                            <td style="padding: 12px 8px; color: var(--inv-text-secondary); font-size: 0.76rem; line-height: 1.4;">
+                                                ${d.thesis || 'Direct Sector Fit'}
+                                            </td>
+                                            <td style="padding: 12px 8px; white-space: nowrap;">
+                                                <span style="font-size: 0.72rem; background: #edf6f1; border: 1px solid rgba(28,75,61,0.22); color: #1c4b3d; padding: 3px 8px; border-radius: 6px; font-weight: 700;">
+                                                    ${d.match}% Match
+                                                </span>
+                                            </td>
+                                            <td style="padding: 12px 8px; text-align: right; white-space: nowrap;">
+                                                <div style="display: inline-flex; gap: 6px; justify-content: flex-end;">
+                                                    <button class="btn btn-outline btn-xs action-btn" data-action="pass" data-id="${d.id}" style="border-color: var(--inv-divider); color: var(--inv-text-secondary); font-size: 0.7rem; padding: 5px 10px; border-radius: 6px;">Pass</button>
+                                                    <button class="btn btn-primary btn-xs action-btn" data-action="request_intro" data-id="${d.id}" style="background: #1c4b3d; border-color: #1c4b3d; color: #ffffff; font-size: 0.7rem; padding: 5px 10px; border-radius: 6px; font-weight: 600;">Promote to Active</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `; }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                     
-                    <!-- Semantic Filters -->
-                    <div style="display: flex; gap: 8px; margin-bottom: 20px;">
-                        <button class="btn btn-sm action-btn wl-filter-btn" data-action="wl-filter" data-filter="recent" style="border-radius: 16px; padding: 4px 12px; font-size: 0.7rem; background: ${filter === 'recent' ? 'var(--inv-accent)' : 'var(--inv-surface-2)'}; color: ${filter === 'recent' ? '#fff' : 'var(--inv-text-primary)'}; border: none;">Recently Updated</button>
-                        <button class="btn btn-sm action-btn wl-filter-btn" data-action="wl-filter" data-filter="review" style="border-radius: 16px; padding: 4px 12px; font-size: 0.7rem; background: ${filter === 'review' ? 'var(--inv-accent)' : 'var(--inv-surface-2)'}; color: ${filter === 'review' ? '#fff' : 'var(--inv-text-primary)'}; border: none;">Needs Review</button>
-                        <button class="btn btn-sm action-btn wl-filter-btn" data-action="wl-filter" data-filter="priority" style="border-radius: 16px; padding: 4px 12px; font-size: 0.7rem; background: ${filter === 'priority' ? 'var(--inv-accent)' : 'var(--inv-surface-2)'}; color: ${filter === 'priority' ? '#fff' : 'var(--inv-text-primary)'}; border: none;">High Priority</button>
-                        <button class="btn btn-sm action-btn wl-filter-btn" data-action="wl-filter" data-filter="all" style="border-radius: 16px; padding: 4px 12px; font-size: 0.7rem; background: transparent; border: 1px solid ${filter === 'all' ? 'var(--inv-premium)' : 'var(--inv-divider)'}; color: ${filter === 'all' ? 'var(--inv-premium)' : 'var(--inv-text-secondary)'};">Clear Filters</button>
-                    </div>
-
-                    <div style="overflow-x: auto;">
-                        <table class="wl-table" style="width: 100%; border-collapse: collapse;">
-                            <thead>
-                                <tr style="border-bottom: 1px solid var(--inv-divider);">
-                                    <th style="padding: 10px; color: var(--inv-text-secondary); font-size: 0.75rem; text-align: left;">Startup</th>
-                                    <th style="padding: 10px; color: var(--inv-text-secondary); font-size: 0.75rem; text-align: left;">Thesis Fit</th>
-                                    <th style="padding: 10px; color: var(--inv-text-secondary); font-size: 0.75rem; text-align: left;">Match Score</th>
-                                    <th style="padding: 10px; color: var(--inv-text-secondary); font-size: 0.75rem; text-align: right;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${deals.length === 0 ? `
-                                    <tr>
-                                        <td colspan="4" style="padding: 24px; text-align: center; color: var(--inv-text-secondary);">
-                                            No opportunities found for the selected filter.
-                                        </td>
-                                    </tr>
-                                ` : deals.map(d => `
-                                    <tr style="border-bottom: 1px solid var(--inv-divider); cursor: pointer;" class="wl-row ${this.state.selectedDealId === d.id ? 'selected' : ''}" data-id="${d.id}">
-                                        <td style="padding: 12px 10px;">
-                                            <div style="font-weight: 600; color: var(--inv-text-primary);">${d.name}</div>
-                                            <div class="text-xs text-muted">${d.stage} • ${d.sector}</div>
-                                        </td>
-                                        <td style="padding: 12px 10px; color: var(--inv-text-secondary); font-size: 0.75rem;">
-                                            ${d.thesis || 'Direct Sector Fit'}
-                                        </td>
-                                        <td style="padding: 12px 10px;">
-                                            <span style="font-size: 0.75rem; background: rgba(94, 143, 99, 0.1); border: 1px solid rgba(94, 143, 99, 0.3); color: var(--inv-success); padding: 2px 6px; border-radius: 4px; font-weight: 600;">
-                                                ${d.match}%
-                                            </span>
-                                        </td>
-                                        <td style="padding: 12px 10px; text-align: right;">
-                                            <div style="display: flex; gap: 6px; justify-content: flex-end;">
-                                                <button class="btn btn-outline btn-xs action-btn" data-action="pass" data-id="${d.id}" style="border-color: var(--inv-error); color: var(--inv-error); font-size: 0.68rem; padding: 3px 6px;">Pass</button>
-                                                <button class="btn btn-primary btn-xs action-btn" data-action="request_intro" data-id="${d.id}" style="font-size: 0.68rem; padding: 3px 6px;">Promote to Active</button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
+                    <!-- Watchlist Activity Feed -->
+                    <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <h3 class="font-semibold mb-4" style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--inv-text-secondary); margin-top: 0;">Watchlist Activity Feed</h3>
+                        <div style="display: flex; flex-direction: column; gap: 14px;">
+                            ${logs.map(log => `
+                                <div style="display: flex; gap: 12px; font-size: 0.8rem; border-bottom: 1px dashed var(--inv-divider); padding-bottom: 12px;">
+                                    <div style="width: 8px; height: 8px; border-radius: 50%; background: #1c4b3d; margin-top: 6px; flex-shrink: 0;"></div>
+                                    <div style="flex: 1;">
+                                        <span style="font-weight: 700; color: var(--inv-text-primary);">${log.startup}:</span>
+                                        <span style="color: var(--inv-text-secondary);">${log.event}</span>
+                                        <div class="text-xs text-muted" style="margin-top: 3px; font-size: 0.7rem;">${log.time}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
                     </div>
                 </div>
-                
-                <!-- Watchlist Chronological Logs --><!-- Watchlist Chronological Logs -->
-                <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
-                    <h3 class="font-semibold mb-4" style="font-size: 0.95rem; color: var(--inv-text-primary);">📅 Watchlist Activity Feed</h3>
-                    <div style="display: flex; flex-direction: column; gap: 16px;">
-                        ${logs.map(log => `
-                            <div style="display: flex; gap: 12px; font-size: 0.78rem; border-bottom: 1px dashed var(--inv-divider); padding-bottom: 12px;">
-                                <div style="width: 24px; height: 24px; border-radius: 50%; background: var(--inv-surface-2); display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">
-                                    ${log.icon}
-                                </div>
-                                <div style="flex: 1;">
-                                    <span style="font-weight: 600; color: var(--inv-text-primary);">${log.startup}:</span>
-                                    <span style="color: var(--inv-text-secondary);">${log.event}</span>
-                                    <div class="text-xs text-muted" style="margin-top: 4px; font-size: 0.68rem;">${log.time}</div>
+
+                <!-- RIGHT COLUMN: Selected for Review Inspector Panel -->
+                <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); min-width: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--inv-divider);">
+                        <span style="font-size: 0.85rem; font-weight: 600; color: var(--inv-text-secondary);">Selected for Review</span>
+                        <span style="font-size: 0.75rem; color: var(--inv-text-secondary);">Watchlist Inspector</span>
+                    </div>
+
+                    ${selectedDeal ? `
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 40px; height: 40px; border-radius: 10px; background: #1c4b3d; color: #ffffff; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${selMonogram}</div>
+                                <div>
+                                    <div style="font-size: 1.05rem; font-weight: 700; color: var(--inv-text-primary);">${selectedDeal.name}</div>
+                                    <div class="text-xs text-muted">${selectedDeal.stage} • ${selectedDeal.sector}</div>
                                 </div>
                             </div>
-                        `).join('')}
-                    </div>
+                            <span style="font-size: 0.8rem; font-weight: 700; color: #1c4b3d; background: #edf6f1; padding: 4px 10px; border-radius: 8px;">${selectedDeal.match}% Fit</span>
+                        </div>
+
+                        <button class="btn btn-primary action-btn" data-action="request_intro" data-id="${selectedDeal.id}" style="width: 100%; background: #1c4b3d; border-color: #1c4b3d; color: #ffffff; font-weight: 600; padding: 10px 14px; border-radius: 8px; margin-bottom: 18px;">Express Interest to Advance</button>
+
+                        <div style="margin-bottom: 16px;">
+                            <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary); margin-bottom: 8px;">Raise &amp; Traction</div>
+                            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem;">
+                                <div style="display: flex; justify-content: space-between;"><span class="text-muted">Instrument</span><strong>${selectedDeal.ask || 'Priced Equity'}</strong></div>
+                                <div style="display: flex; justify-content: space-between;"><span class="text-muted">Revenue</span><strong>${selectedDeal.revenue || 'Pre-revenue'}</strong></div>
+                                <div style="display: flex; justify-content: space-between;"><span class="text-muted">Business Model</span><strong>${selectedDeal.businessModel || 'B2B SaaS'}</strong></div>
+                                <div style="display: flex; justify-content: space-between;"><span class="text-muted">Validation</span><strong>${selectedDeal.growth || 'Verified'}</strong></div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--inv-divider); border-bottom: 1px solid var(--inv-divider); margin-bottom: 16px;">
+                            <span style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary);">Conviction Level</span>
+                            <span style="font-size: 0.78rem; font-weight: 700; background: #fef9ec; border: 1px solid #f5dfa6; color: #925408; padding: 2px 10px; border-radius: 6px;">${selectedDeal.convictionScore || 7} / 10</span>
+                        </div>
+
+                        <div style="background: #f8faf9; border: 1px solid var(--inv-divider); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <span style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary);">Virtual Data Room</span>
+                                <span style="font-size: 0.66rem; font-weight: 700; color: var(--inv-text-secondary);">${selectedDeal.vaultState === 'unlocked' ? '🔓 UNLOCKED' : '🔒 LOCKED'}</span>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+                                ${selVdrFiles.slice(0, 3).map(f => `
+                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--inv-text-primary);">
+                                        <span>📄 ${f.name}</span>
+                                        <span style="color: var(--inv-text-secondary); font-size: 0.7rem;">${f.state === 'open' ? 'Open' : '🔒 Locked'}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <button class="btn btn-outline btn-sm action-btn" data-action="request_vdr" data-id="${selectedDeal.id}" style="width: 100%; background: #ffffff; border-color: var(--inv-divider); color: var(--inv-text-primary); font-weight: 600;">Request Vault Access</button>
+                        </div>
+
+                        <div>
+                            <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary); margin-bottom: 10px;">Stage History</div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                ${selHistory.map(sh => `
+                                    <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 0.76rem;">
+                                        <span style="width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; background: ${sh.done ? '#1c4b3d' : '#cbd5e1'};"></span>
+                                        <div>
+                                            <div style="font-weight: ${sh.done ? '700' : '500'}; color: ${sh.done ? 'var(--inv-text-primary)' : 'var(--inv-text-secondary)'};">${sh.stage}</div>
+                                            <div class="text-xs text-muted" style="font-size: 0.68rem;">${sh.timestamp || ''}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : '<div class="text-sm text-muted">Select an opportunity to inspect details.</div>'}
                 </div>
             </div>
         `;
