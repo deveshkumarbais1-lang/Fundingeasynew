@@ -430,15 +430,18 @@ export default class InvestorDashboardView extends AbstractView {
                 .inv-nav-btn:hover { background: rgba(255,255,255,0.08); color: #ffffff; }
                 .inv-nav-btn.active { background: rgba(255,255,255,0.14); color: #ffffff; font-weight: 600; border-left-color: #6ee7b7; }
                 .nav-icon { width: 20px; display: inline-block; text-align: center; margin-right: 10px; font-size: 1rem; opacity: 0.9; }
-                .nav-badge { background: rgba(255,255,255,0.16); color: #ffffff; padding: 2px 7px; border-radius: 12px; font-size: 0.66rem; font-weight: 700; }
-                .nav-section { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8bb5a6; font-weight: 700; margin: 16px 20px 6px 20px; white-space: nowrap; }
+                .nav-badge { background: rgba(255,255,255,0.22); color: #ffffff !important; padding: 2px 7px; border-radius: 12px; font-size: 0.66rem; font-weight: 700; }
+                .nav-section { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: #9fc4b6; font-weight: 700; margin: 16px 20px 6px 20px; white-space: nowrap; }
                 .inv-left-rail select { background: rgba(255,255,255,0.12) !important; color: #ffffff !important; border-color: rgba(255,255,255,0.22) !important; }
                 .inv-left-rail select option { background: #14372d; color: #ffffff; }
-                .inv-cmd-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; padding: 0 28px 28px 28px; align-items: start; }
+                .inv-cmd-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; padding: 0 28px 28px 28px; align-items: start; }
+                .inv-cmd-grid > div { min-width: 0; }
+                .inv-cmd-grid > div > div { min-width: 0; max-width: 100%; }
+                .inv-stage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; text-align: center; }
                 .inv-kpi-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; padding: 0 28px; margin-bottom: 20px; }
                 @media (max-width: 1240px) { .inv-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-                @media (max-width: 1024px) { .inv-cmd-grid { grid-template-columns: 1fr; } .inv-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-                @media (max-width: 640px) { .inv-kpi-strip { grid-template-columns: 1fr; padding: 0 16px; } .inv-cmd-grid { padding: 0 16px 24px; } }
+                @media (max-width: 1024px) { .inv-cmd-grid { grid-template-columns: minmax(0, 1fr); } .inv-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+                @media (max-width: 640px) { .inv-kpi-strip { grid-template-columns: minmax(0, 1fr); padding: 0 16px; } .inv-cmd-grid { padding: 0 16px 24px; } .inv-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
                 /* Collapsed overrides */
                 .collapsed-nav .inv-left-rail { width: 72px; }
@@ -606,13 +609,13 @@ export default class InvestorDashboardView extends AbstractView {
                         <div class="flex justify-between items-start mb-4" style="gap: 12px;">
                             <div>
                                 <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 4px;">${this.state.account.name}</h2>
-                                <span class="text-xs flex items-center gap-1" style="color: var(--inv-premium);"><span>★</span> ${this.state.account.tier} </span>
+                                <span class="text-xs flex items-center gap-1" style="color: #a7f3d0;"><span>★</span> ${this.state.account.tier} </span>
                             </div>
-                            <div style="width: 32px; height: 32px; border-radius: 4px; background: #ffffff; border: 1px solid var(--inv-divider); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.75rem; color: var(--inv-text-primary);" title="User Initials"> ${this.state.account.initials} </div>
+                            <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; color: #ffffff;" title="User Initials"> ${this.state.account.initials} </div>
                         </div>
                         <div class="flex justify-between items-center mb-2">
                             <span class="text-xs text-muted" style="text-transform: uppercase; letter-spacing: 0.05em;">Mandate Filters</span>
-                            <span style="font-size: 0.75rem; color: var(--inv-accent); cursor: pointer;" id="editMandateBtn" title="Edit Mandates">${this.getIcon('SETTINGS')} Edit</span>
+                            <span style="font-size: 0.75rem; color: #a7f3d0; cursor: pointer;" id="editMandateBtn" title="Edit Mandates">${this.getIcon('SETTINGS')} Edit</span>
                         </div>
                         <div class="flex flex-wrap" id="mandateTags" style="gap: 6px;">
                             ${this.state.account.mandates.map(m => `<span class="mandate-chip ${m.active ? 'active' : ''}">✦ ${m.name}</span>`).join(' ')}
@@ -2584,7 +2587,7 @@ export default class InvestorDashboardView extends AbstractView {
                     <!-- Pipeline Stage Distribution -->
                     <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
                         <h3 class="font-semibold mb-3" style="font-size: 0.95rem; color: var(--inv-text-primary); margin-top: 0;">📊 Pipeline Stage Distribution</h3>
-                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; text-align: center;">
+                        <div class="inv-stage-grid">
                             <div class="metric-card-trigger" data-tab="discover" style="background: #edf6f1; padding: 12px 8px; border-radius: 8px; border: 1px solid rgba(28,75,61,0.16); cursor: pointer;">
                                 <div class="text-xs text-muted" style="margin-bottom: 4px; font-weight: 600;">Sourced</div>
                                 <div style="font-size: 1.35rem; font-weight: 700; color: #1c4b3d;">${discoverCount}</div>
