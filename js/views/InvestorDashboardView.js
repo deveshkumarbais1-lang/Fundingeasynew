@@ -69,15 +69,13 @@ export default class InvestorDashboardView extends AbstractView {
     // Primitives standardizers:
     renderStatCard(id, label, value, delta, context, colorVar) {
         return `
-            <div class="metric-card metric-card-trigger" data-tab="${id}" style="cursor: pointer; border: 1px solid var(--inv-divider); padding: 20px; border-radius: 8px; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
-                <div class="metric-label" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; color: var(--inv-text-secondary);">${label}</div>
-                <div class="metric-value" style="font-size: 1.75rem; color: var(${colorVar}); font-weight: 700; margin: 4px 0;">${value}</div>
-                ${delta ? `
-                    <div class="text-xs text-success" style="color: var(--inv-success); display: flex; align-items: center; gap: 4px; margin-top: 4px;">
-                        <span>↑</span> ${delta}
-                    </div>
-                ` : ''}
-                <div class="text-xs text-muted" style="margin-top: 4px; color: var(--inv-text-secondary);">${context || 'Sourced / Flow'}</div>
+            <div class="metric-card metric-card-trigger" data-tab="${id}" style="cursor: pointer; background: #ffffff; border: 1px solid var(--inv-divider); padding: 14px 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.03); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 20px rgba(15,23,42,0.07)'" onmouseout="this.style.transform='none';this.style.boxShadow='0 2px 8px rgba(15,23,42,0.03)'">
+                <div class="metric-label" style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; color: var(--inv-text-secondary);">${label}</div>
+                <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+                    <div class="metric-value" style="font-size: 1.45rem; color: var(${colorVar}); font-weight: 700; margin: 0; line-height: 1.15;">${value}</div>
+                    ${delta ? `<span style="font-size: 0.68rem; font-weight: 600; background: rgba(28,75,61,0.10); color: #1c4b3d; padding: 2px 7px; border-radius: 999px;">${delta}</span>` : ''}
+                </div>
+                <div class="text-xs text-muted" style="margin-top: 6px; font-size: 0.72rem; color: var(--inv-text-secondary);">${context || 'Sourced / Flow'}</div>
             </div>
         `;
     }
@@ -419,19 +417,28 @@ export default class InvestorDashboardView extends AbstractView {
                 .cmd-hint:hover { border-color: var(--inv-accent); color: var(--inv-text-primary); }
                 .cmd-key { background: var(--inv-surface-2); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--inv-divider); font-weight: bold; color: var(--inv-text-primary); }
 
-                /* Left Rail */
-                .inv-left-rail { width: 260px; flex-shrink: 0; background: #edf3f0; border-right: 1px solid var(--inv-divider); display: flex; flex-direction: column; height: 100vh; position: relative; overflow-x: hidden; transition: width 0.3s ease; }
-                .sidebar-toggle { position: absolute; top: 24px; right: 12px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--inv-text-secondary); border-radius: 4px; z-index: 10; }
-                .sidebar-toggle:hover { background: var(--inv-surface-2); color: var(--inv-text-primary); }
-                .account-identity { padding: 24px; background: linear-gradient(180deg, var(--inv-surface-2) 0%, var(--inv-surface) 100%); border-bottom: 1px solid var(--inv-divider); white-space: nowrap; }
-                .mandate-chip { display: inline-block; padding: 4px 8px; background: var(--inv-surface-2); border: 1px solid var(--inv-divider); border-radius: 4px; font-size: 0.65rem; color: var(--inv-text-primary); margin: 0 4px 4px 0; cursor: pointer; transition: all 0.2s; }
-                .mandate-chip.active { background: var(--brand-primary-soft); border-color: var(--inv-accent); color: var(--inv-accent); }
-                .inv-nav-btn { padding: 10px 24px; color: var(--inv-text-secondary); text-decoration: none; font-weight: 500; font-size: 0.875rem; display: flex; align-items: center; justify-content: space-between; border-left: 3px solid transparent; cursor: pointer; white-space: nowrap; overflow: hidden; }
-                .inv-nav-btn:hover { background: var(--inv-surface-hover); color: var(--inv-text-primary); }
-                .inv-nav-btn.active { background: var(--brand-primary-soft); color: var(--inv-text-primary); border-left-color: var(--inv-accent); }
-                .nav-icon { width: 20px; display: inline-block; text-align: center; margin-right: 12px; font-size: 1.1rem; }
-                .nav-badge { background: var(--inv-surface-2); color: var(--inv-text-primary); padding: 2px 6px; border-radius: 12px; font-size: 0.65rem; font-weight: bold; }
-                .nav-section { font-size: 0.65rem; text-transform: uppercase; color: var(--inv-text-secondary); font-weight: 600; margin: 20px 24px 8px 24px; white-space: nowrap; }
+                /* Left Rail (Deep Forest Emerald platform brand theme) */
+                .inv-left-rail { width: 256px; flex-shrink: 0; background: linear-gradient(180deg, #1c4b3d 0%, #14372d 100%); color: #ffffff; border-right: 1px solid rgba(255,255,255,0.10); display: flex; flex-direction: column; height: 100vh; position: relative; overflow-x: hidden; transition: width 0.3s ease; }
+                .sidebar-toggle { position: absolute; top: 20px; right: 12px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #c7dcd5; border-radius: 6px; z-index: 10; }
+                .sidebar-toggle:hover { background: rgba(255,255,255,0.12); color: #ffffff; }
+                .account-identity { padding: 20px 20px 18px; background: rgba(0,0,0,0.10); border-bottom: 1px solid rgba(255,255,255,0.12); white-space: nowrap; }
+                .account-identity h2 { color: #ffffff !important; }
+                .account-identity .text-muted { color: #9fc4b6 !important; }
+                .mandate-chip { display: inline-block; padding: 3px 8px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); border-radius: 5px; font-size: 0.66rem; color: #e2f0eb; margin: 0 4px 4px 0; cursor: pointer; transition: all 0.2s; }
+                .mandate-chip.active { background: rgba(110,231,183,0.18); border-color: #6ee7b7; color: #ffffff; }
+                .inv-nav-btn { padding: 9px 20px; color: #d1e3dc; text-decoration: none; font-weight: 500; font-size: 0.85rem; display: flex; align-items: center; justify-content: space-between; border-left: 3px solid transparent; cursor: pointer; white-space: nowrap; overflow: hidden; transition: all 0.16s ease; }
+                .inv-nav-btn:hover { background: rgba(255,255,255,0.08); color: #ffffff; }
+                .inv-nav-btn.active { background: rgba(255,255,255,0.14); color: #ffffff; font-weight: 600; border-left-color: #6ee7b7; }
+                .nav-icon { width: 20px; display: inline-block; text-align: center; margin-right: 10px; font-size: 1rem; opacity: 0.9; }
+                .nav-badge { background: rgba(255,255,255,0.16); color: #ffffff; padding: 2px 7px; border-radius: 12px; font-size: 0.66rem; font-weight: 700; }
+                .nav-section { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8bb5a6; font-weight: 700; margin: 16px 20px 6px 20px; white-space: nowrap; }
+                .inv-left-rail select { background: rgba(255,255,255,0.12) !important; color: #ffffff !important; border-color: rgba(255,255,255,0.22) !important; }
+                .inv-left-rail select option { background: #14372d; color: #ffffff; }
+                .inv-cmd-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; padding: 0 28px 28px 28px; align-items: start; }
+                .inv-kpi-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; padding: 0 28px; margin-bottom: 20px; }
+                @media (max-width: 1240px) { .inv-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+                @media (max-width: 1024px) { .inv-cmd-grid { grid-template-columns: 1fr; } .inv-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+                @media (max-width: 640px) { .inv-kpi-strip { grid-template-columns: 1fr; padding: 0 16px; } .inv-cmd-grid { padding: 0 16px 24px; } }
 
                 /* Collapsed overrides */
                 .collapsed-nav .inv-left-rail { width: 72px; }
@@ -2483,257 +2490,211 @@ export default class InvestorDashboardView extends AbstractView {
         ];
         const riskAlerts = allRiskAlerts.filter(a => activeSector === 'All' || a.sector === activeSector);
 
-        // Render sector filter row
-        const sectorFiltersHtml = `
-            <div class="flex items-center gap-2" style="margin-bottom: 24px; padding: 0 32px; flex-wrap: wrap;">
-                <span class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.05em; margin-right: 8px;">Filter Sourced Feed:</span>
+                        <!-- Primary Info & Header -->
+                        <div style="margin-bottom: 16px; padding: 0 28px;">
+                            <div class="view-header" style="position: relative; background: transparent; border-bottom: 1px solid var(--inv-divider); padding: 20px 196px 16px 0; margin-bottom: 14px;">
+                                <div>
+                                    <h1 style="font-size: 1.45rem; font-weight: 700; color: var(--inv-text-primary); margin: 0 0 4px 0;">Investor Command Center</h1>
+                                    <p class="text-sm text-muted" style="margin: 0 0 10px 0;">Monitor pipeline velocity, diligence risk, founder responsiveness, and scheduled interactions.</p>
+                                    <div style="display: inline-flex; align-items: center; gap: 10px; background: #edf6f1; border: 1px solid rgba(28,75,61,0.16); padding: 4px 12px; border-radius: 999px; font-size: 0.74rem;">
+                                        <span style="color: #1c4b3d; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                                            <span style="display:inline-block; width:7px; height:7px; background:#16a34a; border-radius:50%;"></span>
+                                            System Nominal
+                                        </span>
+                                        <span style="color: rgba(28,75,61,0.3);">·</span>
+                                        <span class="text-muted" id="lastSyncTimestamp">Last synced: Just now</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+            <div class="flex items-center gap-2" style="margin-bottom: 18px; padding: 0 28px; flex-wrap: wrap;">
+                <span class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.06em; margin-right: 6px;">Filter Sourced Feed:</span>
                 ${sectors.map(sec => {
                     const isActive = activeSector === sec;
-                    const style = isActive 
-                        ? 'background: var(--brand-secondary-soft); border-color: var(--inv-accent); color: var(--inv-accent); font-weight: 600;'
-                        : 'background: rgba(255,255,255,0.02); border-color: var(--inv-divider); color: var(--inv-text-secondary);';
-                    return `<button class="btn btn-sm btn-outline" data-sector="${sec}" style="border-radius: 20px; padding: 4px 14px; font-size: 0.75rem; transition: all 0.2s; ${style}">${sec}</button>`;
+                    const style = isActive
+                        ? 'background: #1c4b3d; border-color: #1c4b3d; color: #ffffff; font-weight: 600;'
+                        : 'background: #ffffff; border-color: var(--inv-divider); color: var(--inv-text-secondary);';
+                    return `<button class="btn btn-sm btn-outline" data-sector="${sec}" style="border-radius: 999px; padding: 5px 14px; font-size: 0.75rem; transition: all 0.2s; ${style}">${sec}</button>`;
                 }).join('')}
             </div>
-        `;
 
-        return `
-            <div class="view-header" style="margin-bottom: 24px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 16px;">
-                    <div>
-                        <h1 style="font-size: 1.5rem; font-weight: 600; color: var(--inv-text-primary);">Investor Command Center</h1>
-                        <p class="text-sm text-muted mt-1">Monitor pipeline velocity, diligence risk, founder responsiveness, and scheduled interactions.</p>
-                    </div>
-                    <div class="flex items-center gap-3 text-xs" style="background: rgba(255,255,255,0.03); border: 1px solid var(--inv-divider); padding: 8px 16px; border-radius: 6px; display: flex; align-items: center; gap: 16px;">
-                        <span class="flex items-center gap-1.5" style="color: var(--inv-success); font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
-                            <span style="display:inline-block; width:6px; height:6px; background:var(--inv-success); border-radius:50%;"></span>
-                            System Nominal
-                        </span>
-                        <span style="color: var(--inv-divider); margin: 0 8px;">|</span>
-                        <span class="text-muted" id="lastSyncTimestamp" style="margin-left: 8px;"> Last synced: Just now </span>
-                    </div>
-                </div>
-            </div>
-            
-            ${sectorFiltersHtml}
-
-            <!-- Executive KPI Row -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; padding: 0 32px; margin-bottom: 24px;">
-                ${this.renderStatCard('discover', 'New Matches', discoverCount, '+2 vs yesterday', 'Sourced deals', '--inv-accent')}
-                ${this.renderStatCard('deals', 'Deals in Review', activeDealsCount, '+1 this week', 'Active pipeline flow', '--inv-text-primary')}
-                ${this.renderStatCard('deals', 'Diligence Active', diligenceCount, '', `${diligenceCount} in data room`, '--inv-warning')}
-                ${this.renderStatCard('meetings', 'Meetings Today', meetingsToday, '', 'Scheduled interactions', '--inv-text-primary')}
-                ${this.renderStatCard('deals', 'SLA Risk Alerts', riskAlerts.length, '', 'Responsiveness alerts', '--inv-error')}
+            <!-- 6-Card Executive KPI Row -->
+            <div class="inv-kpi-strip">
                 ${this.renderStatCard('portfolio', 'Capital Committed', committedAmt, '', `Across ${holdingsCount} holdings`, '--inv-text-primary')}
+                ${this.renderStatCard('discover', 'New Matches', discoverCount, '+2 yesterday', 'Sourced deals', '--inv-accent')}
+                ${this.renderStatCard('deals', 'Deals in Review', activeDealsCount, '+1 this week', 'Active pipeline flow', '--inv-text-primary')}
+                ${this.renderStatCard('vdr', 'Diligence Active', diligenceCount, '', `${diligenceCount} in data room`, '--inv-warning')}
+                ${this.renderStatCard('meetings', 'Meetings Today', meetingsToday, '', 'Scheduled interactions', '--inv-text-primary')}
+                ${this.renderStatCard('deals', 'SLA Risk Alerts', riskAlerts.length, '', `${riskAlerts.length} Active alerts`, '--inv-error')}
             </div>
 
             <!-- Multi-Zone Command Console -->
-            <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; padding: 0 32px 32px 32px;">
-                <!-- LEFT COLUMN: Operational Risk Queue & Pipeline Snapshot -->
-                <div style="display: flex; flex-direction: column; gap: 24px;">
-                    <!-- Operational Risk Queue (4-Column Table Model) -->
-                    <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
-                        <h3 class="font-semibold mb-4" style="font-size: 0.95rem; color: var(--inv-text-primary); display: flex; align-items: center; justify-content: space-between;">
-                            <span style="display: flex; align-items: center; gap: 8px;">🚨 Operational Risk Queue</span>
-                            <span class="text-xs text-muted font-normal">Active Alerts: ${riskAlerts.length}</span>
+            <div class="inv-cmd-grid">
+                <!-- LEFT COLUMN: Operational Risk Queue, Pipeline Stage Distribution, Portfolio Performance -->
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <!-- Operational Risk Queue -->
+                    <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <h3 class="font-semibold mb-3" style="font-size: 0.95rem; color: var(--inv-text-primary); display: flex; align-items: center; justify-content: space-between; margin-top: 0;">
+                            <span style="display: flex; align-items: center; gap: 8px;">⚠ Operational Risk Queue</span>
+                            <span style="font-size: 0.72rem; color: var(--inv-error); font-weight: 600;">Active Alerts: ${riskAlerts.length}</span>
                         </h3>
-                        
                         <div style="overflow-x: auto;">
-                            <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left; vertical-align: middle;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: left; vertical-align: middle;">
                                 <thead>
                                     <tr style="border-bottom: 1px solid var(--inv-divider);">
-                                        <th style="padding: 10px 8px; color: var(--inv-text-secondary); font-weight: 600;">Issue</th>
-                                        <th style="padding: 10px 8px; color: var(--inv-text-secondary); font-weight: 600;">Severity / Timing</th>
-                                        <th style="padding: 10px 8px; color: var(--inv-text-secondary); font-weight: 600;">Assignee</th>
-                                        <th style="padding: 10px 8px; color: var(--inv-text-secondary); font-weight: 600; text-align: right;">Action</th>
+                                        <th style="padding: 8px 6px; color: var(--inv-text-secondary); font-weight: 600;">Issue</th>
+                                        <th style="padding: 8px 6px; color: var(--inv-text-secondary); font-weight: 600;">Severity / Timing</th>
+                                        <th style="padding: 8px 6px; color: var(--inv-text-secondary); font-weight: 600;">Assignee</th>
+                                        <th style="padding: 8px 6px; color: var(--inv-text-secondary); font-weight: 600; text-align: right;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     ${riskAlerts.length === 0 ? `
-                                        <tr>
-                                            <td colspan="4" style="padding: 24px 8px; text-align: center; color: var(--inv-text-secondary);">
-                                                No alerts — pipeline running clean ✓
-                                            </td>
-                                        </tr>
-                                    ` : riskAlerts.map(alert => `
-                                        <tr style="border-bottom: 1px solid var(--inv-divider); background: rgba(239, 68, 68, 0.01);">
-                                            <td style="padding: 12px 8px;">
+                                        <tr><td colspan="4" style="padding: 20px 8px; text-align: center; color: var(--inv-text-secondary);">No alerts — pipeline running clean ✓</td></tr>
+                                    ` : riskAlerts.map(alert => {
+                                        const sevBg = alert.severity === 'URGENT' || alert.severity === 'BLOCKED' ? 'rgba(220,38,38,0.10)' : 'rgba(217,119,6,0.10)';
+                                        const sevColor = alert.severity === 'URGENT' || alert.severity === 'BLOCKED' ? '#b91c1c' : '#b45309';
+                                        const safeAction = alert.actionLabel === 'Nudge Founder' ? 'Inspect VDR' : alert.actionLabel;
+                                        return `
+                                        <tr style="border-bottom: 1px solid var(--inv-divider);">
+                                            <td style="padding: 10px 6px;">
                                                 <div style="font-weight: 600; color: var(--inv-text-primary);">${alert.name}</div>
                                                 <div class="text-xs text-muted" style="font-size: 0.7rem; margin-top: 2px;">${alert.desc}</div>
                                             </td>
-                                            <td style="padding: 12px 8px;">
-                                                <div style="margin-bottom: 4px;">
-                                                    <span style="font-size: 0.65rem; background: ${alert.severity === 'URGENT' || alert.severity === 'BLOCKED' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(245, 158, 11, 0.1)'}; color: ${alert.severity === 'URGENT' || alert.severity === 'BLOCKED' ? 'var(--inv-error)' : 'var(--inv-warning)'}; border: 1px solid ${alert.severity === 'URGENT' || alert.severity === 'BLOCKED' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(245, 158, 11, 0.2)'}; padding: 2px 6px; border-radius: 4px; font-weight: 600;">
-                                                        ${alert.severity}
-                                                    </span>
-                                                </div>
-                                                <span class="text-xs text-muted">${alert.time}</span>
+                                            <td style="padding: 10px 6px; white-space: nowrap;">
+                                                <div><span style="font-size: 0.64rem; background: ${sevBg}; color: ${sevColor}; padding: 2px 7px; border-radius: 4px; font-weight: 700;">${alert.severity}</span></div>
+                                                <div class="text-xs text-muted" style="font-size: 0.68rem; margin-top: 3px;">${alert.time}</div>
                                             </td>
-                                            <td style="padding: 12px 8px; color: var(--inv-text-primary); font-weight: 500;">
-                                                ${alert.assignee}
-                                            </td>
-                                            <td style="padding: 12px 8px; text-align: right;">
-                                                <div style="display: flex; gap: 4px; justify-content: flex-end;">
-<div class="relative inline-block text-left">
-    <button class="btn btn-outline btn-xs" id="alertActionsBtn-${alert.id}" style="font-size: 0.65rem; padding: 2px 6px; border-color: var(--inv-divider); color: var(--inv-text-secondary);">
-        Actions ${this.getIcon('CHEVRON_DOWN')}
-    </button>
-    <div class="origin-top-right absolute right-0 mt-2 w-32 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 hidden" id="alertActionsMenu-${alert.id}">
-        <div class="py-1" role="menu" aria-orientation="vertical" aria-labelledby="alertActionsBtn-${alert.id}">
-            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" onclick="event.preventDefault(); document.dispatchEvent(new CustomEvent('invToast', { detail: 'Alert snoozed for 24 hours.' }));">Snooze</a>
-            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" onclick="event.preventDefault(); document.dispatchEvent(new CustomEvent('invToast', { detail: 'Reassignment request logged for Compliance.' }));">Reassign</a>
-            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" onclick="${alert.actionLabel}();">${alert.actionLabel}</a>
-        </div>
-    </div>
-</div>
-<script>
-    document.getElementById('alertActionsBtn-${alert.id}').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const menu = document.getElementById('alertActionsMenu-${alert.id}');
-        menu.classList.toggle('hidden');
-    });
-    document.addEventListener('click', () => {
-        const menu = document.getElementById('alertActionsMenu-${alert.id}');
-        if (!menu.classList.contains('hidden')) menu.classList.add('hidden');
-    });
-</script>
+                                            <td style="padding: 10px 6px; color: var(--inv-text-primary); font-weight: 500;">${alert.assignee}</td>
+                                            <td style="padding: 10px 6px; text-align: right; white-space: nowrap;">
+                                                <div style="display: inline-flex; gap: 6px; justify-content: flex-end;">
+                                                    <button type="button" class="btn btn-outline btn-sm metric-card-trigger" data-tab="${alert.action === 'confirm-zoom' ? 'meetings' : 'vdr'}" style="font-size: 0.7rem; padding: 4px 10px; border-radius: 6px;">${safeAction}</button>
+                                                    <button type="button" class="btn btn-outline btn-sm" onclick="document.dispatchEvent(new CustomEvent('invToast', { detail: 'Alert snoozed for 24 hours.' }));" style="font-size: 0.7rem; padding: 4px 10px; border-radius: 6px;">Snooze</button>
                                                 </div>
                                             </td>
-                                        </tr>
-                                    `).join('')}
+                                        </tr>`;
+                                    }).join('')}
                                 </tbody>
                             </table>
                         </div>
                     </div>
 
-                    <!-- Pipeline Health Snapshot -->
-                    <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
-                        <h3 class="font-semibold mb-4" style="font-size: 0.95rem; color: var(--inv-text-primary);">📊 Pipeline Stage Distribution</h3>
-                        
-                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; text-align: center;">
-                            <div class="metric-card-trigger" data-tab="discover" style="background: var(--inv-surface-2); padding: 12px 10px; border-radius: 6px; border: 1px solid var(--inv-divider); cursor: pointer;">
-                                <div class="text-xs text-muted" style="margin-bottom: 4px;">Sourced</div>
-                                <div style="font-size: 1.25rem; font-weight: 700; color: var(--inv-accent);">${discoverCount}</div>
-                                <div style="font-size: 0.65rem; color: var(--inv-success); margin-top: 4px;">+2 this week</div>
+                    <!-- Pipeline Stage Distribution -->
+                    <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <h3 class="font-semibold mb-3" style="font-size: 0.95rem; color: var(--inv-text-primary); margin-top: 0;">📊 Pipeline Stage Distribution</h3>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; text-align: center;">
+                            <div class="metric-card-trigger" data-tab="discover" style="background: #edf6f1; padding: 12px 8px; border-radius: 8px; border: 1px solid rgba(28,75,61,0.16); cursor: pointer;">
+                                <div class="text-xs text-muted" style="margin-bottom: 4px; font-weight: 600;">Sourced</div>
+                                <div style="font-size: 1.35rem; font-weight: 700; color: #1c4b3d;">${discoverCount}</div>
+                                <div style="font-size: 0.65rem; color: #1c4b3d; margin-top: 4px;">+2 this week</div>
                             </div>
-                            <div class="metric-card-trigger" data-tab="watchlist" style="background: var(--inv-surface-2); padding: 12px 10px; border-radius: 6px; border: 1px solid var(--inv-divider); cursor: pointer;">
-                                <div class="text-xs text-muted" style="margin-bottom: 4px;">Watchlist</div>
-                                <div style="font-size: 1.25rem; font-weight: 700; color: var(--inv-text-primary);">${watchlistCount}</div>
+                            <div class="metric-card-trigger" data-tab="watchlist" style="background: #f8faf9; padding: 12px 8px; border-radius: 8px; border: 1px solid var(--inv-divider); cursor: pointer;">
+                                <div class="text-xs text-muted" style="margin-bottom: 4px; font-weight: 600;">Watchlist</div>
+                                <div style="font-size: 1.35rem; font-weight: 700; color: var(--inv-text-primary);">${watchlistCount}</div>
                                 <div style="font-size: 0.65rem; color: var(--inv-text-secondary); margin-top: 4px;">0 change</div>
                             </div>
-                            <div class="metric-card-trigger" data-tab="deals" style="background: var(--inv-surface-2); padding: 12px 10px; border-radius: 6px; border: 1px solid var(--inv-divider); cursor: pointer;">
-                                <div class="text-xs text-muted" style="margin-bottom: 4px;">Active Review</div>
-                                <div style="font-size: 1.25rem; font-weight: 700; color: var(--inv-text-primary);">${activeDealsCount}</div>
-                                <div style="font-size: 0.65rem; color: var(--inv-success); margin-top: 4px;">+1 this week</div>
+                            <div class="metric-card-trigger" data-tab="deals" style="background: #eef4fa; padding: 12px 8px; border-radius: 8px; border: 1px solid rgba(30,64,175,0.14); cursor: pointer;">
+                                <div class="text-xs text-muted" style="margin-bottom: 4px; font-weight: 600;">Active Review</div>
+                                <div style="font-size: 1.35rem; font-weight: 700; color: #1e40af;">${activeDealsCount}</div>
+                                <div style="font-size: 0.65rem; color: #1e40af; margin-top: 4px;">+1 this week</div>
                             </div>
-                            <div class="metric-card-trigger" data-tab="vdr" style="background: var(--inv-surface-2); padding: 12px 10px; border-radius: 6px; border: 1px solid var(--inv-divider); cursor: pointer;">
-                                <div class="text-xs text-muted" style="margin-bottom: 4px;">Diligence (VDR)</div>
-                                <div style="font-size: 1.25rem; font-weight: 700; color: var(--inv-warning);">${diligenceCount}</div>
-                                <div style="font-size: 0.65rem; color: var(--inv-error); margin-top: 4px;">VDR active (${diligenceCount})</div>
+                            <div class="metric-card-trigger" data-tab="vdr" style="background: #f8faf9; padding: 12px 8px; border-radius: 8px; border: 1px solid var(--inv-divider); cursor: pointer;">
+                                <div class="text-xs text-muted" style="margin-bottom: 4px; font-weight: 600;">Diligence/VDR</div>
+                                <div style="font-size: 1.35rem; font-weight: 700; color: var(--inv-text-primary);">${diligenceCount}</div>
+                                <div style="font-size: 0.65rem; color: var(--inv-text-secondary); margin-top: 4px;">In data room</div>
                             </div>
                         </div>
+                        <div class="text-xs" style="background: #fef9ec; border: 1px solid #f5dfa6; color: #784b06; padding: 10px 14px; border-radius: 8px; line-height: 1.45; display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 0.95rem;">⚡</span>
+                            <div><strong>Velocity Note:</strong> Average sourced to diligence timeline is <strong>12.7 days</strong>. Clean compliance paths resolve <strong>4.1 days faster</strong>.</div>
+                        </div>
+                    </div>
 
-                        <div class="text-xs text-muted" style="background: rgba(255,255,255,0.02); border: 1px solid var(--inv-divider); padding: 12px 16px; border-radius: 6px; line-height: 1.4; display: flex; align-items: center; gap: 10px;">
-                            <div style="flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); display: flex; align-items: center; justify-content: center; color: var(--inv-warning); font-size: 0.9rem;">⚡</div>
-                            <div>
-                                <strong style="color: var(--inv-text-primary);">Velocity Note:</strong> Average sourced to diligence timeline is currently <strong style="color: var(--inv-accent);">12.7 days</strong>. Clean compliance paths are resolving <strong style="color: var(--inv-success);">4.1 days faster</strong> than standard manual queue items.
+                    <!-- Portfolio Performance -->
+                    <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <h3 class="font-semibold mb-3" style="font-size: 0.95rem; color: var(--inv-text-primary); display: flex; justify-content: space-between; margin-top: 0;">
+                            <span>💼 Portfolio Performance</span>
+                            <span class="text-xs text-muted" style="font-weight: normal;">Active Holdings: ${holdingsCount}</span>
+                        </h3>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: #f9fbfa; border: 1px solid var(--inv-divider); padding: 10px 14px; border-radius: 8px; font-size: 0.78rem;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--inv-text-primary);">NovaPay India</div>
+                                    <div class="text-xs text-muted" style="font-size: 0.7rem; margin-top: 2px;">Series A • $4.8M ARR • Profitable</div>
+                                </div>
+                                <span style="color: #1c4b3d; font-weight: 700; font-size: 0.78rem; background: #edf6f1; padding: 3px 8px; border-radius: 6px;">TVPI 3.4x</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: #f9fbfa; border: 1px solid var(--inv-divider); padding: 10px 14px; border-radius: 8px; font-size: 0.78rem;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--inv-text-primary);">GreenGrid Energy</div>
+                                    <div class="text-xs text-muted" style="font-size: 0.7rem; margin-top: 2px;">Seed • 24 mo Runway • CleanTech</div>
+                                </div>
+                                <span style="color: #1c4b3d; font-weight: 700; font-size: 0.78rem; background: #edf6f1; padding: 3px 8px; border-radius: 6px;">TVPI 2.1x</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- RIGHT COLUMN: Deep Opportunities & Portfolio/Watchlist Oversight -->
-                <div style="display: flex; flex-direction: column; gap: 24px;">
-                    <!-- Ranked Opportunities Table -->
-                    <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
-                        <h3 class="font-semibold mb-4" style="font-size: 0.95rem; color: var(--inv-premium); display: flex; align-items: center; justify-content: space-between;">
+                <!-- RIGHT COLUMN: Thesis Matches & Watchlist Decision Queue -->
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <!-- Thesis Matches (Ranked Opportunities) -->
+                    <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <h3 class="font-semibold mb-3" style="font-size: 0.95rem; color: #1c4b3d; display: flex; align-items: center; justify-content: space-between; margin-top: 0;">
                             <span>✦ Thesis Matches (Ranked Opportunities)</span>
                             <span class="text-xs text-muted font-normal">Updated 10m ago</span>
                         </h3>
-                        
                         <div style="overflow-x: auto;">
-                            <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left; vertical-align: middle;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: left; vertical-align: middle;">
                                 <thead>
                                     <tr style="border-bottom: 1px solid var(--inv-divider);">
-                                        <th style="padding: 10px 6px; color: var(--inv-text-secondary); font-weight: 600; width: 32%;">Company / Fit</th>
-                                        <th style="padding: 10px 6px; color: var(--inv-text-secondary); font-weight: 600; width: 18%;">Match Score</th>
-                                        <th style="padding: 10px 6px; color: var(--inv-text-secondary); font-weight: 600; width: 25%;">Status / Stage</th>
-                                        <th style="padding: 10px 6px; color: var(--inv-text-secondary); font-weight: 600; text-align: right; width: 25%;">Action</th>
+                                        <th style="padding: 8px 6px; color: var(--inv-text-secondary); font-weight: 600;">Company / Fit</th>
+                                        <th style="padding: 8px 6px; color: var(--inv-text-secondary); font-weight: 600;">Match Score</th>
+                                        <th style="padding: 8px 6px; color: var(--inv-text-secondary); font-weight: 600;">Stage</th>
+                                        <th style="padding: 8px 6px; color: var(--inv-text-secondary); font-weight: 600; text-align: right;">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     ${this.state.deals.filter(d => d.status === 'discover' && filterFn(d)).length === 0 ? `
-                                        <tr>
-                                            <td colspan="4" style="padding: 24px 6px; text-align: center; color: var(--inv-text-secondary);">
-                                                No new matches in this sector.
-                                            </td>
-                                        </tr>
-                                    ` : this.state.deals.filter(d => d.status === 'discover' && filterFn(d)).map(op => {
+                                        <tr><td colspan="4" style="padding: 20px 6px; text-align: center; color: var(--inv-text-secondary);">No new matches in this sector.</td></tr>
+                                    ` : this.state.deals.filter(d => d.status === 'discover' && filterFn(d)).map((op, idx) => {
                                         const token = getActionStateToken(op.accessState || 'request-vdr');
                                         const styleClass = token.style === 'primary' ? 'btn-primary' : (token.style === 'secondary' ? 'btn-outline' : `btn-${token.style}`);
-                                        
-                                        // Explainable Match Detail Popover HTML
+                                        const badgeColors = ['#1c4b3d', '#0f172a', '#0369a1', '#4338ca', '#b45309', '#2e6b59'];
+                                        const monogramBg = badgeColors[idx % badgeColors.length];
+                                        const monogram = (op.name || 'S').slice(0, 2).toUpperCase();
                                         const explainHtml = `
-                                            <div id="drilldown-${op.id}" class="match-drilldown-container" style="display: none; background: rgba(47, 107, 94, 0.03); border: 1px solid var(--inv-accent); border-radius: 6px; padding: 12px; margin-top: 8px; font-size: 0.75rem; line-height: 1.4;">
+                                            <div id="drilldown-${op.id}" class="match-drilldown-container" style="display: none; background: #f8fbf9; border: 1px solid var(--inv-accent); border-radius: 8px; padding: 12px; margin: 4px 0 8px; font-size: 0.74rem; line-height: 1.4;">
                                                 <div style="font-weight: 600; color: var(--inv-accent); margin-bottom: 6px;">Mandate Match Breakdown:</div>
                                                 <div class="flex justify-between" style="border-bottom: 1px solid var(--inv-divider); padding: 4px 0;"><span>Sector Fit:</span> <strong style="color: var(--inv-success);">Direct Match (${op.sector})</strong></div>
                                                 <div class="flex justify-between" style="border-bottom: 1px solid var(--inv-divider); padding: 4px 0;"><span>Check Size:</span> <strong>Fits Check Policy ($1M-$3M)</strong></div>
-                                                <div class="flex justify-between" style="border-bottom: 1px solid var(--inv-divider); padding: 4px 0;"><span>Geography:</span> <strong>US/APAC Authorized Sandbox</strong></div>
-                                                <div class="flex justify-between" style="padding: 4px 0;"><span>Traction:</span> <strong>${op.revenue || '$10k MRR'} (${op.growth || '10% MoM'} Growth)</strong></div>
-                                                
-                                                <div style="margin-top: 10px;">
-                                                    <div style="font-weight: 600; color: var(--inv-text-primary); margin-bottom: 4px;">Team Notes (Shared Workspace):</div>
-                                                    <textarea id="teamNotesArea-${op.id}" placeholder="Type notes here... autosaved to CRM" style="width: 100%; height: 60px; background: var(--inv-surface-2); border: 1px solid var(--inv-divider); color: var(--inv-text-primary); font-size: 0.72rem; border-radius: 4px; padding: 6px; resize: none; outline: none; outline-color: var(--inv-accent);" oninput="
-                                                        const val = this.value;
-                                                        window.clearTimeout(window.saveNotesTimer);
-                                                        window.saveNotesTimer = window.setTimeout(() => {
-                                                            const stateStr = localStorage.getItem('investor_dashboard_state');
-                                                            if(stateStr) {
-                                                                const state = JSON.parse(stateStr);
-                                                                const d = state.deals.find(x => x.id === '${op.id}');
-                                                                if(d) {
-                                                                    d.internalNotes = val;
-                                                                    localStorage.setItem('investor_dashboard_state', JSON.stringify(state));
-                                                                    console.log('Saved notes to state');
-                                                                }
-                                                            }
-                                                        }, 500);
-                                                    ">${op.internalNotes || ''}</textarea>
-                                                </div>
+                                                <div class="flex justify-between" style="padding: 4px 0;"><span>Traction:</span> <strong>${op.revenue || '$10k MRR'} (${op.growth || '10% MoM'})</strong></div>
                                             </div>
                                         `;
-
                                         return `
                                             <tr style="border-bottom: 1px solid var(--inv-divider);">
-                                                <td style="padding: 12px 6px; width: 32%;">
-                                                    <div style="font-weight: 600; color: var(--inv-text-primary);">${op.name}</div>
-                                                    <div class="text-xs text-muted" style="font-size: 0.7rem; margin-top: 2px; white-space: normal; word-break: break-word;">
-                                                        Thesis: <strong>${op.thesis || 'Mandate-aligned'}</strong>
+                                                <td style="padding: 10px 6px;">
+                                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                                        <div style="width: 30px; height: 30px; border-radius: 8px; background: ${monogramBg}; color: #ffffff; font-weight: 700; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${monogram}</div>
+                                                        <div>
+                                                            <div style="font-weight: 600; color: var(--inv-text-primary);">${op.name}</div>
+                                                            <div class="text-xs text-muted" style="font-size: 0.68rem;">${op.thesis || 'Mandate-aligned'}</div>
+                                                            <button class="match-drilldown-trigger" data-id="${op.id}" style="background: transparent; border: none; color: var(--inv-accent); font-size: 0.68rem; font-weight: 600; cursor: pointer; padding: 2px 0 0 0;">View Details ▼</button>
+                                                        </div>
                                                     </div>
-                                                    <button class="match-drilldown-trigger" data-id="${op.id}" style="background: transparent; border: none; color: var(--inv-accent); font-size: 0.7rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 4px 0 0 0; outline: none;">
-                                                        <span>View Details</span> <span class="arrow-indicator" style="font-size: 0.55rem; color: var(--inv-text-secondary);">▼</span>
-                                                    </button>
                                                 </td>
-                                                <td style="padding: 12px 6px; width: 18%;">
-                                                    <span style="font-size: 0.75rem; background: rgba(94, 143, 99, 0.1); border: 1px solid rgba(94, 143, 99, 0.3); color: var(--inv-success); padding: 2px 6px; border-radius: 4px; font-weight: 600;" title="Criteria validation checklist verified">
-                                                        ${op.match}%
-                                                    </span>
+                                                <td style="padding: 10px 6px; white-space: nowrap;">
+                                                    <span style="font-size: 0.72rem; background: #edf6f1; border: 1px solid rgba(28,75,61,0.20); color: #1c4b3d; padding: 3px 8px; border-radius: 6px; font-weight: 700;">${op.match}% Match</span>
                                                 </td>
-                                                <td style="padding: 12px 6px; width: 25%; white-space: normal; word-break: break-word;">
-                                                    <div style="color: var(--inv-text-primary); font-weight: 500;">${op.stage}</div>
-                                                    <div class="text-xs text-muted" style="font-size: 0.7rem; margin-top: 2px;">${op.ask || '$2.0M SAFE'}</div>
+                                                <td style="padding: 10px 6px;">
+                                                    <div style="color: var(--inv-text-primary); font-weight: 600;">${op.stage}</div>
+                                                    <div class="text-xs text-muted" style="font-size: 0.68rem;">${op.ask || '$2.0M SAFE'}</div>
                                                 </td>
-                                                <td style="padding: 12px 6px; text-align: right; width: 25%;">
-                                                    <button class="btn ${styleClass} btn-sm action-btn" data-action="${token.action}" data-id="${op.id}" title="${token.tooltip}" ${token.disabled ? 'disabled' : ''} style="font-size: 0.7rem; padding: 4px 8px; white-space: nowrap;">
-                                                        ${token.icon} ${token.label}
-                                                    </button>
+                                                <td style="padding: 10px 6px; text-align: right; white-space: nowrap;">
+                                                    <button class="btn ${styleClass} btn-sm action-btn" data-action="${token.action}" data-id="${op.id}" title="${token.tooltip}" ${token.disabled ? 'disabled' : ''} style="font-size: 0.7rem; padding: 5px 10px; border-radius: 6px;">${token.label}</button>
                                                 </td>
                                             </tr>
-                                            <tr>
-                                                <td colspan="4" style="padding: 0; border: none;">
-                                                    ${explainHtml}
-                                                </td>
-                                            </tr>
+                                            <tr><td colspan="4" style="padding: 0; border: none;">${explainHtml}</td></tr>
                                         `;
                                     }).join('')}
                                 </tbody>
@@ -2741,43 +2702,10 @@ export default class InvestorDashboardView extends AbstractView {
                         </div>
                     </div>
 
-                    <!-- Portfolio & Watchlist Oversight (Two distinct structured panels) -->
-                    <div style="display: flex; flex-direction: column; gap: 20px;">
-                        
-                        <!-- Panel A: Portfolio Performance -->
-                        <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
-                            <h3 class="font-semibold mb-3" style="font-size: 0.95rem; color: var(--inv-text-primary); display: flex; justify-content: space-between;">
-                                <span>💼 Portfolio Performance</span>
-                                <span class="text-xs text-muted" style="font-weight: normal;">Active Holdings: 4</span>
-                            </h3>
-                            
-                            <div style="display: flex; flex-direction: column; gap: 8px;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.01); border: 1px solid var(--inv-divider); padding: 8px 12px; border-radius: 6px; font-size: 0.75rem;">
-                                    <div>
-                                        <div style="font-weight: 600; color: var(--inv-text-primary);">Stripe</div>
-                                        <div class="text-xs text-muted" style="font-size: 0.7rem; margin-top: 2px;">Entry Round: Series H • $150M MRR • Profitable</div>
-                                    </div>
-                                    <span style="color: var(--inv-success); font-weight: 600; font-size: 0.8rem; background: rgba(94, 143, 99, 0.1); border: 1px solid rgba(94, 143, 99, 0.2); padding: 2px 6px; border-radius: 4px;">TVPI 14.5x</span>
-                                </div>
-
-                                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.01); border: 1px solid var(--inv-divider); padding: 8px 12px; border-radius: 6px; font-size: 0.75rem;">
-                                    <div>
-                                        <div style="font-weight: 600; color: var(--inv-text-primary);">SpaceX</div>
-                                        <div class="text-xs text-muted" style="font-size: 0.7rem; margin-top: 2px;">Entry Round: Series F • Growth • 36+ mos Runway</div>
-                                    </div>
-                                    <span style="color: var(--inv-success); font-weight: 600; font-size: 0.8rem; background: rgba(94, 143, 99, 0.1); border: 1px solid rgba(94, 143, 99, 0.2); padding: 2px 6px; border-radius: 4px;">TVPI 22.0x</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Panel B: Watchlist Activity -->
-<div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
-    ${this.getWatchlistHeaderHtml()}
-    <div class="watchlist-panel" style="background: var(--inv-surface); border:1px solid var(--inv-divider); border-radius:8px; padding:20px;">
-        ${this.getWatchlistTableHtml()}
-    </div>
-</div>
-
+                    <!-- Watchlist Decision Queue -->
+                    <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        ${this.getWatchlistHeaderHtml()}
+                        ${this.getWatchlistTableHtml()}
                     </div>
                 </div>
             </div>
