@@ -201,13 +201,13 @@ export default class extends AbstractView {
                 .adm-metric-card:hover { background: var(--bg-hover) !important; }
                 .adm-metric-card.active { border-color: var(--adm-accent) !important; box-shadow: 0 0 0 2px var(--brand-primary-soft); }
                 .adm-split-view { display: flex; flex-direction: column; gap: 24px; height: auto; min-height: 0; align-items: stretch; }
-                .adm-users-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
-                .adm-users-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--adm-border); margin-bottom: 16px; overflow-x: auto; }
-                .adm-users-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 10px 14px; font-size: 13px; font-weight: 500; color: var(--adm-text-muted); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+                .adm-users-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; flex-shrink: 0; }
+                .adm-users-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--adm-border); margin-bottom: 16px; overflow-x: auto; flex-shrink: 0; }
+                .adm-users-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 10px 14px; font-size: 13px; font-weight: 500; color: var(--adm-text-muted); cursor: pointer; white-space: nowrap; transition: all 0.15s; flex-shrink: 0; }
                 .adm-users-tab:hover { color: var(--adm-text); }
                 .adm-users-tab.active { color: var(--adm-accent); border-bottom-color: var(--adm-accent); font-weight: 600; }
-                .adm-users-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
-                .adm-users-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+                .adm-users-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-shrink: 0; }
+                .adm-users-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; flex-shrink: 0; }
                 .adm-users-grid.with-profile { grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); }
                 @media (max-width: 1100px) {
                     .adm-users-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
