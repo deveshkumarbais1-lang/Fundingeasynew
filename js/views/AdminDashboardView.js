@@ -1027,10 +1027,7 @@ export default class extends AbstractView {
 
     getVerificationHtml() {
         const kycList = Array.isArray(this.state.kycQueue) ? this.state.kycQueue : [];
-        const selectedKyc = kycList.find(k => k.id === this.state.selectedKycId) || kycList[0] || null;
-        if (selectedKyc && !this.state.selectedKycId) {
-            this.state.selectedKycId = selectedKyc.id;
-        }
+        const selectedKyc = this.state.selectedKycId ? (kycList.find(k => k.id === this.state.selectedKycId) || null) : null;
         const escalatedCount = kycList.filter(k => k.status === 'Escalated' || k.risk === 'High' || k.risk === 'Medium').length;
 
         const tbody = kycList.length === 0
@@ -1065,13 +1062,16 @@ export default class extends AbstractView {
             `}).join('');
 
         const inspectorHtml = selectedKyc ? `
-            <div class="adm-card" style="padding: 20px; border-radius: 12px;">
+            <aside class="adm-card" id="kycInspectorPanel" style="padding: 20px; border-radius: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px;">
                     <div>
                         <h3 style="font-size: 1.02rem; font-weight: 700; margin: 0;">${selectedKyc.name} · ${selectedKyc.type}</h3>
                         <div style="color: var(--adm-text-muted); font-size: 0.74rem; margin-top: 3px;">${selectedKyc.role} · ID: ${selectedKyc.id}</div>
                     </div>
-                    <span class="adm-badge pending" style="font-size: 0.66rem;">Reviewing</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span class="adm-badge pending" style="font-size: 0.66rem;">Reviewing</span>
+                        <button type="button" id="closeKycPanelBtn" style="border:1px solid var(--adm-border); background:var(--adm-bg); width:26px; height:26px; border-radius:6px; font-size:13px; color:var(--adm-text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center;" aria-label="Close KYC inspector">✕</button>
+                    </div>
                 </div>
 
                 <div style="display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--adm-border);">
@@ -1103,8 +1103,8 @@ export default class extends AbstractView {
 
                 <h4 style="font-size: 0.72rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 700; margin: 0 0 6px 0; letter-spacing: 0.05em;">Compliance Notes</h4>
                 <textarea placeholder="Add internal reviewer notes regarding this decision..." style="width: 100%; height: 74px; padding: 10px; border: 1px solid var(--adm-border); border-radius: 8px; resize: vertical; font-family: inherit; font-size: 0.78rem; outline: none; box-sizing: border-box;"></textarea>
-            </div>
-        ` : `<div class="adm-card" style="padding: 24px; text-align: center; color: var(--adm-text-muted);">Select an item from the queue to inspect credentials.</div>`;
+            </aside>
+        ` : '';
 
         return `
             ${this.getBreadcrumbHtml('verification', this.state.selectedKycId)}
@@ -1146,8 +1146,8 @@ export default class extends AbstractView {
                 </div>
             </div>
 
-            <!-- 2-Column Queue + Inline Inspector -->
-            <div class="adm-verif-grid">
+            <!-- Queue + Click-to-Open Inline Inspector -->
+            <div class="adm-users-grid ${selectedKyc ? 'with-profile' : ''}">
                 <div class="adm-card" style="overflow-x: auto; border-radius: 12px;">
                     <div style="padding: 14px 16px; border-bottom: 1px solid var(--adm-border); font-weight: 700; font-size: 0.9rem;">Enriched Verification Queue Table</div>
                     <table class="adm-table" style="font-size: 0.78rem;">
@@ -1512,18 +1512,28 @@ export default class extends AbstractView {
 
     attachVerificationListeners() {
         document.querySelectorAll('tr[data-kyc-id]').forEach(tr => {
-            tr.addEventListener('click', (e) => {
-                this.state.selectedKycId = tr.dataset.kycId;
+            tr.addEventListener('click', () => {
+                const clickedId = tr.dataset.kycId;
+                this.state.selectedKycId = this.state.selectedKycId === clickedId ? null : clickedId;
                 this.renderModule();
             });
             tr.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    this.state.selectedKycId = tr.dataset.kycId;
+                    const clickedId = tr.dataset.kycId;
+                    this.state.selectedKycId = this.state.selectedKycId === clickedId ? null : clickedId;
                     this.renderModule();
                 }
             });
         });
+
+        const closeBtn = document.getElementById('closeKycPanelBtn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                this.state.selectedKycId = null;
+                this.renderModule();
+            });
+        }
         
         const approveBtn = document.getElementById('kycApproveBtn');
         if (approveBtn) {
@@ -1535,7 +1545,7 @@ export default class extends AbstractView {
                     });
                 }
                 this.state.kycQueue = this.state.kycQueue.filter(k => k.id !== this.state.selectedKycId);
-                this.state.selectedKycId = this.state.kycQueue[0] ? this.state.kycQueue[0].id : null;
+                this.state.selectedKycId = null;
                 this.showToast('Verification approved successfully.', 'success');
                 this.renderModule();
             });
@@ -1557,7 +1567,7 @@ export default class extends AbstractView {
         if (rejectBtn) {
             rejectBtn.addEventListener('click', () => {
                 this.state.kycQueue = this.state.kycQueue.filter(k => k.id !== this.state.selectedKycId);
-                this.state.selectedKycId = this.state.kycQueue[0] ? this.state.kycQueue[0].id : null;
+                this.state.selectedKycId = null;
                 this.showToast('Verification rejected.', 'error');
                 this.renderModule();
             });
