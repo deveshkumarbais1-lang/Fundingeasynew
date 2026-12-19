@@ -4209,174 +4209,337 @@ export default class extends AbstractView {
     getAuditLogsHtml() {
         if (!this.state.auditLogs) {
             this.state.auditLogs = [
-                { id: 'a1', timestamp: '2024-06-02 10:45:23', user: 'System Admin', action: 'Approved KYC', module: 'Verification', target: 'Nexus Health', ip: '192.168.1.100' },
-                { id: 'a2', timestamp: '2024-06-02 10:30:15', user: 'Sarah (Compliance)', action: 'Escalated Risk Flag', module: 'Risk & Flags', target: 'John Doe', ip: '192.168.1.101' },
-                { id: 'a3', timestamp: '2024-06-02 09:15:00', user: 'System', action: 'Auto-matched Intro', module: 'Introductions', target: 'INT-001', ip: 'System' },
-                { id: 'a4', timestamp: '2024-06-02 08:45:10', user: 'System Admin', action: 'Published Pitch', module: 'Pitch Review', target: 'Acme Corp', ip: '192.168.1.100' },
-                { id: 'a5', timestamp: '2024-06-01 17:30:00', user: 'System Admin', action: 'Advanced Deal Stage', module: 'Coordination', target: 'DD-001', ip: '192.168.1.100' },
-                { id: 'a6', timestamp: '2024-06-01 16:00:00', user: 'System', action: 'SLA Warning Triggered', module: 'Coordination', target: 'DD-002', ip: 'System' },
-                { id: 'a7', timestamp: '2024-06-01 14:20:00', user: 'Sarah (Compliance)', action: 'Suspended Account', module: 'Risk & Flags', target: 'Fake Corp', ip: '192.168.1.101', flagged: true },
-                { id: 'a8', timestamp: '2024-06-01 12:00:00', user: 'System Admin', action: 'Closed Deal', module: 'Deals', target: 'DL-002', ip: '192.168.1.100' },
+                { id: 'a1', eventId: 'EVT-89425', timestamp: '2026-06-02 10:45:23', user: 'System Admin', actorId: 'ADM-101', action: 'Approved KYC', actionType: 'KYC', module: 'Verification', target: 'Nexus Health', targetId: 'ENT-4410, Entrepreneur', ip: '192.168.1.100', host: '192.168.1.100 · Bengaluru, IN', agent: 'Chrome 125 (Mac OS X)', severity: 'INFO', payload: '{\n  "kyc_status": "pending -> cleared",\n  "entity_check": "verified",\n  "reason": "All entity documents matched registry."\n}', complianceNote: 'Approved after standard entity document verification.' },
+                { id: 'a2', eventId: 'EVT-89421', timestamp: '2026-06-02 10:30:15', user: 'Sarah (Compliance)', actorId: 'ADM-204', action: 'Escalated Risk Flag', actionType: 'Risk', module: 'Risk & Flags', target: 'John Doe', targetId: 'INV-94812, Investor', ip: '192.168.1.101', host: '192.168.1.101 · New York, US', agent: 'Chrome 125 (Mac OS X)', severity: 'WARNING', payload: '{\n  "flag_status": "open -> escalated",\n  "risk_score": "low -> medium",\n  "reason": "Address mismatch on submitted utility bill."\n}', complianceNote: 'Escalated to Super Admin for manual address verification.' },
+                { id: 'a3', eventId: 'EVT-89418', timestamp: '2026-06-02 09:15:00', user: 'System', actorId: 'SYS-AUTO', action: 'Auto-matched Intro', actionType: 'System', module: 'Introductions', target: 'INT-001', targetId: 'Acme Corp ↔ John Smith', ip: 'System', host: 'Internal Worker', agent: 'AI Sourcing Engine v2', severity: 'SYSTEM', payload: '{\n  "match_score": 92,\n  "status": "generated",\n  "mandate_fit": "FinTech Seed"\n}', complianceNote: 'Automated mandate matching event.' },
+                { id: 'a4', eventId: 'EVT-89414', timestamp: '2026-06-02 08:45:10', user: 'System Admin', actorId: 'ADM-101', action: 'Published Pitch', actionType: 'Pitch', module: 'Pitch Review', target: 'Acme Corp', targetId: 'ENT-2201, Entrepreneur', ip: '192.168.1.100', host: '192.168.1.100 · Bengaluru, IN', agent: 'Chrome 125 (Mac OS X)', severity: 'INFO', payload: '{\n  "visibility": "internal -> live",\n  "ai_screening": "98% match"\n}', complianceNote: 'Pitch video and deck approved for investor feed.' },
+                { id: 'a5', eventId: 'EVT-89410', timestamp: '2026-06-01 17:30:00', user: 'System Admin', actorId: 'ADM-101', action: 'Advanced Deal Stage', actionType: 'Deal', module: 'Coordination', target: 'DD-001', targetId: 'Nova Health ↔ Peak Ventures', ip: '192.168.1.100', host: '192.168.1.100 · Bengaluru, IN', agent: 'Chrome 125 (Mac OS X)', severity: 'INFO', payload: '{\n  "stage": "doc_vault -> diligence",\n  "docs_verified": "3/4"\n}', complianceNote: 'Case advanced after NDA execution.' },
+                { id: 'a6', eventId: 'EVT-89408', timestamp: '2026-06-01 16:00:00', user: 'System', actorId: 'SYS-SLA', action: 'SLA Warning Triggered', actionType: 'System', module: 'Coordination', target: 'DD-002', targetId: 'Aeris ↔ John Smith', ip: 'System', host: 'SLA Monitor Daemon', agent: 'Scheduler v1', severity: 'WARNING', payload: '{\n  "sla_threshold": "48h",\n  "alert": "pending_doc_review"\n}', complianceNote: 'Automated SLA reminder dispatched.' },
+                { id: 'a7', eventId: 'EVT-89404', timestamp: '2026-06-01 14:20:00', user: 'Sarah (Compliance)', actorId: 'ADM-204', action: 'Suspended Account', actionType: 'Risk', module: 'Risk & Flags', target: 'Fake Corp', targetId: 'ENT-8839, Entrepreneur', ip: '192.168.1.101', host: '192.168.1.101 · New York, US', agent: 'Chrome 125 (Mac OS X)', severity: 'CRITICAL', flagged: true, payload: '{\n  "status": "active -> suspended",\n  "risk_score": "low -> critical_risk",\n  "reason": "Suspected fraudulent entity registration, mismatch in identity registry check."\n}', complianceNote: 'Flagged during automatic daily address cross-reference. Entity failed multiple corporate existence verifications.' },
+                { id: 'a8', eventId: 'EVT-89401', timestamp: '2026-06-01 12:00:00', user: 'System Admin', actorId: 'ADM-101', action: 'Closed Deal', actionType: 'Deal', module: 'Deals', target: 'DL-002', targetId: 'Quantum Edge ($5.0M)', ip: '192.168.1.100', host: '192.168.1.100 · Bengaluru, IN', agent: 'Chrome 125 (Mac OS X)', severity: 'INFO', payload: '{\n  "status": "closing -> funded",\n  "settled": "$5,000,000"\n}', complianceNote: 'Escrow settlement completed and archived.' }
             ];
         }
 
+        if (!this.state.auditActiveTab) this.state.auditActiveTab = 'all';
         if (!this.state.auditLogsFilterUser) this.state.auditLogsFilterUser = 'All';
         if (!this.state.auditLogsFilterAction) this.state.auditLogsFilterAction = 'All';
+        if (!this.state.auditLogsFilterModule) this.state.auditLogsFilterModule = 'All';
         if (!this.state.auditLogsFilterDate) this.state.auditLogsFilterDate = 'This Month';
+        if (!this.state.auditLogsFilterSeverity) this.state.auditLogsFilterSeverity = 'All';
+        if (this.state.selectedAuditLogId === undefined) this.state.selectedAuditLogId = null;
 
         const logs = this.state.auditLogs;
+        const totalCount = logs.length;
+        const adminCount = logs.filter(l => l.user !== 'System').length;
+        const systemCount = logs.filter(l => l.user === 'System').length;
+        const flaggedCount = logs.filter(l => l.flagged || l.severity === 'CRITICAL' || l.severity === 'WARNING').length;
 
-        const kpis = [
-            { label: 'TOTAL EVENTS', value: 25, color: 'var(--adm-primary)' },
-            { label: 'TODAY', value: 8, color: 'var(--adm-accent)' },
-            { label: 'THIS WEEK', value: 18, color: 'var(--adm-success)' },
-            { label: 'FLAGGED', value: 2, color: 'var(--adm-danger)' },
-        ];
+        const activeTab = this.state.auditActiveTab;
+        const filterUser = this.state.auditLogsFilterUser;
+        const filterAction = this.state.auditLogsFilterAction;
+        const filterModule = this.state.auditLogsFilterModule;
+        const filterSeverity = this.state.auditLogsFilterSeverity;
 
-        const tableRows = logs.map(log => {
-            const flaggedStyle = log.flagged
-                ? 'border-left: 3px solid var(--adm-danger); background: rgba(239, 68, 68, 0.04);'
-                : '';
-            const flaggedBadge = log.flagged
-                ? ' <span class="adm-badge" style="background: var(--adm-danger); color: #fff; font-size: 10px; margin-left: 6px;">FLAGGED</span>'
-                : '';
-            return `
-                <tr style="${flaggedStyle}" data-log-id="${log.id}">
-                    <td style="padding: 10px 12px; border-bottom: 1px solid var(--adm-border); font-family: monospace; font-size: 12px; color: var(--adm-text-muted); white-space: nowrap;">${log.timestamp}</td>
-                    <td style="padding: 10px 12px; border-bottom: 1px solid var(--adm-border); font-weight: 500; color: var(--adm-text);">${log.user}</td>
-                    <td style="padding: 10px 12px; border-bottom: 1px solid var(--adm-border); color: var(--adm-text);">${log.action}${flaggedBadge}</td>
-                    <td style="padding: 10px 12px; border-bottom: 1px solid var(--adm-border); color: var(--adm-text-muted);">${log.module}</td>
-                    <td style="padding: 10px 12px; border-bottom: 1px solid var(--adm-border); color: var(--adm-text);">${log.target}</td>
-                    <td style="padding: 10px 12px; border-bottom: 1px solid var(--adm-border); font-family: monospace; font-size: 12px; color: var(--adm-text-muted);">${log.ip}</td>
-                </tr>`;
-        }).join('');
+        const filtered = logs.filter(l => {
+            if (activeTab === 'admin' && l.user === 'System') return false;
+            if (activeTab === 'system' && l.user !== 'System') return false;
+            if (activeTab === 'flagged' && !l.flagged && l.severity !== 'CRITICAL' && l.severity !== 'WARNING') return false;
+            if (activeTab === 'access' && l.ip === 'System') return false;
+
+            if (filterUser !== 'All' && l.user !== filterUser) return false;
+            if (filterAction !== 'All' && l.actionType !== filterAction) return false;
+            if (filterModule !== 'All' && l.module !== filterModule) return false;
+            if (filterSeverity !== 'All' && l.severity !== filterSeverity) return false;
+            return true;
+        });
+
+        const getActionPill = (log) => {
+            if (log.flagged || log.severity === 'CRITICAL') return 'background:#dc2626; color:#ffffff;';
+            if (log.severity === 'WARNING') return 'background:#fef3c7; color:#b45309; border:1px solid #fde68a;';
+            if (log.severity === 'SYSTEM') return 'background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe;';
+            return 'background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;';
+        };
+
+        const getSeverityPill = (sev) => {
+            if (sev === 'CRITICAL') return 'background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;';
+            if (sev === 'WARNING') return 'background:#fef3c7; color:#b45309; border:1px solid #fde68a;';
+            if (sev === 'SYSTEM') return 'background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe;';
+            return 'background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;';
+        };
+
+        const tbody = filtered.length === 0
+            ? `<tr><td colspan="10" style="text-align:center; color:var(--adm-text-muted); padding:48px;">No audit events match the active filters.</td></tr>`
+            : filtered.map(log => {
+                const isSelected = this.state.selectedAuditLogId === log.id;
+                const rowBg = isSelected ? '#edf5f0' : (log.flagged ? '#fef2f2' : 'transparent');
+                return `
+                    <tr data-log-id="${log.id}" style="background:${rowBg}; cursor:pointer;" tabindex="0" role="row">
+                        <td onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${log.eventId}" ${isSelected ? 'checked' : ''}></td>
+                        <td><span style="font-family:monospace; font-weight:700; font-size:12px; color:var(--adm-text);">${log.eventId}</span></td>
+                        <td style="font-family:monospace; font-size:11.5px; color:var(--adm-text-muted); white-space:nowrap;">${log.timestamp}</td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div style="width:24px; height:24px; border-radius:50%; background:${log.user === 'System' ? '#e2e8f0' : '#1c4b3d'}; color:${log.user === 'System' ? '#334155' : '#fff'}; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0;">
+                                    ${log.user === 'System' ? '⚙' : log.user.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+                                </div>
+                                <span style="font-weight:500; color:var(--adm-text); font-size:12.5px;">${log.user}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="adm-badge" style="${getActionPill(log)} font-size:11px;">${log.action}</span>
+                            ${log.flagged ? '<span class="adm-badge" style="background:#b91c1c; color:#fff; font-size:9.5px; margin-left:4px;">FLAGGED</span>' : ''}
+                        </td>
+                        <td style="font-size:12.5px; color:var(--adm-text-muted);">${log.module}</td>
+                        <td style="font-size:12.5px; font-weight:600; color:var(--adm-text);">${log.target}</td>
+                        <td style="font-family:monospace; font-size:11.5px; color:var(--adm-text-muted);">${log.ip}</td>
+                        <td><span class="adm-badge" style="${getSeverityPill(log.severity)} font-size:10px;">${log.severity}</span></td>
+                        <td onclick="event.stopPropagation()">
+                            <button type="button" class="adm-btn ${isSelected ? 'adm-btn-primary' : 'adm-btn-outline'} audit-more-btn" data-open-log="${log.id}" style="padding:4px 8px; font-size:12px;" aria-label="Inspect ${log.eventId}">···</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+        // IMPORTANT: Event Details inspector ONLY opens when an event row is clicked (selectedAuditLogId !== null)
+        let inspectorHtml = '';
+        const selectedLog = this.state.selectedAuditLogId ? logs.find(l => l.id === this.state.selectedAuditLogId) : null;
+        if (selectedLog) {
+            inspectorHtml = `
+                <aside class="adm-card" id="auditEventInspector" style="padding:20px; display:flex; flex-direction:column; gap:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--adm-border); padding-bottom:12px; gap:8px;">
+                        <div>
+                            <h3 style="font-size:15px; font-weight:700; margin:0; color:var(--adm-text);">Event Details · ${selectedLog.eventId}</h3>
+                            <div style="font-size:11.5px; font-weight:600; color:${selectedLog.severity === 'CRITICAL' ? '#dc2626' : '#15803d'}; margin-top:2px;">Severity: ${selectedLog.severity}</div>
+                        </div>
+                        <button type="button" id="closeAuditPanelBtn" style="border:1px solid var(--adm-border); background:var(--adm-bg); width:28px; height:28px; border-radius:6px; font-size:14px; color:var(--adm-text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;" aria-label="Close event details">✕</button>
+                    </div>
+
+                    <div>
+                        <span class="adm-badge" style="${getActionPill(selectedLog)} font-size:11.5px; padding:4px 10px;">${selectedLog.action}${selectedLog.flagged ? ' (FLAGGED)' : ''}</span>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:6px; font-size:12px; border-bottom:1px solid var(--adm-border); padding-bottom:12px;">
+                        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Timestamp</span><span style="font-family:monospace; font-weight:600;">${selectedLog.timestamp} UTC</span></div>
+                        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Actor</span><span style="font-weight:600;">${selectedLog.user} · ${selectedLog.actorId}</span></div>
+                        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Module</span><span style="font-weight:600;">${selectedLog.module}</span></div>
+                        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Target</span><span style="font-weight:600;">${selectedLog.target} (${selectedLog.targetId})</span></div>
+                        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">IP / Host</span><span style="font-family:monospace; font-weight:600;">${selectedLog.host}</span></div>
+                        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Agent</span><span style="font-weight:600;">${selectedLog.agent}</span></div>
+                    </div>
+
+                    <div>
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 6px 0;">Payload / Changeset</h4>
+                        <pre style="margin:0; padding:10px; background:#f8faf9; border:1px solid var(--adm-border); border-radius:6px; font-family:monospace; font-size:11px; color:var(--adm-text); white-space:pre-wrap; overflow-x:auto;">${selectedLog.payload}</pre>
+                    </div>
+
+                    <div>
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 8px 0;">Action Hub</h4>
+                        <button type="button" id="auditReviewFlagBtn" class="adm-btn adm-btn-primary" style="width:100%; padding:9px 14px; font-size:12.5px; margin-bottom:8px;">Review Security Flag</button>
+                        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">
+                            <button type="button" id="auditRevertBtn" class="adm-btn adm-btn-outline" style="font-size:11px; padding:6px 4px;">Revert Action</button>
+                            <button type="button" id="auditViewTargetBtn" class="adm-btn adm-btn-outline" style="font-size:11px; padding:6px 4px;">View Target</button>
+                            <button type="button" id="auditActorHistoryBtn" class="adm-btn adm-btn-outline" style="font-size:11px; padding:6px 4px;">Actor History</button>
+                        </div>
+                    </div>
+
+                    <div style="border-top:1px solid var(--adm-border); padding-top:12px;">
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 4px 0;">Compliance Note</h4>
+                        <div style="font-size:12px; color:var(--adm-text-muted); line-height:1.45;">${selectedLog.complianceNote}</div>
+                    </div>
+                </aside>
+            `;
+        }
 
         return `
-            <div style="padding: 24px;">
-                ${this.getBreadcrumbHtml('audit_logs')}
+            <div style="font-size:12px; color:var(--adm-text-muted); margin-bottom:6px;">Home &rsaquo; Control &rsaquo; <span style="color:var(--adm-text); font-weight:500;">Audit Logs</span></div>
 
-                <!-- Header -->
-                <div style="margin-bottom: 24px;">
-                    <h1 style="font-size: 24px; font-weight: 700; color: var(--adm-text); margin: 0 0 4px 0;">Audit Logs</h1>
-                    <p style="font-size: 14px; color: var(--adm-text-muted); margin: 0;">Immutable record of all administrative actions for regulatory compliance.</p>
-                </div>
+            <div style="margin-bottom:20px;">
+                <h1 style="font-size:1.5rem; font-weight:700; margin:0 0 4px 0; color:var(--adm-text);">Audit Logs</h1>
+                <p style="color:var(--adm-text-muted); font-size:0.875rem; margin:0;">Traceable cryptographic ledger of administrative actions, automated system events, access logs, and compliance overrides.</p>
+            </div>
 
-                <!-- KPI Stat Strip -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px;">
-                    ${kpis.map(kpi => `
-                        <div class="adm-card" style="padding: 20px; text-align: center;">
-                            <div style="font-size: 11px; font-weight: 600; color: var(--adm-text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">${kpi.label}</div>
-                            <div style="font-size: 28px; font-weight: 700; color: ${kpi.color};">${kpi.value}</div>
+            <!-- 4-Card KPI Strip -->
+            <div class="adm-users-kpis">
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:6px;">Total Logs (LTM)</div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                        <div>
+                            <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${totalCount}</div>
+                            <div style="font-size:11px; color:var(--adm-text-muted); margin-top:6px;">100% tamper-evident</div>
                         </div>
-                    `).join('')}
-                </div>
-
-                <!-- Filter Row -->
-                <div class="adm-card" style="padding: 16px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <label style="font-size: 12px; font-weight: 600; color: var(--adm-text-muted); text-transform: uppercase;">User</label>
-                        <select id="auditFilterUser" style="padding: 6px 10px; border: 1px solid var(--adm-border); border-radius: 6px; background: var(--adm-bg); color: var(--adm-text); font-size: 13px;">
-                            <option value="All" ${this.state.auditLogsFilterUser === 'All' ? 'selected' : ''}>All</option>
-                            <option value="System Admin" ${this.state.auditLogsFilterUser === 'System Admin' ? 'selected' : ''}>System Admin</option>
-                            <option value="Sarah (Compliance)" ${this.state.auditLogsFilterUser === 'Sarah (Compliance)' ? 'selected' : ''}>Sarah (Compliance)</option>
-                            <option value="System" ${this.state.auditLogsFilterUser === 'System' ? 'selected' : ''}>System</option>
-                        </select>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <label style="font-size: 12px; font-weight: 600; color: var(--adm-text-muted); text-transform: uppercase;">Action Type</label>
-                        <select id="auditFilterAction" style="padding: 6px 10px; border: 1px solid var(--adm-border); border-radius: 6px; background: var(--adm-bg); color: var(--adm-text); font-size: 13px;">
-                            <option value="All" ${this.state.auditLogsFilterAction === 'All' ? 'selected' : ''}>All</option>
-                            <option value="KYC" ${this.state.auditLogsFilterAction === 'KYC' ? 'selected' : ''}>KYC</option>
-                            <option value="Pitch" ${this.state.auditLogsFilterAction === 'Pitch' ? 'selected' : ''}>Pitch</option>
-                            <option value="Deal" ${this.state.auditLogsFilterAction === 'Deal' ? 'selected' : ''}>Deal</option>
-                            <option value="Risk" ${this.state.auditLogsFilterAction === 'Risk' ? 'selected' : ''}>Risk</option>
-                            <option value="System" ${this.state.auditLogsFilterAction === 'System' ? 'selected' : ''}>System</option>
-                        </select>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <label style="font-size: 12px; font-weight: 600; color: var(--adm-text-muted); text-transform: uppercase;">Date Range</label>
-                        <select id="auditFilterDate" style="padding: 6px 10px; border: 1px solid var(--adm-border); border-radius: 6px; background: var(--adm-bg); color: var(--adm-text); font-size: 13px;">
-                            <option value="Today" ${this.state.auditLogsFilterDate === 'Today' ? 'selected' : ''}>Today</option>
-                            <option value="This Week" ${this.state.auditLogsFilterDate === 'This Week' ? 'selected' : ''}>This Week</option>
-                            <option value="This Month" ${this.state.auditLogsFilterDate === 'This Month' ? 'selected' : ''}>This Month</option>
-                            <option value="Custom" ${this.state.auditLogsFilterDate === 'Custom' ? 'selected' : ''}>Custom</option>
-                        </select>
-                    </div>
-                    <div style="margin-left: auto;">
-                        <button id="auditExportCsv" class="adm-btn adm-btn-outline" style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                            Export CSV
-                        </button>
+                        <svg width="64" height="26" viewBox="0 0 64 26" fill="none" aria-hidden="true"><path d="M2 22 L16 14 L28 17 L44 8 L62 4" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/></svg>
                     </div>
                 </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:6px;">Admin Actions</div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                        <div>
+                            <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${adminCount}</div>
+                            <div style="font-size:11px; color:var(--adm-text-muted); margin-top:6px;">2 team members active</div>
+                        </div>
+                        <svg width="64" height="26" viewBox="0 0 64 26" fill="none" aria-hidden="true"><path d="M2 20 L18 16 L32 13 L48 9 L62 5" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/></svg>
+                    </div>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:6px;">System Automated</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${systemCount}</div>
+                    <div style="font-size:11px; color:var(--adm-text-muted); margin-top:6px;">AI &amp; workflow triggers</div>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:6px;">Flagged / Critical Events</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:#dc2626; line-height:1.1;">${flaggedCount}</div>
+                    <div style="font-size:11px; color:var(--adm-text-muted); margin-top:6px;">1 critical · under review</div>
+                </div>
+            </div>
 
-                <!-- Table -->
-                <div class="adm-card" style="overflow-x: auto;">
-                    <table class="adm-table" style="width: 100%; border-collapse: collapse;">
+            <!-- Segment Tabs -->
+            <div class="adm-users-tabs" role="tablist">
+                <button type="button" class="adm-users-tab ${activeTab === 'all' ? 'active' : ''}" data-audit-tab="all">All Events (${totalCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'admin' ? 'active' : ''}" data-audit-tab="admin">Admin Actions (${adminCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'system' ? 'active' : ''}" data-audit-tab="system">System Events (${systemCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'flagged' ? 'active' : ''}" data-audit-tab="flagged">Flagged / Critical (${flaggedCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'access' ? 'active' : ''}" data-audit-tab="access">Access Logs</button>
+            </div>
+
+            <!-- Filter & Actions Toolbar -->
+            <div class="adm-users-toolbar">
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <select id="auditFilterUser" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by User">
+                        <option value="All" ${filterUser === 'All' ? 'selected' : ''}>User: All</option>
+                        <option value="System Admin" ${filterUser === 'System Admin' ? 'selected' : ''}>System Admin</option>
+                        <option value="Sarah (Compliance)" ${filterUser === 'Sarah (Compliance)' ? 'selected' : ''}>Sarah (Compliance)</option>
+                        <option value="System" ${filterUser === 'System' ? 'selected' : ''}>System</option>
+                    </select>
+                    <select id="auditFilterAction" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Action Type">
+                        <option value="All" ${filterAction === 'All' ? 'selected' : ''}>Action Type: All</option>
+                        <option value="KYC" ${filterAction === 'KYC' ? 'selected' : ''}>KYC</option>
+                        <option value="Pitch" ${filterAction === 'Pitch' ? 'selected' : ''}>Pitch</option>
+                        <option value="Deal" ${filterAction === 'Deal' ? 'selected' : ''}>Deal</option>
+                        <option value="Risk" ${filterAction === 'Risk' ? 'selected' : ''}>Risk</option>
+                        <option value="System" ${filterAction === 'System' ? 'selected' : ''}>System</option>
+                    </select>
+                    <select id="auditFilterModule" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Module">
+                        <option value="All" ${filterModule === 'All' ? 'selected' : ''}>Module: All</option>
+                        <option value="Verification" ${filterModule === 'Verification' ? 'selected' : ''}>Verification</option>
+                        <option value="Risk & Flags" ${filterModule === 'Risk & Flags' ? 'selected' : ''}>Risk &amp; Flags</option>
+                        <option value="Introductions" ${filterModule === 'Introductions' ? 'selected' : ''}>Introductions</option>
+                        <option value="Pitch Review" ${filterModule === 'Pitch Review' ? 'selected' : ''}>Pitch Review</option>
+                        <option value="Coordination" ${filterModule === 'Coordination' ? 'selected' : ''}>Coordination</option>
+                        <option value="Deals" ${filterModule === 'Deals' ? 'selected' : ''}>Deals</option>
+                    </select>
+                    <select id="auditFilterSeverity" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Severity">
+                        <option value="All" ${filterSeverity === 'All' ? 'selected' : ''}>Severity: All</option>
+                        <option value="INFO" ${filterSeverity === 'INFO' ? 'selected' : ''}>INFO</option>
+                        <option value="WARNING" ${filterSeverity === 'WARNING' ? 'selected' : ''}>WARNING</option>
+                        <option value="SYSTEM" ${filterSeverity === 'SYSTEM' ? 'selected' : ''}>SYSTEM</option>
+                        <option value="CRITICAL" ${filterSeverity === 'CRITICAL' ? 'selected' : ''}>CRITICAL</option>
+                    </select>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button type="button" id="auditLiveStreamBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px; color:#15803d;">● Live Stream</button>
+                    <button type="button" id="auditExportCsv" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">↓ Export Logs (CSV)</button>
+                    <button type="button" id="auditReportBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">📄 Audit Report</button>
+                </div>
+            </div>
+
+            <!-- Audit Events Table + Click-to-Open Event Details Inspector -->
+            <div class="adm-users-grid ${selectedLog ? 'with-profile' : ''}">
+                <div class="adm-card" style="overflow-x:auto;">
+                    <table class="adm-table" style="min-width:860px;">
                         <thead>
-                            <tr style="background: var(--adm-bg);">
-                                <th style="padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--adm-text-muted); border-bottom: 2px solid var(--adm-border);">Timestamp</th>
-                                <th style="padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--adm-text-muted); border-bottom: 2px solid var(--adm-border);">User</th>
-                                <th style="padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--adm-text-muted); border-bottom: 2px solid var(--adm-border);">Action</th>
-                                <th style="padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--adm-text-muted); border-bottom: 2px solid var(--adm-border);">Module</th>
-                                <th style="padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--adm-text-muted); border-bottom: 2px solid var(--adm-border);">Target</th>
-                                <th style="padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--adm-text-muted); border-bottom: 2px solid var(--adm-border);">IP Address</th>
+                            <tr>
+                                <th style="width:36px;"><input type="checkbox" aria-label="Select all events"></th>
+                                <th scope="col">Event ID</th>
+                                <th scope="col">Timestamp</th>
+                                <th scope="col">Actor</th>
+                                <th scope="col">Action</th>
+                                <th scope="col">Module</th>
+                                <th scope="col">Target</th>
+                                <th scope="col">IP Address</th>
+                                <th scope="col">Severity</th>
+                                <th scope="col"></th>
                             </tr>
                         </thead>
-                        <tbody>
-                            ${tableRows}
-                        </tbody>
+                        <tbody>${tbody}</tbody>
                     </table>
+                    <div style="padding:12px 16px; border-top:1px solid var(--adm-border); font-size:12px; color:var(--adm-text-muted);">
+                        Showing 1–${filtered.length} of ${totalCount} events · Page 1 of 1
+                    </div>
                 </div>
+                ${inspectorHtml}
             </div>
         `;
     }
 
     attachAuditLogsListeners() {
-        const filterUser = document.getElementById('auditFilterUser');
-        const filterAction = document.getElementById('auditFilterAction');
-        const filterDate = document.getElementById('auditFilterDate');
+        document.querySelectorAll('tr[data-log-id]').forEach(tr => {
+            tr.addEventListener('click', () => {
+                const clickedId = tr.dataset.logId;
+                this.state.selectedAuditLogId = this.state.selectedAuditLogId === clickedId ? null : clickedId;
+                this.renderModule();
+            });
+            tr.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    const clickedId = tr.dataset.logId;
+                    this.state.selectedAuditLogId = this.state.selectedAuditLogId === clickedId ? null : clickedId;
+                    this.renderModule();
+                }
+            });
+        });
+
+        document.querySelectorAll('.audit-more-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.state.selectedAuditLogId = btn.dataset.openLog;
+                this.renderModule();
+            });
+        });
+
+        document.querySelectorAll('[data-audit-tab]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                this.state.auditActiveTab = tab.dataset.auditTab;
+                this.state.selectedAuditLogId = null;
+                this.renderModule();
+            });
+        });
+
+        const closeBtn = document.getElementById('closeAuditPanelBtn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                this.state.selectedAuditLogId = null;
+                this.renderModule();
+            });
+        }
+
+        const bindFilter = (id, key) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('change', (e) => {
+                    this.state[key] = e.target.value;
+                    this.state.selectedAuditLogId = null;
+                    this.renderModule();
+                });
+            }
+        };
+        bindFilter('auditFilterUser', 'auditLogsFilterUser');
+        bindFilter('auditFilterAction', 'auditLogsFilterAction');
+        bindFilter('auditFilterModule', 'auditLogsFilterModule');
+        bindFilter('auditFilterSeverity', 'auditLogsFilterSeverity');
+
         const exportBtn = document.getElementById('auditExportCsv');
-
-        if (filterUser) {
-            filterUser.addEventListener('change', (e) => {
-                this.state.auditLogsFilterUser = e.target.value;
-                this.renderModule();
-            });
-        }
-
-        if (filterAction) {
-            filterAction.addEventListener('change', (e) => {
-                this.state.auditLogsFilterAction = e.target.value;
-                this.renderModule();
-            });
-        }
-
-        if (filterDate) {
-            filterDate.addEventListener('change', (e) => {
-                this.state.auditLogsFilterDate = e.target.value;
-                this.renderModule();
-            });
-        }
-
         if (exportBtn) {
             exportBtn.addEventListener('click', () => {
                 const logs = this.state.auditLogs || [];
-                const headers = ['Timestamp', 'User', 'Action', 'Module', 'Target', 'IP Address', 'Flagged'];
+                const headers = ['Event ID', 'Timestamp', 'Actor', 'Action', 'Module', 'Target', 'IP Address', 'Severity'];
                 const csvRows = [
                     headers.join(','),
                     ...logs.map(log => [
-                        `"${log.timestamp}"`,
-                        `"${log.user}"`,
-                        `"${log.action}"`,
-                        `"${log.module}"`,
-                        `"${log.target}"`,
-                        `"${log.ip}"`,
-                        log.flagged ? 'Yes' : 'No',
+                        `"${log.eventId}"`, `"${log.timestamp}"`, `"${log.user}"`, `"${log.action}"`,
+                        `"${log.module}"`, `"${log.target}"`, `"${log.ip}"`, `"${log.severity}"`
                     ].join(','))
                 ];
-                const csvContent = csvRows.join('\n');
-                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.setAttribute('href', url);
@@ -4387,6 +4550,20 @@ export default class extends AbstractView {
                 URL.revokeObjectURL(url);
             });
         }
+
+        const liveBtn = document.getElementById('auditLiveStreamBtn');
+        if (liveBtn) liveBtn.addEventListener('click', () => this.showToast('Audit log live stream is active.', 'success'));
+        const reportBtn = document.getElementById('auditReportBtn');
+        if (reportBtn) reportBtn.addEventListener('click', () => this.showToast('Cryptographic audit report generated.', 'success'));
+
+        const reviewFlagBtn = document.getElementById('auditReviewFlagBtn');
+        if (reviewFlagBtn) reviewFlagBtn.addEventListener('click', () => this.showToast('Security flag opened for compliance review.', 'info'));
+        const revertBtn = document.getElementById('auditRevertBtn');
+        if (revertBtn) revertBtn.addEventListener('click', () => this.showToast('Action revert logged for dual-admin approval.', 'warning'));
+        const viewTargetBtn = document.getElementById('auditViewTargetBtn');
+        if (viewTargetBtn) viewTargetBtn.addEventListener('click', () => this.showToast('Target entity dossier loaded.', 'info'));
+        const actorHistoryBtn = document.getElementById('auditActorHistoryBtn');
+        if (actorHistoryBtn) actorHistoryBtn.addEventListener('click', () => this.showToast('Filtered to actor audit history.', 'info'));
     }
 
 
