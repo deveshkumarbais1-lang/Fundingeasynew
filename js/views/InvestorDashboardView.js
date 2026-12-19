@@ -3831,7 +3831,8 @@ export default class InvestorDashboardView extends AbstractView {
                 
                 // Status badge logic
                 let badgeClass = 'badge';
-                let statusLabel = m.status.toUpperCase();
+                const mStatus = String(m.status || 'pending');
+                let statusLabel = mStatus.toUpperCase();
                 if (m.status === 'confirmed') {
                     badgeClass = 'badge badge-success';
                 } else if (m.status === 'pending') {
@@ -3908,20 +3909,24 @@ export default class InvestorDashboardView extends AbstractView {
                     vdrBadgeStyle = 'color: var(--inv-text-secondary); font-weight: bold;';
                 }
 
+                const vaultStateVal = String(linkedDeal.vaultState || 'locked');
+                const met = linkedDeal.diligenceMetrics || { completedReviews: 0, totalExpected: 3, missingFiles: [] };
+                const missingArr = Array.isArray(met.missingFiles) ? met.missingFiles : [];
+
                 diligenceStateHtml = `
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         <div class="flex justify-between" style="font-size: 0.75rem;">
                             <span class="text-muted">Data Room Access:</span>
-                            <span style="${vdrBadgeStyle}">${linkedDeal.vaultState.toUpperCase()}</span>
+                            <span style="${vdrBadgeStyle}">${vaultStateVal.toUpperCase()}</span>
                         </div>
                         <div class="flex justify-between" style="font-size: 0.75rem;">
                             <span class="text-muted">Completed Reviews:</span>
-                            <strong>${linkedDeal.diligenceMetrics.completedReviews} / ${linkedDeal.diligenceMetrics.totalExpected} Docs</strong>
+                            <strong>${met.completedReviews || 0} / ${met.totalExpected || 3} Docs</strong>
                         </div>
                         <div class="flex justify-between" style="font-size: 0.75rem;">
                             <span class="text-muted">Missing Materials:</span>
-                            <span style="color: ${linkedDeal.diligenceMetrics.missingFiles.length > 0 ? 'var(--inv-error)' : 'var(--inv-success)'};">
-                                ${linkedDeal.diligenceMetrics.missingFiles.length} outstanding
+                            <span style="color: ${missingArr.length > 0 ? 'var(--inv-error)' : 'var(--inv-success)'};">
+                                ${missingArr.length} outstanding
                             </span>
                         </div>
                     </div>
