@@ -2155,7 +2155,7 @@ export default class InvestorDashboardView extends AbstractView {
             main.innerHTML = '';
             rail.innerHTML = '';
             
-            const noRailTabs = ['home', 'portfolio', 'insights', 'meetings'];
+            const noRailTabs = ['home', 'watchlist', 'deals', 'portfolio', 'insights', 'meetings'];
             if (noRailTabs.includes(this.state.activeTab)) {
                 layout.classList.add('no-rail');
                 rail.style.display = 'none';
@@ -2172,11 +2172,9 @@ export default class InvestorDashboardView extends AbstractView {
                 this.attachDiscoverListeners();
             } else if (this.state.activeTab === 'watchlist') {
                 main.innerHTML = this.getWatchlistHtml();
-                rail.innerHTML = this.getRightRailHtml();
                 this.attachListListeners();
-                        } else if (this.state.activeTab === 'deals') {
+            } else if (this.state.activeTab === 'deals') {
                 main.innerHTML = this.getKanbanHtml();
-                rail.innerHTML = this.getRightRailHtml();
                 this.attachListListeners();
             } else if (this.state.activeTab === 'vdr') {
                 main.innerHTML = this.getVdrHtml();
@@ -3589,9 +3587,17 @@ export default class InvestorDashboardView extends AbstractView {
                             </div>
                         </div>
 
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--inv-divider); border-bottom: 1px solid var(--inv-divider); margin-bottom: 14px;">
-                            <span style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary);">Conviction</span>
-                            <span style="font-size: 0.75rem; font-weight: 700; background: #fef9ec; border: 1px solid #f5dfa6; color: #925408; padding: 2px 9px; border-radius: 6px;">★ ${selectedDeal.convictionScore || 8} / 10</span>
+                        <div style="padding: 10px 0; border-top: 1px solid var(--inv-divider); border-bottom: 1px solid var(--inv-divider); margin-bottom: 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary);">Conviction Level</span>
+                                <span style="font-size: 0.75rem; font-weight: 700; background: #fef9ec; border: 1px solid #f5dfa6; color: #925408; padding: 2px 9px; border-radius: 6px;">★ ${selectedDeal.convictionScore || 8} / 10</span>
+                            </div>
+                            <div style="display: flex; gap: 4px;">
+                                ${[2, 4, 6, 8, 10].map(s => {
+                                    const isScore = (selectedDeal.convictionScore || 8) === s;
+                                    return `<button type="button" class="btn btn-outline btn-sm conviction-btn" data-id="${selectedDeal.id}" data-score="${s}" style="flex: 1; padding: 4px 0; font-size: 0.7rem; border-color: ${isScore ? '#1c4b3d' : 'var(--inv-divider)'}; background: ${isScore ? '#edf6f1' : '#ffffff'}; color: ${isScore ? '#1c4b3d' : 'var(--inv-text-primary)'}; font-weight: ${isScore ? '700' : '500'};">${s}</button>`;
+                                }).join('')}
+                            </div>
                         </div>
 
                         <div style="background: #f8faf9; border: 1px solid var(--inv-divider); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
@@ -3610,7 +3616,7 @@ export default class InvestorDashboardView extends AbstractView {
                             <button class="btn btn-outline btn-sm action-btn" data-action="request_vdr" data-id="${selectedDeal.id}" style="width: 100%; background: #ffffff; border-color: var(--inv-divider); color: var(--inv-text-primary); font-weight: 600; font-size: 0.74rem;">Request Vault Access</button>
                         </div>
 
-                        <div>
+                        <div style="margin-bottom: 14px;">
                             <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary); margin-bottom: 8px;">Stage History</div>
                             <div style="display: flex; flex-direction: column; gap: 8px;">
                                 ${selHistory.map(sh => `
@@ -3625,6 +3631,40 @@ export default class InvestorDashboardView extends AbstractView {
                                         ${sh.done ? '<span style="color:#15803d;font-size:0.68rem;font-weight:600;">✓ Done</span>' : ''}
                                     </div>
                                 `).join('')}
+                            </div>
+                        </div>
+
+                        ${selectedDeal.diligenceMetrics ? `
+                        <div style="background: #f8faf9; border: 1px solid var(--inv-divider); border-radius: 10px; padding: 12px; margin-bottom: 14px; font-size: 0.73rem;">
+                            <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary); margin-bottom: 8px;">Diligence Audit Checklist</div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; color: #15803d; font-weight: 600;">
+                                <span>Review Completion</span>
+                                <span>${selectedDeal.diligenceMetrics.completedReviews} of ${selectedDeal.diligenceMetrics.totalExpected || 3} Approved</span>
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        ${selectedDeal.adminHandoff ? `
+                        <div style="background: #f8faf9; border: 1px solid var(--inv-divider); border-radius: 10px; padding: 12px; margin-bottom: 14px; font-size: 0.73rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary);">Admin Coordination</span>
+                                <span style="font-size: 0.62rem; background: #edf6f1; color: #1c4b3d; padding: 2px 6px; border-radius: 4px; font-weight: 700;">OPS</span>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px;">
+                                <div style="display: flex; justify-content: space-between;"><span class="text-muted">Coordinator</span><strong>${selectedDeal.adminHandoff.assignedAdmin}</strong></div>
+                                <div style="display: flex; justify-content: space-between;"><span class="text-muted">SLA Status</span><strong style="color: #15803d;">${selectedDeal.adminHandoff.slaCountdown}</strong></div>
+                                <div style="display: flex; justify-content: space-between;"><span class="text-muted">State</span><strong>${selectedDeal.adminHandoff.status}</strong></div>
+                            </div>
+                            <button type="button" class="btn btn-outline btn-sm nudge-coordinator-btn" data-id="${selectedDeal.id}" style="width: 100%; background: #ffffff; border-color: var(--inv-divider); font-size: 0.72rem; font-weight: 600;">💬 Nudge Coordinator</button>
+                        </div>
+                        ` : ''}
+
+                        <div style="border-top: 1px solid var(--inv-divider); padding-top: 12px;">
+                            <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--inv-text-secondary); margin-bottom: 8px;">Private Notes</div>
+                            <textarea id="memoTextarea" placeholder="Type internal memo... Use #tags to categorize." style="width: 100%; min-height: 72px; padding: 8px 10px; background: #f9fbfa; border: 1px solid var(--inv-divider); border-radius: 8px; color: var(--inv-text-primary); resize: vertical; font-size: 0.76rem; margin-bottom: 8px;">${this.escapeHtml(selectedDeal.internalNotes || '')}</textarea>
+                            <div style="display: flex; gap: 8px;">
+                                <span class="mandate-chip" style="background: #f1f5f9; color: var(--inv-text-primary); border-color: var(--inv-divider); margin: 0;" onclick="const tx = document.getElementById('memoTextarea'); if (tx) { tx.value += ' #high-conviction'; }">+ Add Tag</span>
+                                <button type="button" class="btn btn-outline btn-sm" id="saveMemoBtn" data-id="${selectedDeal.id}" style="margin-left: auto; font-size: 0.72rem;">Save Note</button>
                             </div>
                         </div>
                     ` : '<div class="text-sm text-muted">Select a deal to inspect details.</div>'}
