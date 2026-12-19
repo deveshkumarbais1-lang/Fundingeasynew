@@ -24,9 +24,17 @@ export default class extends AbstractView {
                 { id: 'k2', name: 'John Doe', role: 'Investor', submitted: '5 hours ago', type: 'Identity KYC', risk: 'Medium', status: 'Pending Review', assigned: 'Sarah (Compliance)', lastPlaidCheck: '2026-06-03 07:05:00 UTC' }
             ],
             pitchQueue: [
-                { id: 'p1', startup: 'Acme Corp', founder: 'Alice Smith', submitted: '1 day ago', sector: 'FinTech', status: 'Pending Moderation', visibility: 'Internal' },
-                { id: 'p2', startup: 'SynthOS', founder: 'Bob Jones', submitted: '2 days ago', sector: 'AI/ML', status: 'Pending Moderation', visibility: 'Internal' }
+                { id: 'p1', startup: 'Acme Corp', sector: 'FinTech', round: 'Seed', target: '$1.5M', valuation: '$10M', founder: 'Alice Smith', founderBio: 'CEO & Founder, former Stripe Eng', founderEmail: 'alice@acme.co', submitted: '1 day ago', sla: '10h left SLA', slaUrgent: false, aiStatus: 'Passed', aiScore: 'AI: 98% Match', aiFlagDetail: '', status: 'Pending Moderation', visibility: 'Internal', assigned: 'Me', deckName: 'Acme_Pitch_Deck_v2.pdf', deckPages: '16 pages, verified', modelName: 'Financial_Model_2026.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Verified (Completed May 12)', originality: '98% unique (no plagiarism)', notes: 'Pitch deck is solid. Financial model matches market standards. Strong founder pedigree. Recommended for approval.' },
+                { id: 'p2', startup: 'SynthOS', sector: 'AI/ML', round: 'Pre-Seed', target: '$500K SAFE', valuation: '$6M', founder: 'Bob Jones', founderBio: 'Founder & CTO, ML Systems', founderEmail: 'bob@synthos.io', submitted: '2 days ago', sla: 'Overdue', slaUrgent: true, aiStatus: '1 Flag', aiScore: 'IP overlap check', aiFlagDetail: 'Potential patent overlap flagged in automated scan', status: 'Under Review', visibility: 'Internal', assigned: 'Me', deckName: 'SynthOS_Seed_Deck.pdf', deckPages: '14 pages, verified', modelName: 'SynthOS_Model_v1.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Pending UBO Check', originality: '84% unique (IP overlap check)', notes: 'Reviewing IP overlap flag with legal compliance before investor publication.' },
+                { id: 'p3', startup: 'EcoLogix', sector: 'ClimateTech', round: 'Seed', target: '$2.0M', valuation: '$12M', founder: 'Marcus Vance', founderBio: 'Founder & CEO, Carbon Ops', founderEmail: 'marcus@ecologix.io', submitted: '4 hours ago', sla: '18h left SLA', slaUrgent: false, aiStatus: 'Passed', aiScore: 'AI: 96% Match', aiFlagDetail: '', status: 'Pending Moderation', visibility: 'Internal', assigned: 'Sarah', deckName: 'EcoLogix_Deck.pdf', deckPages: '18 pages, verified', modelName: 'EcoLogix_UnitEcon.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Verified (Completed Jun 01)', originality: '99% unique (no plagiarism)', notes: 'Clean climate-tech metrics and verified pilot contracts.' },
+                { id: 'p4', startup: 'Apex Health', sector: 'HealthTech', round: 'Series A', target: '$4.0M', valuation: '$22M', founder: 'Dr. Elena Rostova', founderBio: 'MD, Founder & CEO', founderEmail: 'elena@apexhealth.in', submitted: '6 hours ago', sla: '16h left SLA', slaUrgent: false, aiStatus: 'Passed', aiScore: 'AI: 95% Match', aiFlagDetail: '', status: 'Pending Moderation', visibility: 'Internal', assigned: 'Me', deckName: 'Apex_SeriesA_Deck.pdf', deckPages: '20 pages, verified', modelName: 'Apex_Projections.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Verified (Completed May 28)', originality: '97% unique (no plagiarism)', notes: 'Clinical trial milestones documented and verified.' }
             ],
+            pitchActiveTab: 'all',
+            pitchFilterSector: 'All',
+            pitchFilterRound: 'All',
+            pitchFilterRisk: 'All',
+            pitchFilterAssigned: 'All',
+            pitchFilterTimeframe: 'All',
             riskFlagsQueue: [
                 { id: 'r1', entity: 'John Doe', type: 'Investor', severity: 'Critical', reason: 'Fraud Suspicion - Stolen ID', status: 'Escalated', assignee: 'System Admin', submitted: '2 hours ago', history: [{ time: '2 hours ago', actor: 'System', action: 'Flagged account for ID mismatch on Plaid.' }, { time: '1 hour ago', actor: 'Sarah (Compliance)', action: 'Escalated to Super Admin for manual review.' }] },
                 { id: 'r2', entity: 'Nexus Health', type: 'Startup', severity: 'Medium', reason: 'Misleading pitch content', status: 'Open', assignee: 'Unassigned', submitted: '1 day ago', history: [{ time: '1 day ago', actor: 'Investor 1', action: 'Reported pitch video for making unverified FDA approval claims.' }] }
@@ -1102,106 +1110,297 @@ export default class extends AbstractView {
     }
 
     getPitchReviewHtml() {
-        let sidePanel = '';
-        if (this.state.selectedPitchId) {
-            const p = this.state.pitchQueue.find(p => p.id === this.state.selectedPitchId);
-            if (p) {
-                sidePanel = `
-                    <div class="adm-drawer-overlay active" onclick="document.dispatchEvent(new CustomEvent('closeDrawer'))"></div>
-                    <div class="adm-drawer active">
-                        <div class="adm-drawer-header">
-                            <h3 style="font-size: 1.125rem; font-weight: 600; margin: 0;">Details</h3>
-                            <button class="adm-drawer-close" onclick="document.dispatchEvent(new CustomEvent('closeDrawer'))">&times;</button>
-                        </div>
-                        <div class="adm-drawer-content">
-                            <div class="adm-card" style="display: flex; flex-direction: column; min-height: 280px; max-height: calc(100vh - 180px); overflow-y: auto;">
-                                <div style="padding: 24px; border-bottom: 1px solid var(--adm-border);">
-                                    <h3 style="font-size: 1.125rem; font-weight: 600;">${p.startup}</h3>
-                                    <div style="color: var(--adm-text-muted); font-size: 0.875rem; margin-top:4px;">Founder: ${p.founder}</div>
-                                </div>
-                                <div style="padding: 24px; flex: 1;">
-                                    <div style="width: 100%; height: 200px; background: #0f172a; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; margin-bottom: 24px; position: relative; cursor:pointer; overflow:hidden;">
-                                        <div style="width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:1.5rem;">▶</div>
-                                        <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); padding: 2px 6px; border-radius: 4px; font-size: 0.75rem;">03:15</div>
-                                    </div>
-                                    
-                                    <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Funding Ask Snapshot</h4>
-                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
-                                        <div style="background: var(--bg-surface-2); padding: 12px; border-radius: 6px; border: 1px solid var(--adm-border);">
-                                            <div style="font-size: 0.75rem; color: var(--adm-text-muted); margin-bottom: 4px;">Target</div>
-                                            <div style="font-weight: 600; font-size:1.125rem;">$1.5M</div>
-                                        </div>
-                                        <div style="background: var(--bg-surface-2); padding: 12px; border-radius: 6px; border: 1px solid var(--adm-border);">
-                                            <div style="font-size: 0.75rem; color: var(--adm-text-muted); margin-bottom: 4px;">Instrument</div>
-                                            <div style="font-weight: 600; font-size:1.125rem;">SAFE (Post)</div>
-                                        </div>
-                                    </div>
+        const pitches = this.state.pitchQueue || [];
+        const total = pitches.length;
+        const pendingCount = pitches.filter(p => p.status === 'Pending Moderation').length;
+        const underReviewCount = pitches.filter(p => p.status === 'Under Review').length;
+        const flaggedCount = pitches.filter(p => p.aiStatus !== 'Passed' || p.status === 'Flagged').length;
+        const approvedCount = pitches.filter(p => p.status === 'Approved' || p.status === 'Published').length;
+        const rejectedCount = pitches.filter(p => p.status === 'Rejected').length;
+        const urgentCount = pitches.filter(p => p.slaUrgent).length;
+        const cleanCount = pitches.filter(p => p.aiStatus === 'Passed').length;
 
-                                    <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Moderation Controls</h4>
-                                    <select style="width: 100%; padding: 8px 12px; border: 1px solid var(--adm-border); border-radius: 6px; background: var(--adm-surface); font-size: 0.875rem; margin-bottom: 12px; outline:none;">
-                                        <option>Visibility: Internal Only</option>
-                                        <option>Visibility: Approved Live</option>
-                                        <option>Visibility: Hidden</option>
-                                    </select>
-                                    <textarea placeholder="Add moderation note..." style="width: 100%; height: 80px; padding: 12px; border: 1px solid var(--adm-border); border-radius: 6px; resize: none; font-family: inherit; font-size: 0.875rem; outline: none; box-sizing:border-box;"></textarea>
+        const activeTab = this.state.pitchActiveTab || 'all';
+        const filterSector = this.state.pitchFilterSector || 'All';
+        const filterRound = this.state.pitchFilterRound || 'All';
+        const filterRisk = this.state.pitchFilterRisk || 'All';
+        const filterAssigned = this.state.pitchFilterAssigned || 'All';
+        const filterTimeframe = this.state.pitchFilterTimeframe || 'All';
+
+        const filteredPitches = pitches.filter(p => {
+            if (activeTab === 'pending' && p.status !== 'Pending Moderation') return false;
+            if (activeTab === 'under_review' && p.status !== 'Under Review') return false;
+            if (activeTab === 'flagged' && p.aiStatus === 'Passed' && p.status !== 'Flagged') return false;
+            if (activeTab === 'approved' && p.status !== 'Approved' && p.status !== 'Published') return false;
+            if (activeTab === 'rejected' && p.status !== 'Rejected') return false;
+
+            if (filterSector !== 'All' && p.sector !== filterSector) return false;
+            if (filterRound !== 'All' && p.round !== filterRound) return false;
+            if (filterRisk === 'Clean' && p.aiStatus !== 'Passed') return false;
+            if (filterRisk === 'Flagged' && p.aiStatus === 'Passed') return false;
+            if (filterAssigned !== 'All' && p.assigned !== filterAssigned) return false;
+            return true;
+        });
+
+        const getStatusPill = (status) => {
+            if (status === 'Approved' || status === 'Published') return 'background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;';
+            if (status === 'Under Review') return 'background:#fef3c7; color:#b45309; border:1px solid #fde68a;';
+            if (status === 'Flagged' || status === 'Rejected') return 'background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;';
+            return 'background:#fef3c7; color:#92400e; border:1px solid #fde68a;';
+        };
+
+        const tbody = filteredPitches.length === 0
+            ? `<tr><td colspan="8" style="text-align:center; color:var(--adm-text-muted); padding:48px;">No pitches match the active filters.</td></tr>`
+            : filteredPitches.map(p => {
+                const isSelected = this.state.selectedPitchId === p.id;
+                const aiPassed = p.aiStatus === 'Passed';
+                return `
+                    <tr data-pitch-id="${p.id}" style="${isSelected ? 'background:#edf5f0;' : ''} cursor:pointer;" tabindex="0" role="row">
+                        <td onclick="event.stopPropagation()"><input type="checkbox" class="pitch-row-check" data-check-pitch="${p.id}" aria-label="Select pitch ${p.startup}" ${isSelected ? 'checked' : ''}></td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:32px; height:32px; border-radius:8px; background:#1c4b3d; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;">
+                                    ${p.startup.charAt(0).toUpperCase()}
                                 </div>
-                                <div style="padding: 24px; border-top: 1px solid var(--adm-border); display: flex; gap: 12px;">
-                                    <button class="adm-btn adm-btn-primary" style="flex: 1;" onclick="document.dispatchEvent(new CustomEvent('triggerDualAdmin'))">Approve & Publish</button>
-                                    <button class="adm-btn adm-btn-outline" style="flex: 1;">Request Edits</button>
+                                <div>
+                                    <div style="font-weight:600; color:var(--adm-text); font-size:13px;">${p.startup}</div>
+                                    <div style="font-size:11px; color:var(--adm-text-muted);">${p.sector} · ${p.round} · ${p.target} target</div>
                                 </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div style="width:26px; height:26px; border-radius:50%; background:#d1fae5; color:#065f46; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:10px; flex-shrink:0;">
+                                    ${p.founder.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                                </div>
+                                <span style="font-size:12.5px; color:var(--adm-text); font-weight:500;">${p.founder}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-size:12.5px; color:var(--adm-text); font-weight:500;">${p.submitted}</div>
+                            <div style="font-size:11px; color:${p.slaUrgent ? '#dc2626' : 'var(--adm-text-muted)'}; font-weight:${p.slaUrgent ? '600' : '400'};">${p.sla}</div>
+                        </td>
+                        <td>
+                            <div style="font-size:12px; font-weight:600; color:${aiPassed ? '#15803d' : '#b45309'};">${aiPassed ? '✓ PASSED' : '⚠ ' + p.aiStatus.toUpperCase()}</div>
+                            <div style="font-size:11px; color:var(--adm-text-muted);">(${p.aiScore})</div>
+                        </td>
+                        <td><span class="adm-badge" style="${getStatusPill(p.status)} text-transform:uppercase; font-size:10px; letter-spacing:0.3px;">${p.status}</span></td>
+                        <td><span class="adm-badge" style="background:${p.visibility === 'Live' ? '#dcfce7' : '#f1f5f9'}; color:${p.visibility === 'Live' ? '#15803d' : '#475569'}; border:1px solid ${p.visibility === 'Live' ? '#bbf7d0' : '#e2e8f0'}; text-transform:uppercase; font-size:10px;">${p.visibility}</span></td>
+                        <td onclick="event.stopPropagation()">
+                            <button type="button" class="adm-btn ${isSelected ? 'adm-btn-primary' : 'adm-btn-outline'} pitch-more-btn" data-open-pitch="${p.id}" style="padding:5px 10px; font-size:12px;" aria-label="Review ${p.startup}">···</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+        // IMPORTANT: Pitch Review inspector ONLY opens when a startup/user row is clicked (selectedPitchId !== null)
+        let inspectorHtml = '';
+        const selectedPitch = this.state.selectedPitchId ? pitches.find(p => p.id === this.state.selectedPitchId) : null;
+        if (selectedPitch) {
+            inspectorHtml = `
+                <aside class="adm-card" id="pitchReviewInspector" style="padding:20px; display:flex; flex-direction:column; gap:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--adm-border); padding-bottom:12px;">
+                        <h3 style="font-size:15px; font-weight:700; margin:0; color:var(--adm-text);">Pitch Review: ${selectedPitch.startup}</h3>
+                        <button type="button" id="closePitchPanelBtn" style="border:1px solid var(--adm-border); background:var(--adm-bg); width:28px; height:28px; border-radius:6px; font-size:14px; color:var(--adm-text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center;" aria-label="Close pitch review">✕</button>
+                    </div>
+
+                    <div style="display:flex; gap:12px; align-items:center;">
+                        <div style="width:40px; height:40px; border-radius:8px; background:#1c4b3d; color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; flex-shrink:0;">
+                            ${selectedPitch.startup.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <div style="font-size:14px; font-weight:700; color:var(--adm-text);">${selectedPitch.startup} · ${selectedPitch.sector}</div>
+                            <div style="font-size:12px; color:var(--adm-text-muted);">${selectedPitch.target} ${selectedPitch.round} · Pre-Money Valuation: ${selectedPitch.valuation}</div>
+                        </div>
+                    </div>
+
+                    <!-- Artifact Cards -->
+                    <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+                        <div style="border:1px solid var(--adm-border); border-radius:8px; padding:10px; background:#f8faf9; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+                            <div>
+                                <div style="font-size:11.5px; font-weight:600; color:var(--adm-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${selectedPitch.deckName}">${selectedPitch.deckName}</div>
+                                <div style="font-size:10.5px; color:#15803d; margin-top:2px;">${selectedPitch.deckPages}</div>
+                            </div>
+                            <button type="button" class="adm-btn adm-btn-outline pitch-artifact-btn" data-artifact="deck" style="padding:4px 8px; font-size:11px; width:100%;">View Deck</button>
+                        </div>
+                        <div style="border:1px solid var(--adm-border); border-radius:8px; padding:10px; background:#f8faf9; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+                            <div>
+                                <div style="font-size:11.5px; font-weight:600; color:var(--adm-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${selectedPitch.modelName}">${selectedPitch.modelName}</div>
+                                <div style="font-size:10.5px; color:#15803d; margin-top:2px;">Verified</div>
+                            </div>
+                            <button type="button" class="adm-btn adm-btn-outline pitch-artifact-btn" data-artifact="model" style="padding:4px 8px; font-size:11px; width:100%;">Open</button>
+                        </div>
+                        <div style="border:1px solid var(--adm-border); border-radius:8px; padding:10px; background:#f8faf9; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+                            <div>
+                                <div style="font-size:11.5px; font-weight:600; color:var(--adm-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${selectedPitch.capTableName}">${selectedPitch.capTableName}</div>
+                                <div style="font-size:10.5px; color:#15803d; margin-top:2px;">Cleared</div>
+                            </div>
+                            <button type="button" class="adm-btn adm-btn-outline pitch-artifact-btn" data-artifact="captable" style="padding:4px 8px; font-size:11px; width:100%;">View</button>
+                        </div>
+                    </div>
+
+                    <!-- Founder Dossier -->
+                    <div style="border-top:1px solid var(--adm-border); padding-top:12px;">
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 8px 0;">Founder Dossier</h4>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="width:32px; height:32px; border-radius:50%; background:#d1fae5; color:#065f46; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:11px; flex-shrink:0;">
+                                ${selectedPitch.founder.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                            </div>
+                            <div>
+                                <div style="font-size:12.5px; font-weight:600; color:var(--adm-text);">${selectedPitch.founder} <span style="font-weight:400; color:var(--adm-text-muted);">(${selectedPitch.founderBio})</span></div>
+                                <div style="font-size:11.5px; color:var(--adm-text-muted);">${selectedPitch.founderEmail}</div>
                             </div>
                         </div>
                     </div>
-                `;
-            }
+
+                    <!-- AI Content & Compliance Screening Summary -->
+                    <div style="border-top:1px solid var(--adm-border); padding-top:12px;">
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 8px 0;">AI Content &amp; Compliance Screening Summary</h4>
+                        <div style="display:flex; flex-direction:column; gap:7px; font-size:12px;">
+                            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Content Moderation</span><span style="font-weight:600; color:var(--adm-text); text-align:right;">Safe (No restricted content)</span></div>
+                            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Financial Projections</span><span style="font-weight:600; color:var(--adm-text); text-align:right;">Reasonable (backed by model)</span></div>
+                            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Entity &amp; Team KYC</span><span style="font-weight:600; color:${selectedPitch.kycVerified.includes('Verified') ? '#15803d' : '#b45309'}; text-align:right;">${selectedPitch.kycVerified}</span></div>
+                            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Originality Check</span><span style="font-weight:600; color:${selectedPitch.aiStatus === 'Passed' ? '#15803d' : '#b45309'}; text-align:right;">${selectedPitch.originality}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Action Panel -->
+                    <div style="border-top:1px solid var(--adm-border); padding-top:12px;">
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 8px 0;">Action Panel</h4>
+                        <button type="button" id="pitchApproveBtn" class="adm-btn adm-btn-primary" style="width:100%; padding:9px 14px; font-size:13px; margin-bottom:8px;">✓ Approve &amp; Publish to Investors</button>
+                        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">
+                            <button type="button" id="pitchRequestInfoBtn" class="adm-btn adm-btn-outline" style="font-size:11.5px; padding:6px 6px;">Request Info</button>
+                            <button type="button" id="pitchEscalateBtn" class="adm-btn adm-btn-outline" style="font-size:11.5px; padding:6px 6px;">Escalation</button>
+                            <button type="button" id="pitchFlagBtn" class="adm-btn adm-btn-outline" style="font-size:11.5px; padding:6px 6px;">Flag / Hold</button>
+                        </div>
+                    </div>
+
+                    <!-- Moderator Notes -->
+                    <div>
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 6px 0;">Moderator Notes</h4>
+                        <textarea id="pitchModNotes" style="width:100%; height:72px; padding:8px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg); color:var(--adm-text); font-size:12px; outline:none; resize:vertical;" placeholder="Add moderation note...">${selectedPitch.notes || ''}</textarea>
+                    </div>
+                </aside>
+            `;
         }
 
-        const filteredPitches = this.state.pitchQueue.filter(p => this.state.pitchFilterStatus === 'All' || p.status.includes(this.state.pitchFilterStatus));
-        const tbody = filteredPitches.length === 0 ? 
-            `<tr><td colspan="5" style="text-align:center; color:var(--adm-text-muted); padding:48px;">No pitches pending moderation. 🎉</td></tr>` :
-            filteredPitches.map(p => {
-                const statusClass = p.status === 'Published' || p.status === 'Approved' ? 'approved' : (p.status === 'Needs Edit' ? 'escalated' : 'pending');
-                return `
-                <tr data-pitch-id="${p.id}" style="${this.state.selectedPitchId === p.id ? 'background: var(--bg-hover);' : ''}; cursor:pointer;" tabindex="0" role="row">
-                    <td>
-                        <div style="font-weight: 500;">${p.startup}</div>
-                        <div style="font-size: 0.75rem; color: var(--adm-text-muted); margin-top:2px;">${p.sector}</div>
-                    </td>
-                    <td>${p.founder}</td>
-                    <td>${p.submitted}</td>
-                    <td><span class="adm-badge ${statusClass}">${p.status}</span></td>
-                    <td><span class="adm-badge" style="background:var(--bg-surface-2); color:var(--adm-text);">${p.visibility}</span></td>
-                </tr>
-            `}).join('');
-
         return `
-            ${this.getBreadcrumbHtml('pitch_review', this.state.selectedPitchId)}
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
-                <div>
-                    <h1 style="font-size: 1.5rem; font-weight: 600; margin: 0;">Pitch Moderation</h1>
-                    <p style="color: var(--adm-text-muted); font-size: 0.875rem; margin: 4px 0 0 0;">Review startup pitch content before making it visible to investors.</p>
+            <div style="font-size:12px; color:var(--adm-text-muted); margin-bottom:6px;">Home &rsaquo; Pitch Review &rsaquo; <span style="color:var(--adm-text); font-weight:500;">Moderation Command Center</span></div>
+
+            <div style="margin-bottom:20px;">
+                <h1 style="font-size:1.5rem; font-weight:700; margin:0 0 4px 0; color:var(--adm-text);">Pitch Moderation</h1>
+                <p style="color:var(--adm-text-muted); font-size:0.875rem; margin:0;">Review and audit startup pitch content, decks, compliance metrics, and AI screening flags before investor publication.</p>
+            </div>
+
+            <!-- 4-Card KPI Strip -->
+            <div class="adm-users-kpis">
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">Pending Moderation</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${pendingCount}</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:11.5px;">
+                        <span style="color:var(--adm-text-muted);">SLA: &lt;24h remaining</span>
+                        <span style="color:#dc2626; font-weight:600;">${urgentCount} Urgent</span>
+                    </div>
                 </div>
-                <div style="display: flex; gap: 12px;">
-                    <select id="pitchStatusSelect"  style="padding: 8px 12px; border: 1px solid var(--adm-border); border-radius: 6px; background: var(--adm-surface); font-size: 0.875rem; outline:none;"><option value="All" ${this.state.pitchFilterStatus === 'All' ? 'selected' : ''}>All</option><option value="Pending Review" ${this.state.pitchFilterStatus === 'Pending Review' ? 'selected' : ''}>Pending Review</option><option value="Needs Edit" ${this.state.pitchFilterStatus === 'Needs Edit' ? 'selected' : ''}>Needs Edit</option></select>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">Avg. Moderation Speed</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">2.4h</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:11.5px;">
+                        <span style="color:var(--adm-text-muted);">94% within target</span>
+                        <span style="color:#15803d; font-weight:600;">↘ -18% vs last week</span>
+                    </div>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">AI Pre-Screened Clean</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${cleanCount}</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:11.5px;">
+                        <span style="color:var(--adm-text-muted);">No critical risk flags</span>
+                        <span style="color:#15803d; font-weight:600;">↗ Auto-processed</span>
+                    </div>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">Flagged / Escalated</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${flaggedCount}</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:11.5px;">
+                        <span style="color:var(--adm-text-muted);">Needs compliance sign-off</span>
+                        <span style="color:#dc2626; font-weight:600;">${flaggedCount} Duplicate Check</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="adm-split-view">
-                <div class="adm-card" style="overflow-x: auto;">
-                    <table class="adm-table">
+            <!-- Segment Tabs -->
+            <div class="adm-users-tabs" role="tablist">
+                <button type="button" class="adm-users-tab ${activeTab === 'all' ? 'active' : ''}" data-pitch-tab="all">All Submissions (${total})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'pending' ? 'active' : ''}" data-pitch-tab="pending">Pending Review (${pendingCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'under_review' ? 'active' : ''}" data-pitch-tab="under_review">Under Review (${underReviewCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'flagged' ? 'active' : ''}" data-pitch-tab="flagged">Flagged (${flaggedCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'approved' ? 'active' : ''}" data-pitch-tab="approved">Approved (${approvedCount})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'rejected' ? 'active' : ''}" data-pitch-tab="rejected">Rejected / Archival (${rejectedCount})</button>
+            </div>
+
+            <!-- Filter & Actions Toolbar -->
+            <div class="adm-users-toolbar">
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <select id="pitchFilterSector" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Sector">
+                        <option value="All" ${filterSector === 'All' ? 'selected' : ''}>Sector: All</option>
+                        <option value="FinTech" ${filterSector === 'FinTech' ? 'selected' : ''}>FinTech</option>
+                        <option value="AI/ML" ${filterSector === 'AI/ML' ? 'selected' : ''}>AI/ML</option>
+                        <option value="ClimateTech" ${filterSector === 'ClimateTech' ? 'selected' : ''}>ClimateTech</option>
+                        <option value="HealthTech" ${filterSector === 'HealthTech' ? 'selected' : ''}>HealthTech</option>
+                    </select>
+                    <select id="pitchFilterRound" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Round">
+                        <option value="All" ${filterRound === 'All' ? 'selected' : ''}>Round: All</option>
+                        <option value="Pre-Seed" ${filterRound === 'Pre-Seed' ? 'selected' : ''}>Pre-Seed</option>
+                        <option value="Seed" ${filterRound === 'Seed' ? 'selected' : ''}>Seed</option>
+                        <option value="Series A" ${filterRound === 'Series A' ? 'selected' : ''}>Series A</option>
+                    </select>
+                    <select id="pitchFilterRisk" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by AI Risk">
+                        <option value="All" ${filterRisk === 'All' ? 'selected' : ''}>AI Risk: All</option>
+                        <option value="Clean" ${filterRisk === 'Clean' ? 'selected' : ''}>Passed / Clean</option>
+                        <option value="Flagged" ${filterRisk === 'Flagged' ? 'selected' : ''}>Flagged</option>
+                    </select>
+                    <select id="pitchFilterAssigned" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Assignee">
+                        <option value="All" ${filterAssigned === 'All' ? 'selected' : ''}>Assigned: All</option>
+                        <option value="Me" ${filterAssigned === 'Me' ? 'selected' : ''}>Assigned: Me</option>
+                        <option value="Sarah" ${filterAssigned === 'Sarah' ? 'selected' : ''}>Assigned: Sarah</option>
+                    </select>
+                    <select id="pitchFilterTimeframe" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Timeframe">
+                        <option value="All" ${filterTimeframe === 'All' ? 'selected' : ''}>Timeframe: All</option>
+                        <option value="24h" ${filterTimeframe === '24h' ? 'selected' : ''}>Last 24h</option>
+                        <option value="7d" ${filterTimeframe === '7d' ? 'selected' : ''}>Last 7 days</option>
+                    </select>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button type="button" id="pitchBulkApproveBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">Bulk Approve</button>
+                    <button type="button" id="pitchExportCsvBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">↓ Export CSV</button>
+                    <button type="button" id="addPitchBtn" class="adm-btn adm-btn-primary" style="padding:7px 14px; font-size:12.5px;">+ Add Pitch</button>
+                </div>
+            </div>
+
+            <!-- Pitch Moderation Queue + Click-to-Open Inspector -->
+            <div class="adm-users-grid ${selectedPitch ? 'with-profile' : ''}">
+                <div class="adm-card" style="overflow-x:auto;">
+                    <div style="padding:14px 18px; border-bottom:1px solid var(--adm-border); font-weight:700; font-size:14px; color:var(--adm-text);">Pitch Moderation Queue</div>
+                    <table class="adm-table" style="min-width:780px;">
                         <thead>
                             <tr>
-                                <th>Startup</th>
-                                <th>Founder</th>
-                                <th>Submitted</th>
-                                <th>Status</th>
-                                <th>Visibility</th>
+                                <th style="width:36px;"><input type="checkbox" id="pitchSelectAll" aria-label="Select all pitches"></th>
+                                <th scope="col">Startup</th>
+                                <th scope="col">Founder</th>
+                                <th scope="col">Submitted &amp; SLA</th>
+                                <th scope="col">AI Screening</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Visibility</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>${tbody}</tbody>
                     </table>
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-top:1px solid var(--adm-border); font-size:12px; color:var(--adm-text-muted);">
+                        <span>Showing 1–${filteredPitches.length} of ${total} submissions | Page 1 of 1</span>
+                    </div>
                 </div>
-                ${sidePanel}
+                ${inspectorHtml}
             </div>
         `;
     }
@@ -1282,43 +1481,202 @@ export default class extends AbstractView {
     }
 
     attachPitchListeners() {
-        const pitchSelect = document.getElementById('pitchStatusSelect');
-        if (pitchSelect) {
-            pitchSelect.addEventListener('change', (e) => {
-                this.state.pitchFilterStatus = e.target.value;
-                this.renderModule();
-            });
-        }
-
         document.querySelectorAll('tr[data-pitch-id]').forEach(tr => {
-            tr.addEventListener('click', (e) => {
-                this.state.selectedPitchId = tr.dataset.pitchId;
+            tr.addEventListener('click', () => {
+                const clickedId = tr.dataset.pitchId;
+                this.state.selectedPitchId = this.state.selectedPitchId === clickedId ? null : clickedId;
                 this.renderModule();
             });
             tr.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    this.state.selectedPitchId = tr.dataset.pitchId;
+                    const clickedId = tr.dataset.pitchId;
+                    this.state.selectedPitchId = this.state.selectedPitchId === clickedId ? null : clickedId;
                     this.renderModule();
                 }
             });
         });
 
-        const approveBtn = document.querySelector('.adm-btn-primary');
-        if (approveBtn && approveBtn.innerText.includes('Approve & Publish')) {
+        document.querySelectorAll('.pitch-more-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.state.selectedPitchId = btn.dataset.openPitch;
+                this.renderModule();
+            });
+        });
+
+        document.querySelectorAll('[data-pitch-tab]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                this.state.pitchActiveTab = tab.dataset.pitchTab;
+                this.state.selectedPitchId = null;
+                this.renderModule();
+            });
+        });
+
+        const closeBtn = document.getElementById('closePitchPanelBtn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                this.state.selectedPitchId = null;
+                this.renderModule();
+            });
+        }
+
+        const bindFilter = (id, key) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('change', (e) => {
+                    this.state[key] = e.target.value;
+                    this.state.selectedPitchId = null;
+                    this.renderModule();
+                });
+            }
+        };
+        bindFilter('pitchFilterSector', 'pitchFilterSector');
+        bindFilter('pitchFilterRound', 'pitchFilterRound');
+        bindFilter('pitchFilterRisk', 'pitchFilterRisk');
+        bindFilter('pitchFilterAssigned', 'pitchFilterAssigned');
+        bindFilter('pitchFilterTimeframe', 'pitchFilterTimeframe');
+
+        const bulkBtn = document.getElementById('pitchBulkApproveBtn');
+        if (bulkBtn) {
+            bulkBtn.addEventListener('click', () => {
+                const checked = Array.from(document.querySelectorAll('.pitch-row-check:checked')).map(c => c.dataset.checkPitch);
+                if (checked.length === 0) {
+                    this.showToast('Select one or more pitches first to bulk approve.', 'info');
+                    return;
+                }
+                this.state.pitchQueue.forEach(p => {
+                    if (checked.includes(p.id)) {
+                        p.status = 'Approved';
+                        p.visibility = 'Live';
+                    }
+                });
+                this.showToast(`Approved and published ${checked.length} pitch(es).`, 'success');
+                this.renderModule();
+            });
+        }
+
+        const exportBtn = document.getElementById('pitchExportCsvBtn');
+        if (exportBtn) {
+            exportBtn.addEventListener('click', () => {
+                this.showToast('Pitch moderation queue CSV exported.', 'success');
+            });
+        }
+
+        const addPitchBtn = document.getElementById('addPitchBtn');
+        if (addPitchBtn) {
+            addPitchBtn.addEventListener('click', () => {
+                const startup = prompt("Enter startup name:");
+                if (!startup) return;
+                const founder = prompt("Enter founder name:");
+                if (!founder) return;
+                const sector = prompt("Enter sector (FinTech/AI/ML/ClimateTech/HealthTech):", "FinTech") || "FinTech";
+                this.state.pitchQueue.unshift({
+                    id: 'p' + (this.state.pitchQueue.length + 1),
+                    startup,
+                    sector,
+                    round: 'Seed',
+                    target: '$1.5M',
+                    valuation: '$10M',
+                    founder,
+                    founderBio: 'Founder & CEO',
+                    founderEmail: founder.toLowerCase().replace(/\s+/g, '.') + '@startup.io',
+                    submitted: 'Just now',
+                    sla: '24h left SLA',
+                    slaUrgent: false,
+                    aiStatus: 'Passed',
+                    aiScore: 'AI: 94% Match',
+                    aiFlagDetail: '',
+                    status: 'Pending Moderation',
+                    visibility: 'Internal',
+                    assigned: 'Me',
+                    deckName: startup.replace(/\s+/g, '_') + '_Deck.pdf',
+                    deckPages: '15 pages, verified',
+                    modelName: 'Financial_Model.xlsx',
+                    capTableName: 'Cap_Table.xlsx',
+                    kycVerified: 'Verified',
+                    originality: '97% unique (no plagiarism)',
+                    notes: 'Added via Admin Console.'
+                });
+                this.showToast(`${startup} added to moderation queue.`, 'success');
+                this.renderModule();
+            });
+        }
+
+        document.querySelectorAll('.pitch-artifact-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const pitch = this.state.pitchQueue.find(p => p.id === this.state.selectedPitchId);
+                if (pitch) {
+                    const label = btn.dataset.artifact === 'deck' ? pitch.deckName : btn.dataset.artifact === 'model' ? pitch.modelName : pitch.capTableName;
+                    this.showToast(`Opening ${label} for ${pitch.startup}...`, 'info');
+                }
+            });
+        });
+
+        const approveBtn = document.getElementById('pitchApproveBtn');
+        if (approveBtn) {
             approveBtn.addEventListener('click', () => {
                 const pitch = this.state.pitchQueue.find(p => p.id === this.state.selectedPitchId);
                 if (pitch) {
+                    pitch.status = 'Approved';
+                    pitch.visibility = 'Live';
                     this.state.notificationsQueue.forEach(n => {
                         if (n.desc.includes(pitch.startup) || n.title.includes(pitch.startup) || n.desc.includes(pitch.founder) || n.title.includes(pitch.founder)) {
                             n.read = true;
                         }
                     });
+                    this.showToast(`${pitch.startup} approved and published to investors.`, 'success');
+                    this.state.selectedPitchId = null;
+                    this.renderModule();
                 }
-                this.state.pitchQueue = this.state.pitchQueue.filter(p => p.id !== this.state.selectedPitchId);
-                this.state.selectedPitchId = null;
-                this.showToast('Pitch approved and published successfully.', 'success');
-                this.renderModule();
+            });
+        }
+
+        const reqInfoBtn = document.getElementById('pitchRequestInfoBtn');
+        if (reqInfoBtn) {
+            reqInfoBtn.addEventListener('click', () => {
+                const pitch = this.state.pitchQueue.find(p => p.id === this.state.selectedPitchId);
+                if (pitch) {
+                    pitch.status = 'Under Review';
+                    this.showToast(`Information request sent to ${pitch.founder} (${pitch.startup}).`, 'info');
+                    this.renderModule();
+                }
+            });
+        }
+
+        const escalateBtn = document.getElementById('pitchEscalateBtn');
+        if (escalateBtn) {
+            escalateBtn.addEventListener('click', () => {
+                const pitch = this.state.pitchQueue.find(p => p.id === this.state.selectedPitchId);
+                if (pitch) {
+                    pitch.status = 'Flagged';
+                    this.showToast(`${pitch.startup} escalated to Senior Compliance.`, 'warning');
+                    this.renderModule();
+                }
+            });
+        }
+
+        const flagBtn = document.getElementById('pitchFlagBtn');
+        if (flagBtn) {
+            flagBtn.addEventListener('click', () => {
+                const pitch = this.state.pitchQueue.find(p => p.id === this.state.selectedPitchId);
+                if (pitch) {
+                    pitch.status = 'Flagged';
+                    pitch.visibility = 'Internal';
+                    this.showToast(`${pitch.startup} placed on hold / flagged.`, 'warning');
+                    this.renderModule();
+                }
+            });
+        }
+
+        const notesEl = document.getElementById('pitchModNotes');
+        if (notesEl) {
+            notesEl.addEventListener('blur', (e) => {
+                const pitch = this.state.pitchQueue.find(p => p.id === this.state.selectedPitchId);
+                if (pitch) {
+                    pitch.notes = e.target.value;
+                    this.showToast(`Moderator notes saved for ${pitch.startup}.`, 'success');
+                }
             });
         }
     }
