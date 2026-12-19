@@ -24,10 +24,10 @@ export default class extends AbstractView {
                 { id: 'k2', name: 'John Doe', role: 'Investor', submitted: '5 hours ago', type: 'Identity KYC', risk: 'Medium', status: 'Pending Review', assigned: 'Sarah (Compliance)', lastPlaidCheck: '2026-06-03 07:05:00 UTC' }
             ],
             pitchQueue: [
-                { id: 'p1', startup: 'Acme Corp', sector: 'FinTech', round: 'Seed', target: '$1.5M', valuation: '$10M', founder: 'Alice Smith', founderBio: 'CEO & Founder, former Stripe Eng', founderEmail: 'alice@acme.co', submitted: '1 day ago', sla: '10h left SLA', slaUrgent: false, aiStatus: 'Passed', aiScore: 'AI: 98% Match', aiFlagDetail: '', status: 'Pending Moderation', visibility: 'Internal', assigned: 'Me', deckName: 'Acme_Pitch_Deck_v2.pdf', deckPages: '16 pages, verified', modelName: 'Financial_Model_2026.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Verified (Completed May 12)', originality: '98% unique (no plagiarism)', notes: 'Pitch deck is solid. Financial model matches market standards. Strong founder pedigree. Recommended for approval.' },
-                { id: 'p2', startup: 'SynthOS', sector: 'AI/ML', round: 'Pre-Seed', target: '$500K SAFE', valuation: '$6M', founder: 'Bob Jones', founderBio: 'Founder & CTO, ML Systems', founderEmail: 'bob@synthos.io', submitted: '2 days ago', sla: 'Overdue', slaUrgent: true, aiStatus: '1 Flag', aiScore: 'IP overlap check', aiFlagDetail: 'Potential patent overlap flagged in automated scan', status: 'Under Review', visibility: 'Internal', assigned: 'Me', deckName: 'SynthOS_Seed_Deck.pdf', deckPages: '14 pages, verified', modelName: 'SynthOS_Model_v1.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Pending UBO Check', originality: '84% unique (IP overlap check)', notes: 'Reviewing IP overlap flag with legal compliance before investor publication.' },
-                { id: 'p3', startup: 'EcoLogix', sector: 'ClimateTech', round: 'Seed', target: '$2.0M', valuation: '$12M', founder: 'Marcus Vance', founderBio: 'Founder & CEO, Carbon Ops', founderEmail: 'marcus@ecologix.io', submitted: '4 hours ago', sla: '18h left SLA', slaUrgent: false, aiStatus: 'Passed', aiScore: 'AI: 96% Match', aiFlagDetail: '', status: 'Pending Moderation', visibility: 'Internal', assigned: 'Sarah', deckName: 'EcoLogix_Deck.pdf', deckPages: '18 pages, verified', modelName: 'EcoLogix_UnitEcon.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Verified (Completed Jun 01)', originality: '99% unique (no plagiarism)', notes: 'Clean climate-tech metrics and verified pilot contracts.' },
-                { id: 'p4', startup: 'Apex Health', sector: 'HealthTech', round: 'Series A', target: '$4.0M', valuation: '$22M', founder: 'Dr. Elena Rostova', founderBio: 'MD, Founder & CEO', founderEmail: 'elena@apexhealth.in', submitted: '6 hours ago', sla: '16h left SLA', slaUrgent: false, aiStatus: 'Passed', aiScore: 'AI: 95% Match', aiFlagDetail: '', status: 'Pending Moderation', visibility: 'Internal', assigned: 'Me', deckName: 'Apex_SeriesA_Deck.pdf', deckPages: '20 pages, verified', modelName: 'Apex_Projections.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Verified (Completed May 28)', originality: '97% unique (no plagiarism)', notes: 'Clinical trial milestones documented and verified.' }
+                { id: 'p1', startup: 'Acme Corp', sector: 'FinTech', round: 'Seed', target: '$1.5M', valuation: '$10M', founder: 'Alice Smith', founderBio: 'CEO & Founder, former Stripe Eng', founderEmail: 'alice@acme.co', submitted: '1 day ago', sla: '10h left SLA', slaUrgent: false, aiStatus: 'Passed', aiScore: 'AI: 98% Match', aiFlagDetail: '', status: 'Pending Moderation', visibility: 'Internal', assigned: 'Me', videoDuration: '02:45', videoSeconds: 165, videoFormat: '9:16 HD MP4', pitchSummary: 'Real-time B2B treasury & cross-border settlement rails for Indian SMEs.', deckName: 'Acme_Pitch_Deck_v2.pdf', deckPages: '16 pages, verified', modelName: 'Financial_Model_2026.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Verified (Completed May 12)', originality: '98% unique (no plagiarism)', notes: 'Pitch deck is solid. Financial model matches market standards. Strong founder pedigree. Recommended for approval.' },
+                { id: 'p2', startup: 'SynthOS', sector: 'AI/ML', round: 'Pre-Seed', target: '$500K SAFE', valuation: '$6M', founder: 'Bob Jones', founderBio: 'Founder & CTO, ML Systems', founderEmail: 'bob@synthos.io', submitted: '2 days ago', sla: 'Overdue', slaUrgent: true, aiStatus: '1 Flag', aiScore: 'IP overlap check', aiFlagDetail: 'Potential patent overlap flagged in automated scan', status: 'Under Review', visibility: 'Internal', assigned: 'Me', videoDuration: '03:15', videoSeconds: 195, videoFormat: '9:16 HD MP4', pitchSummary: 'Autonomous enterprise workflow orchestration with deterministic audit trails.', deckName: 'SynthOS_Seed_Deck.pdf', deckPages: '14 pages, verified', modelName: 'SynthOS_Model_v1.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Pending UBO Check', originality: '84% unique (IP overlap check)', notes: 'Reviewing IP overlap flag with legal compliance before investor publication.' },
+                { id: 'p3', startup: 'EcoLogix', sector: 'ClimateTech', round: 'Seed', target: '$2.0M', valuation: '$12M', founder: 'Marcus Vance', founderBio: 'Founder & CEO, Carbon Ops', founderEmail: 'marcus@ecologix.io', submitted: '4 hours ago', sla: '18h left SLA', slaUrgent: false, aiStatus: 'Passed', aiScore: 'AI: 96% Match', aiFlagDetail: '', status: 'Pending Moderation', visibility: 'Internal', assigned: 'Sarah', videoDuration: '02:10', videoSeconds: 130, videoFormat: '9:16 HD MP4', pitchSummary: 'Industrial cold-chain decarbonization with verified carbon credit telemetry.', deckName: 'EcoLogix_Deck.pdf', deckPages: '18 pages, verified', modelName: 'EcoLogix_UnitEcon.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Verified (Completed Jun 01)', originality: '99% unique (no plagiarism)', notes: 'Clean climate-tech metrics and verified pilot contracts.' },
+                { id: 'p4', startup: 'Apex Health', sector: 'HealthTech', round: 'Series A', target: '$4.0M', valuation: '$22M', founder: 'Dr. Elena Rostova', founderBio: 'MD, Founder & CEO', founderEmail: 'elena@apexhealth.in', submitted: '6 hours ago', sla: '16h left SLA', slaUrgent: false, aiStatus: 'Passed', aiScore: 'AI: 95% Match', aiFlagDetail: '', status: 'Pending Moderation', visibility: 'Internal', assigned: 'Me', videoDuration: '02:58', videoSeconds: 178, videoFormat: '9:16 HD MP4', pitchSummary: 'AI-assisted clinical triage and diagnostic routing across Tier-2 hospital networks.', deckName: 'Apex_SeriesA_Deck.pdf', deckPages: '20 pages, verified', modelName: 'Apex_Projections.xlsx', capTableName: 'Cap_Table.xlsx', kycVerified: 'Verified (Completed May 28)', originality: '97% unique (no plagiarism)', notes: 'Clinical trial milestones documented and verified.' }
             ],
             pitchActiveTab: 'all',
             pitchFilterSector: 'All',
@@ -1165,6 +1165,7 @@ export default class extends AbstractView {
                                 <div>
                                     <div style="font-weight:600; color:var(--adm-text); font-size:13px;">${p.startup}</div>
                                     <div style="font-size:11px; color:var(--adm-text-muted);">${p.sector} · ${p.round} · ${p.target} target</div>
+                                    <div style="font-size:10.5px; color:#1c4b3d; font-weight:600; margin-top:2px;">▶ Video Pitch · ${p.videoDuration || '02:45'}</div>
                                 </div>
                             </div>
                         </td>
@@ -1187,7 +1188,9 @@ export default class extends AbstractView {
                         <td><span class="adm-badge" style="${getStatusPill(p.status)} text-transform:uppercase; font-size:10px; letter-spacing:0.3px;">${p.status}</span></td>
                         <td><span class="adm-badge" style="background:${p.visibility === 'Live' ? '#dcfce7' : '#f1f5f9'}; color:${p.visibility === 'Live' ? '#15803d' : '#475569'}; border:1px solid ${p.visibility === 'Live' ? '#bbf7d0' : '#e2e8f0'}; text-transform:uppercase; font-size:10px;">${p.visibility}</span></td>
                         <td onclick="event.stopPropagation()">
-                            <button type="button" class="adm-btn ${isSelected ? 'adm-btn-primary' : 'adm-btn-outline'} pitch-more-btn" data-open-pitch="${p.id}" style="padding:5px 10px; font-size:12px;" aria-label="Review ${p.startup}">···</button>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <button type="button" class="adm-btn ${isSelected ? 'adm-btn-primary' : 'adm-btn-outline'} pitch-more-btn" data-open-pitch="${p.id}" style="padding:5px 10px; font-size:11.5px; white-space:nowrap;" aria-label="Watch & review ${p.startup}">▶ Review</button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -1211,6 +1214,26 @@ export default class extends AbstractView {
                         <div>
                             <div style="font-size:14px; font-weight:700; color:var(--adm-text);">${selectedPitch.startup} · ${selectedPitch.sector}</div>
                             <div style="font-size:12px; color:var(--adm-text-muted);">${selectedPitch.target} ${selectedPitch.round} · Pre-Money Valuation: ${selectedPitch.valuation}</div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Video Pitch Player -->
+                    <div id="adminPitchVideoPlayer" data-duration="${selectedPitch.videoSeconds || 165}" style="position:relative; width:100%; height:200px; background:linear-gradient(160deg, #102a22 0%, #1c4b3d 58%, #0f172a 100%); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; padding:12px; color:#ffffff; cursor:pointer;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; z-index:2;">
+                            <span style="background:rgba(0,0,0,0.48); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:600;">▶ ${selectedPitch.videoFormat || '9:16 Pitch Video'}</span>
+                            <span id="adminPitchVideoStatus" style="background:rgba(110,231,183,0.18); border:1px solid rgba(110,231,183,0.35); color:#d1fae5; padding:3px 8px; border-radius:999px; font-size:10.5px; font-weight:600;">Ready · ${selectedPitch.videoDuration || '02:45'}</span>
+                        </div>
+                        <button type="button" id="adminPitchPlayBtn" aria-label="Play or pause pitch video" style="position:absolute; top:46%; left:50%; transform:translate(-50%, -50%); width:48px; height:48px; border-radius:50%; border:none; background:rgba(255,255,255,0.92); color:#1c4b3d; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700; box-shadow:0 8px 20px rgba(0,0,0,0.3); cursor:pointer; z-index:3;">▶</button>
+                        <div style="z-index:2;">
+                            <div style="font-size:11px; line-height:1.35; color:#f1f5f9; background:rgba(15,23,42,0.68); padding:6px 9px; border-radius:6px; margin-bottom:8px;">
+                                <strong>${selectedPitch.founder}:</strong> "${selectedPitch.pitchSummary || 'Founder elevator pitch video.'}"
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div style="flex:1; height:4px; background:rgba(255,255,255,0.25); border-radius:999px; overflow:hidden;">
+                                    <div id="adminPitchProgressBar" style="width:0%; height:100%; background:#6ee7b7; transition:width 0.25s linear;"></div>
+                                </div>
+                                <span id="adminPitchTimeLabel" style="font-size:10.5px; font-weight:600; color:#e2e8f0; white-space:nowrap;">0:00 / ${selectedPitch.videoDuration || '02:45'}</span>
+                            </div>
                         </div>
                     </div>
 
@@ -1601,6 +1624,39 @@ export default class extends AbstractView {
                 this.showToast(`${startup} added to moderation queue.`, 'success');
                 this.renderModule();
             });
+        }
+
+        if (this._pitchVideoTimer) {
+            clearInterval(this._pitchVideoTimer);
+            this._pitchVideoTimer = null;
+        }
+        const player = document.getElementById('adminPitchVideoPlayer');
+        const playBtn = document.getElementById('adminPitchPlayBtn');
+        if (player && playBtn) {
+            let playing = false;
+            let elapsed = 0;
+            const totalSecs = parseInt(player.dataset.duration || '165', 10);
+            const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+            const bar = document.getElementById('adminPitchProgressBar');
+            const timeEl = document.getElementById('adminPitchTimeLabel');
+            const statusEl = document.getElementById('adminPitchVideoStatus');
+
+            const togglePlay = () => {
+                playing = !playing;
+                playBtn.textContent = playing ? '⏸' : '▶';
+                if (statusEl) statusEl.textContent = playing ? 'Playing' : `Paused · ${fmt(totalSecs)}`;
+                if (playing) {
+                    this._pitchVideoTimer = setInterval(() => {
+                        elapsed = elapsed + 1 > totalSecs ? 0 : elapsed + 1;
+                        if (bar) bar.style.width = `${Math.min(100, (elapsed / totalSecs) * 100)}%`;
+                        if (timeEl) timeEl.textContent = `${fmt(elapsed)} / ${fmt(totalSecs)}`;
+                    }, 1000);
+                } else if (this._pitchVideoTimer) {
+                    clearInterval(this._pitchVideoTimer);
+                    this._pitchVideoTimer = null;
+                }
+            };
+            player.addEventListener('click', togglePlay);
         }
 
         document.querySelectorAll('.pitch-artifact-btn').forEach(btn => {
