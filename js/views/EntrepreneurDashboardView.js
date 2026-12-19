@@ -1126,14 +1126,10 @@ export default class extends AbstractView {
             <div class="founder-layout founder-dashboard">
                 <div class="founder-mobile-topbar">
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <svg class="logo-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color: var(--brand-secondary);">
-                            <path d="M6 4V20H8V13H11C13.21 13 15 11.21 15 9C15 6.79 13.21 5 11 5H6Z" fill="currentColor"/>
-                            <path d="M14 12L17 15L22 9" stroke="#48c78e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        <div>
-                            <a href="/" style="color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 1rem; display:block; line-height:1.1;">Funding Easy</a>
-                            <div style="font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-weight:700;">Founder OS</div>
-                        </div>
+                        <a href="/" style="display:flex; align-items:center; text-decoration:none;">
+                            <img src="/images/logo-light.png" alt="Funding Easy" style="height:28px; width:auto; display:block;">
+                        </a>
+                        <div style="font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-weight:700;">Founder OS</div>
                     </div>
                     <button type="button" id="founderMobileNavBtn" class="founder-mobile-nav-btn" aria-label="Open navigation" aria-expanded="false" aria-controls="founderSidebar">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
@@ -1143,15 +1139,11 @@ export default class extends AbstractView {
                 
                 <!-- FounderSidebar Component -->
                 <aside class="founder-sidebar" id="founderSidebar">
-                    <div style="padding: 16px 24px; border-bottom: 1px solid var(--border-subtle); display:flex; align-items:center; gap:12px; margin-bottom: 4px;">
-                        <svg class="logo-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Funding Easy logo" style="color: var(--brand-secondary);">
-                            <path d="M6 4V20H8V13H11C13.21 13 15 11.21 15 9C15 6.79 13.21 5 11 5H6Z" fill="currentColor"/>
-                            <path d="M14 12L17 15L22 9" stroke="#48c78e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        <div>
-                            <a href="/" style="color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 1.15rem; display:block;">Funding Easy</a>
-                            <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; font-weight: 700;">Founder OS</div>
-                        </div>
+                    <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin-bottom: 4px;">
+                        <a href="/" style="display:block; text-decoration:none;">
+                            <img src="/images/logo-light.png" alt="Funding Easy" style="height:32px; width:auto; display:block;">
+                        </a>
+                        <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-weight: 700; padding-left:2px;">Founder OS</div>
                     </div>
                     <div style="flex: 1; overflow-y: auto; padding-bottom: 8px;">
                         <div class="nav-section-title">Command</div>

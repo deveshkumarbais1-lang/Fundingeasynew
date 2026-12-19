@@ -255,9 +255,9 @@ export default class extends AbstractView {
             <div class="adm-layout">
                 <div class="adm-sidebar-backdrop" id="admSidebarBackdrop"></div>
                 <aside class="adm-sidebar" id="admSidebar">
-                    <div class="adm-brand" style="display:flex; align-items:center; gap:8px;">
-                        <span style="font-size:1.5rem;">⚙️</span>
-                        <div>Funding Easy<div style="font-size:0.65rem; color:var(--adm-sidebar-text); text-transform:uppercase; letter-spacing:1px; margin-top:2px;">Admin Console</div></div>
+                    <div class="adm-brand" style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;">
+                        <a href="/" style="display:block; text-decoration:none;"><img src="/images/logo-dark.png" alt="Funding Easy" style="height:34px; width:auto; display:block; border-radius:6px;"></a>
+                        <div style="font-size:0.65rem; color:var(--adm-sidebar-text); text-transform:uppercase; letter-spacing:1px; padding-left:2px;">Admin Console</div>
                     </div>
                     
                     <div class="adm-nav-group">

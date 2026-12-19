@@ -631,6 +631,9 @@ export default class InvestorDashboardView extends AbstractView {
                 <!-- DYNAMIC SHELL: LEFT RAIL -->
                 <aside class="inv-left-rail" id="invLeftRail">
                     <div class="sidebar-toggle" id="sidebarToggle" role="button" tabindex="0" aria-label="Toggle sidebar">≡</div>
+                    <div style="padding: 0 2px 12px 2px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 14px;">
+                        <a href="/" style="display:block; text-decoration:none;"><img src="/images/logo-dark.png" alt="Funding Easy" style="height:30px; width:auto; display:block; border-radius:6px;"></a>
+                    </div>
                     <div class="account-identity">
                         <div class="flex justify-between items-start mb-4" style="gap: 12px;">
                             <div>
