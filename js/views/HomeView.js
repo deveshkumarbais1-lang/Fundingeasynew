@@ -19,26 +19,26 @@ export default class extends AbstractView {
             }
 
             .fe-home {
-                --bg-dark: #f7faf8;
-                --bg-surface: #edf3f0;
+                --bg-dark: #f9fbfa;
+                --bg-surface: #f1f6f3;
                 --bg-surface-2: #ffffff;
-                --bg-surface-3: #e3ece7;
-                --text-primary: #111827;
-                --text-secondary: #374151;
+                --bg-surface-3: #e6efe9;
+                --text-primary: #0f172a;
+                --text-secondary: #334155;
                 --text-muted: #52606d;
-                --accent: #2e6b59;
-                --accent-hover: #235345;
-                --accent-soft: rgba(46,107,89,0.10);
-                --accent-glow: rgba(46,107,89,0.18);
-                --border: rgba(17,24,39,0.09);
-                --border-strong: rgba(17,24,39,0.16);
-                --radius: 12px;
-                --radius-sm: 8px;
+                --accent: #1c4b3d;
+                --accent-hover: #153a2f;
+                --accent-soft: rgba(28,75,61,0.08);
+                --accent-glow: rgba(28,75,61,0.14);
+                --border: rgba(15,23,42,0.07);
+                --border-strong: rgba(15,23,42,0.14);
+                --radius: 16px;
+                --radius-sm: 10px;
                 --radius-xs: 6px;
                 --font: 'Inter', system-ui, -apple-system, sans-serif;
-                --shadow-card: 0 8px 28px rgba(17,24,39,0.07);
-                --shadow-glow: 0 6px 22px rgba(46,107,89,0.22);
-                --transition: 200ms ease;
+                --shadow-card: 0 10px 32px -6px rgba(15,23,42,0.06), 0 2px 8px -2px rgba(15,23,42,0.04);
+                --shadow-glow: 0 10px 26px -4px rgba(28,75,61,0.26);
+                --transition: 220ms cubic-bezier(0.16,1,0.3,1);
 
                 font-family: var(--font);
                 background: var(--bg-dark);
@@ -46,18 +46,6 @@ export default class extends AbstractView {
                 line-height: 1.6;
                 overflow-x: hidden;
                 -webkit-font-smoothing: antialiased;
-            }
-
-            .fe-home::before {
-                content: '';
-                position: fixed;
-                inset: 0;
-                background-image:
-                    linear-gradient(rgba(17,24,39,0.025) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(17,24,39,0.025) 1px, transparent 1px);
-                background-size: 60px 60px;
-                pointer-events: none;
-                z-index: 0;
             }
 
             .fe-home section, .fe-home footer {
@@ -174,13 +162,13 @@ export default class extends AbstractView {
 
             .fe-hero-portrait-wrap {
                 position: relative;
-                border-radius: 20px;
+                border-radius: 24px;
                 overflow: hidden;
-                background: linear-gradient(145deg, #e8f1ec 0%, #dcebe3 100%);
-                border: 1px solid rgba(46,107,89,0.14);
-                box-shadow: 0 18px 44px rgba(17,24,39,0.10);
-                aspect-ratio: 4 / 4.1;
-                max-height: 460px;
+                background: linear-gradient(145deg, #eaf2ee 0%, #dceae3 100%);
+                border: 1px solid rgba(15,23,42,0.07);
+                box-shadow: 0 24px 60px -14px rgba(19,53,43,0.16), 0 4px 16px -4px rgba(15,23,42,0.06);
+                aspect-ratio: 4 / 4.05;
+                max-height: 465px;
                 width: 100%;
             }
 
@@ -194,17 +182,18 @@ export default class extends AbstractView {
 
             .fe-hero-float-badge {
                 position: absolute;
-                right: 18px;
-                bottom: 18px;
-                background: rgba(255,255,255,0.96);
-                backdrop-filter: blur(10px);
-                border: 1px solid rgba(17,24,39,0.08);
-                border-radius: 12px;
-                padding: 12px 16px;
+                right: 20px;
+                bottom: 20px;
+                background: rgba(255,255,255,0.92);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border: 1px solid rgba(255,255,255,0.8);
+                border-radius: 14px;
+                padding: 12px 18px;
                 display: flex;
                 align-items: center;
                 gap: 12px;
-                box-shadow: 0 10px 28px rgba(17,24,39,0.12);
+                box-shadow: 0 12px 32px -6px rgba(15,23,42,0.14);
             }
 
             .fe-hero-float-icon {
@@ -236,12 +225,12 @@ export default class extends AbstractView {
 
             .fe-value-bar {
                 background: #ffffff;
-                border: 1px solid var(--border);
-                border-radius: 16px;
-                box-shadow: 0 14px 36px rgba(17,24,39,0.08);
+                border: 1px solid rgba(15,23,42,0.07);
+                border-radius: 18px;
+                box-shadow: 0 16px 40px -10px rgba(15,23,42,0.08);
                 display: grid;
                 grid-template-columns: repeat(4, 1fr);
-                padding: 22px 12px;
+                padding: 20px 10px;
             }
 
             .fe-value-item {
@@ -293,34 +282,34 @@ export default class extends AbstractView {
             }
 
             .fe-bif-card {
-                border-radius: 18px;
-                padding: 32px 0 0 32px;
+                border-radius: 20px;
+                padding: 34px 0 0 34px;
                 display: grid;
                 grid-template-columns: 1.15fr 0.85fr;
                 align-items: end;
                 gap: 12px;
                 overflow: hidden;
-                border: 1px solid var(--border);
+                border: 1px solid rgba(15,23,42,0.07);
                 box-shadow: var(--shadow-card);
-                min-height: 290px;
+                min-height: 296px;
                 transition: transform var(--transition), box-shadow var(--transition);
             }
 
             .fe-bif-card:hover {
-                transform: translateY(-3px);
-                box-shadow: 0 16px 38px rgba(17,24,39,0.10);
+                transform: translateY(-4px);
+                box-shadow: 0 20px 44px -10px rgba(15,23,42,0.11);
             }
 
             .fe-bif-card.entrepreneur {
-                background: linear-gradient(135deg, #edf2fb 0%, #e4ecf9 100%);
+                background: linear-gradient(135deg, #f1f5f9 0%, #e5ecf4 100%);
             }
 
             .fe-bif-card.investor {
-                background: linear-gradient(135deg, #e7f4ed 0%, #ddf0e6 100%);
+                background: linear-gradient(135deg, #eef6f1 0%, #e1efe7 100%);
             }
 
             .fe-bif-content {
-                padding-bottom: 32px;
+                padding-bottom: 34px;
                 display: flex;
                 flex-direction: column;
                 align-items: flex-start;
@@ -332,18 +321,19 @@ export default class extends AbstractView {
                 display: inline-block;
                 font-size: 0.72rem;
                 font-weight: 700;
-                padding: 5px 12px;
+                letter-spacing: 0.02em;
+                padding: 5px 13px;
                 border-radius: 999px;
                 margin-bottom: 14px;
             }
 
             .fe-bif-card.entrepreneur .fe-bif-pill {
-                background: rgba(29, 78, 216, 0.10);
-                color: #1e40af;
+                background: rgba(15,23,42,0.07);
+                color: #1e293b;
             }
 
             .fe-bif-card.investor .fe-bif-pill {
-                background: rgba(46, 107, 89, 0.14);
+                background: rgba(28,75,61,0.10);
                 color: #1c4b3d;
             }
 
@@ -1046,7 +1036,7 @@ export default class extends AbstractView {
                                 <span class="fe-bif-pill">For Entrepreneurs</span>
                                 <h2 class="fe-bif-title">Raise Capital with Confidence</h2>
                                 <p class="fe-bif-desc">Upload your 9:16 founder pitch, connect with mandate-fit investors, and accelerate your business growth.</p>
-                                <a href="/signup?role=founder" class="fe-btn fe-btn-primary" style="background:#1e40af;border-color:#1e40af;" data-link>Explore Opportunities &rarr;</a>
+                                <a href="/signup?role=founder" class="fe-btn fe-btn-primary" style="background:#0f172a;border-color:#0f172a;" data-link>Explore Opportunities &rarr;</a>
                             </div>
                             <div class="fe-bif-media">
                                 <img src="/images/card-entrepreneur.jpg" alt="Entrepreneur raising capital" class="fe-bif-img">
