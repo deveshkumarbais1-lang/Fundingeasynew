@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import Footer from '../components/Footer.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -55,6 +56,7 @@ export default class extends AbstractView {
                     <a href="/signup" data-link style="display: inline-block; padding: 14px 32px; background: #2e6b59; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 1rem;">Get Started Today</a>
                 </div>
             </main>
+            ${Footer()}
         `;
     }
 }

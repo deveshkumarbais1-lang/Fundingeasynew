@@ -1,5 +1,7 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import Footer from '../components/Footer.js';
+import { apiRequest } from '../utils/api.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -953,10 +955,13 @@ export default class extends AbstractView {
                 .fe-footer-bottom { flex-direction: column; text-align: center; }
             }
 
+            .fe-home section[id] {
+                scroll-margin-top: 84px;
+            }
             .fe-reveal {
-                opacity: 0;
-                transform: translateY(20px);
-                transition: opacity 0.55s cubic-bezier(0.16,1,0.3,1), transform 0.55s cubic-bezier(0.16,1,0.3,1);
+                opacity: 1;
+                transform: translateY(0);
+                transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
             }
             .fe-reveal.fe-visible { opacity: 1; transform: translateY(0); }
             </style>
@@ -1251,58 +1256,17 @@ export default class extends AbstractView {
                     <div class="fe-newsletter fe-reveal">
                         <div class="fe-newsletter-title">Monthly Private-Market Brief</div>
                         <div class="fe-newsletter-desc">Active investor themes and fundraising notes—no spam.</div>
-                        <form class="fe-newsletter-form" id="homeNewsletterForm">
+                        <form class="fe-newsletter-form" id="homeNewsletterForm" novalidate>
                             <input type="email" id="homeNewsletterEmail" class="fe-newsletter-input" placeholder="Work email address" required aria-label="Email address">
                             <button type="submit" id="homeNewsletterBtn" class="fe-newsletter-btn">Subscribe</button>
                         </form>
+                        <div id="homeNewsletterMsg" style="margin-top: 10px; font-size: 0.85rem; min-height: 20px;" role="status" aria-live="polite"></div>
                     </div>
                 </div>
             </section>
 
             <!-- SECTION 8: FOOTER -->
-            <footer class="fe-footer">
-                <div class="fe-container">
-                    <div class="fe-footer-grid">
-                        <div class="fe-footer-brand">
-                            <div style="margin-bottom:14px;">
-                                <img src="/images/logo-dark.png" alt="Funding Easy" style="height:40px;width:auto;display:block;border-radius:8px;">
-                            </div>
-                            <p>Private, KYC-verified capital matching for founders and mandate-fit investors.</p>
-                            <p>Funding Easy Technologies Pvt Ltd · support@fundingeasy.in</p>
-                        </div>
-                        <div>
-                            <div class="fe-footer-heading">Platform</div>
-                            <ul class="fe-footer-links">
-                                <li><a href="#how-it-works">How It Works</a></li>
-                                <li><a href="#security">Security</a></li>
-                                <li><a href="#pricing">Pricing</a></li>
-                                <li><a href="/login" data-link>Sign In</a></li>
-                            </ul>
-                        </div>
-                        <div>
-                            <div class="fe-footer-heading">Company</div>
-                            <ul class="fe-footer-links">
-                                <li><a href="/about" data-link>About</a></li>
-                                <li><a href="/faq" data-link>FAQ</a></li>
-                                <li><a href="/contact" data-link>Contact Support</a></li>
-                            </ul>
-                        </div>
-                        <div>
-                            <div class="fe-footer-heading">Legal</div>
-                            <ul class="fe-footer-links">
-                                <li><a href="/privacy" data-link>Privacy Policy</a></li>
-                                <li><a href="/terms" data-link>Terms of Service</a></li>
-                                <li><a href="/security" data-link>Security Overview</a></li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="fe-footer-bottom">
-                        <div>&copy; 2026 Funding Easy Technologies Pvt Ltd. All rights reserved.</div>
-                        <div>Private by default · Double opt-in introductions</div>
-                    </div>
-                </div>
-            </footer>
+            ${Footer()}
 
             </div>
         `;
@@ -1341,14 +1305,41 @@ export default class extends AbstractView {
         const newsletterForm = document.getElementById('homeNewsletterForm');
         const newsletterBtn = document.getElementById('homeNewsletterBtn');
         const newsletterEmail = document.getElementById('homeNewsletterEmail');
+        const newsletterMsg = document.getElementById('homeNewsletterMsg');
         if (newsletterForm && newsletterBtn) {
-            newsletterForm.addEventListener('submit', (e) => {
+            newsletterForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                if (newsletterEmail && !newsletterEmail.value.trim()) return;
-                newsletterBtn.textContent = 'Subscribed ✓';
-                newsletterBtn.style.background = '#2e5e50';
+                const emailVal = newsletterEmail ? newsletterEmail.value.trim().toLowerCase() : '';
+                if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(emailVal)) {
+                    if (newsletterMsg) {
+                        newsletterMsg.textContent = 'Please enter a valid work email address (e.g. name@company.com).';
+                        newsletterMsg.style.color = '#b91c1c';
+                    }
+                    return;
+                }
                 newsletterBtn.disabled = true;
-                if (newsletterEmail) newsletterEmail.value = '';
+                newsletterBtn.textContent = 'Subscribing...';
+                if (newsletterMsg) newsletterMsg.textContent = '';
+                const res = await apiRequest('/api/newsletter', {
+                    method: 'POST',
+                    body: JSON.stringify({ email: emailVal })
+                });
+                if (res && res.ok) {
+                    newsletterBtn.textContent = 'Subscribed ✓';
+                    newsletterBtn.style.background = '#2e5e50';
+                    if (newsletterEmail) newsletterEmail.value = '';
+                    if (newsletterMsg) {
+                        newsletterMsg.textContent = 'Subscribed to the Monthly Private-Market Brief.';
+                        newsletterMsg.style.color = '#15803d';
+                    }
+                } else {
+                    newsletterBtn.disabled = false;
+                    newsletterBtn.textContent = 'Subscribe';
+                    if (newsletterMsg) {
+                        newsletterMsg.textContent = (res && res.data && res.data.error) || 'Unable to subscribe right now. Please try again.';
+                        newsletterMsg.style.color = '#b91c1c';
+                    }
+                }
             });
         }
     }

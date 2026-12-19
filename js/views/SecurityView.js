@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import Footer from '../components/Footer.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -55,6 +56,7 @@ export default class extends AbstractView {
                     </div>
                 </div>
             </main>
+            ${Footer()}
         `;
     }
 }

@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import Footer from '../components/Footer.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -286,7 +287,7 @@ export default class extends AbstractView {
                         </ul>
                         <p>We may ask you for information to verify your identity before we act on your request. We will respond within a reasonable timeframe, typically within 30 days, subject to applicable law.</p>
                         <p>Some rights may be limited (for example, where fulfilling your request would reveal another person’s data or conflict with legal obligations, including financial crime prevention and record-keeping requirements).</p>
-                        <p>To exercise your rights, contact us at <a href="mailto:privacy@fundingeasy.in" style="color: #2D5446;">privacy@fundingeasy.in</a> from your registered email address and describe the nature of your request.</p>
+                        <p>To exercise your rights, contact us at <a href="mailto:support@fundingeasy.in" style="color: #2D5446;">support@fundingeasy.in</a> from your registered email address and describe the nature of your request.</p>
 
                         <h2 id="international" style="font-size: 1.5rem; margin-top: 32px; scroll-margin-top: 100px;">12. International data transfers</h2>
                         <p>We may store and process your data in cloud infrastructure located in countries other than your own. Where we transfer personal data internationally, we take appropriate measures to protect it, such as:</p>
@@ -304,13 +305,13 @@ export default class extends AbstractView {
 
                         <h2 id="changes" style="font-size: 1.5rem; margin-top: 32px; scroll-margin-top: 100px;">15. Changes to this Privacy Policy</h2>
                         <p>We may update this Privacy Policy from time to time. If we make material changes, we will provide notice through the Services or by other appropriate means (for example, email).</p>
-                        <p>The latest version of this Privacy Policy will always be available at <a href="https://fundingeasy.in/privacy" style="color: #2D5446; text-decoration: underline;">https://fundingeasy.in/privacy</a>.</p>
+                        <p>The latest version of this Privacy Policy will always be available at <a href="https://www.fundingeasy.in/privacy" style="color: #2D5446; text-decoration: underline;">https://www.fundingeasy.in/privacy</a>.</p>
 
                         <h2 id="contact" style="font-size: 1.5rem; margin-top: 32px; scroll-margin-top: 100px;">16. Contact us</h2>
                         <p>For privacy-related inquiries, data subject requests, or complaints, please contact:</p>
                         <ul>
-                            <li><span style="font-weight: 600;">Privacy and data protection:</span> privacy@fundingeasy.in</li>
-                            <li><span style="font-weight: 600;">General support:</span> support@fundingeasy.in</li>
+                            <li><span style="font-weight: 600;">General Support &amp; Privacy Desk:</span> <a href="mailto:support@fundingeasy.in" style="color: #2D5446;">support@fundingeasy.in</a></li>
+                            <li><span style="font-weight: 600;">Grievance Officer:</span> See our <a href="/grievance-redressal" data-link style="color: #2D5446; text-decoration: underline;">Grievance Redressal Policy</a></li>
                         </ul>
                         <p>We will do our best to work with you to resolve any questions or concerns about your privacy.</p>
 
@@ -320,6 +321,7 @@ export default class extends AbstractView {
                     </div>
                 </div>
             </div>
+            ${Footer()}
         `;
     }
 

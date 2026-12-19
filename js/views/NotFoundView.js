@@ -1,6 +1,6 @@
 export default class NotFoundView {
     constructor() {
-        document.title = "FundingEasy | Page Not Found";
+        document.title = "Funding Easy | Page Not Found";
     }
 
     async getHtml() {
@@ -15,7 +15,7 @@ export default class NotFoundView {
                     <a href="/" data-link class="btn btn-primary">Go to Homepage</a>
                     <a href="/signup?role=founder" data-link class="btn btn-secondary">For Founders</a>
                     <a href="/signup?role=investor" data-link class="btn btn-secondary">For Investors</a>
-                    <a href="/contact" data-link class="btn btn-secondary" style="border: none; text-decoration: underline;">Contact FundingEasy</a>
+                    <a href="/contact" data-link class="btn btn-secondary" style="border: none; text-decoration: underline;">Contact Funding Easy</a>
                 </div>
             </div>
         `;

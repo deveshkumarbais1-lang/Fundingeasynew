@@ -1,6 +1,7 @@
 const { sendJson } = require('./_lib/crypto');
 const healthHandler = require('./_routes/health');
 const contactHandler = require('./_routes/contact');
+const newsletterHandler = require('./_routes/newsletter');
 const loginHandler = require('./_routes/auth/login');
 const signupHandler = require('./_routes/auth/signup');
 const logoutHandler = require('./_routes/auth/logout');
@@ -18,6 +19,7 @@ const docByIdHandler = require('./_routes/documents/id');
 const EXACT_ROUTES = {
     '/api/health': healthHandler,
     '/api/contact': contactHandler,
+    '/api/newsletter': newsletterHandler,
     '/api/reports': reportsHandler,
     '/api/auth/login': loginHandler,
     '/api/auth/signup': signupHandler,

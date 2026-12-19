@@ -18,6 +18,10 @@ import AboutView from './views/AboutView.js';
 import FAQView from './views/FAQView.js';
 import SecurityView from './views/SecurityView.js';
 import ContactView from './views/ContactView.js';
+import PricingView from './views/PricingView.js';
+import RefundPolicyView from './views/RefundPolicyView.js';
+import RiskDisclosureView from './views/RiskDisclosureView.js';
+import GrievanceRedressalView from './views/GrievanceRedressalView.js';
 import { apiRequest, clearLocalAuthStorage } from './utils/api.js';
 
 const DEMO_ACCOUNT_EMAILS = new Set([
@@ -45,7 +49,30 @@ const routes = {
     '/about': AboutView,
     '/faq': FAQView,
     '/security': SecurityView,
-    '/contact': ContactView
+    '/contact': ContactView,
+    '/pricing': PricingView,
+    '/refund-policy': RefundPolicyView,
+    '/risk-disclosure': RiskDisclosureView,
+    '/grievance-redressal': GrievanceRedressalView
+};
+
+const ROUTE_DESCRIPTIONS = {
+    '/': 'Private, KYC-verified capital matching connecting Indian founders and mandate-fit investors through 9:16 video pitches and permission-gated diligence.',
+    '/pricing': 'Transparent, outcome-aligned pricing for founders and controlled diligence workspace access for verified investors on Funding Easy.',
+    '/how-it-works': 'Four steps from KYC verification and 9:16 video pitch upload to double opt-in investor introductions and diligence.',
+    '/security': 'How Funding Easy protects founder pitch materials, KYC credentials, and Virtual Data Rooms with permission-gated access.',
+    '/faq': 'Answers to common questions on KYC verification, founder pitch visibility, investor mandates, and success-aligned fees.',
+    '/about': 'Learn how Funding Easy connects verified startups and institutional investors across India.',
+    '/contact': 'Contact Funding Easy support, compliance, or partnership teams.',
+    '/success': 'Verified fundraising outcomes and perspectives from founders and investors using Funding Easy.',
+    '/privacy': 'Funding Easy Privacy Policy covering KYC records, data retention, and user rights.',
+    '/terms': 'Funding Easy Terms of Service for founders and institutional or accredited investors.',
+    '/refund-policy': 'Funding Easy Refund and Cancellation Policy for workspace subscriptions and success-aligned fees.',
+    '/risk-disclosure': 'Private-market investment risk disclosure and non-SEBI investment advisory notice.',
+    '/grievance-redressal': 'Funding Easy Grievance Redressal Officer contact details, acknowledgment SLA, and escalation process.',
+    '/login': 'Sign in to your Funding Easy Founder, Investor, or Admin workspace.',
+    '/signup': 'Create your verified Founder or Investor account on Funding Easy.',
+    '/forgot-password': 'Reset your Funding Easy account password securely.'
 };
 
 class App {
@@ -319,6 +346,7 @@ class App {
 
         // Initialize view
         const view = new ViewClass();
+        this.updateSeoMeta(path);
         
         // If there's an existing view, clean up
         if (this.currentView && this.currentView.cleanup) {
@@ -338,6 +366,25 @@ class App {
                 console.error('Error during view.init:', e);
             }
         }
+    }
+
+    updateSeoMeta(path) {
+        const cleanPath = path === '/' ? '/' : path.replace(/\/+$/, '');
+        const canonicalUrl = `https://www.fundingeasy.in${cleanPath}`;
+        const desc = ROUTE_DESCRIPTIONS[cleanPath] || 'Funding Easy is a private, trust-first, KYC-verified fundraising matchmaking platform connecting entrepreneurs and investors.';
+        const title = document.title || 'Funding Easy — Verified Private Capital Matching';
+
+        const setMeta = (selector, attr, val) => {
+            const el = document.querySelector(selector);
+            if (el) el.setAttribute(attr, val);
+        };
+        setMeta('link[rel="canonical"]', 'href', canonicalUrl);
+        setMeta('meta[name="description"]', 'content', desc);
+        setMeta('meta[property="og:title"]', 'content', title);
+        setMeta('meta[property="og:description"]', 'content', desc);
+        setMeta('meta[property="og:url"]', 'content', canonicalUrl);
+        setMeta('meta[name="twitter:title"]', 'content', title);
+        setMeta('meta[name="twitter:description"]', 'content', desc);
     }
 }
 

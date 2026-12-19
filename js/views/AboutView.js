@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import Footer from '../components/Footer.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -35,24 +36,25 @@ export default class extends AbstractView {
                 </div>
 
                 <div style="text-align: center; margin-bottom: 48px;">
-                    <h2 style="font-size: 2rem; font-weight: 600; color: #111827; margin-bottom: 24px;">By the Numbers</h2>
+                    <h2 style="font-size: 2rem; font-weight: 600; color: #111827; margin-bottom: 24px;">Platform Standards</h2>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; background: #ffffff; border: 1px solid rgba(17,24,39,0.09); border-radius: 12px; padding: 40px; box-shadow: 0 4px 18px rgba(17,24,39,0.04);">
                         <div>
-                            <div style="font-size: 2.3rem; font-weight: 700; color: #2e6b59; margin-bottom: 8px;">$2.4B+</div>
-                            <div style="font-size: 0.85rem; color: #52606d; text-transform: uppercase; letter-spacing: 0.05em;">Capital Deployed</div>
+                            <div style="font-size: 2.3rem; font-weight: 700; color: #2e6b59; margin-bottom: 8px;">100%</div>
+                            <div style="font-size: 0.85rem; color: #52606d; text-transform: uppercase; letter-spacing: 0.05em;">KYC-Verified Participants</div>
                         </div>
                         <div>
-                            <div style="font-size: 2.3rem; font-weight: 700; color: #2e6b59; margin-bottom: 8px;">4,500+</div>
-                            <div style="font-size: 0.85rem; color: #52606d; text-transform: uppercase; letter-spacing: 0.05em;">Verified Investors</div>
+                            <div style="font-size: 2.3rem; font-weight: 700; color: #2e6b59; margin-bottom: 8px;">24–48h</div>
+                            <div style="font-size: 0.85rem; color: #52606d; text-transform: uppercase; letter-spacing: 0.05em;">Avg. KYC Review</div>
                         </div>
                         <div>
-                            <div style="font-size: 2.3rem; font-weight: 700; color: #2e6b59; margin-bottom: 8px;">12,000+</div>
-                            <div style="font-size: 0.85rem; color: #52606d; text-transform: uppercase; letter-spacing: 0.05em;">Curated Startups</div>
+                            <div style="font-size: 2.3rem; font-weight: 700; color: #2e6b59; margin-bottom: 8px;">1:1</div>
+                            <div style="font-size: 0.85rem; color: #52606d; text-transform: uppercase; letter-spacing: 0.05em;">Mediated Introductions</div>
                         </div>
                     </div>
                 </div>
                 
             </main>
+            ${Footer()}
         `;
     }
 }

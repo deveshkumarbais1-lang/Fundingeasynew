@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import Footer from '../components/Footer.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -36,7 +37,7 @@ export default class extends AbstractView {
                             <div style="color: #2e6b59; font-size: 1.5rem; margin-bottom: 14px;">"</div>
                             <p style="font-size: 1.05rem; color: #111827; line-height: 1.6; font-style: italic; margin-bottom: 22px;">"As an institutional LP, sifting through hundreds of unqualified pitch decks was a massive drain on our resources. Funding Easy's verification and programmatic matching ensures we only look at highly curated, de-risked deal flow."</p>
                             <div>
-                                <div style="font-weight: 600; color: #111827;">Michael Chang</div>
+                                <div style="font-weight: 600; color: #111827;">Sarah Lim</div>
                                 <div style="font-size: 0.85rem; color: #52606d;">Partner, Horizon Ventures</div>
                             </div>
                         </div>
@@ -49,6 +50,7 @@ export default class extends AbstractView {
                     <a href="/signup" data-link style="display: inline-block; padding: 14px 32px; background: #2e6b59; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 1rem;">Apply Now</a>
                 </div>
             </main>
+            ${Footer()}
         `;
     }
 }

@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import Footer from '../components/Footer.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -39,7 +40,7 @@ export default class extends AbstractView {
                     <!-- FAQ 4 -->
                     <div style="background: #ffffff; border: 1px solid rgba(17,24,39,0.09); border-radius: 12px; padding: 32px; box-shadow: 0 4px 16px rgba(17,24,39,0.04);">
                         <h3 style="font-size: 1.2rem; font-weight: 600; color: #111827; margin-bottom: 14px;">What are the fees associated with Funding Easy?</h3>
-                        <p style="font-size: 0.95rem; color: #374151; line-height: 1.6;">Founders pay zero upfront fees to be listed. We operate on a success-fee model upon successful fundraise. Institutional investors pay a SaaS subscription for platform access and deal-flow syndication. <a href="/#pricing" data-link style="color: #2e6b59; text-decoration: underline; font-weight: 600;">View Pricing</a></p>
+                        <p style="font-size: 0.95rem; color: #374151; line-height: 1.6;">Founders pay zero upfront fees to be listed. We operate on a success-fee model strictly upon closed capital. Verified investors receive complimentary initial mandate evaluation, with Controlled Diligence Workspace tiers for active multi-seat deal rooms. <a href="/pricing" data-link style="color: #2e6b59; text-decoration: underline; font-weight: 600;">View Pricing</a></p>
                     </div>
                 </div>
                 
@@ -49,6 +50,7 @@ export default class extends AbstractView {
                     <a href="/contact" data-link style="display: inline-block; padding: 12px 24px; background: #2e6b59; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem;">Contact Support</a>
                 </div>
             </main>
+            ${Footer()}
         `;
     }
 }

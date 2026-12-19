@@ -1,5 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
+import Footer from '../components/Footer.js';
 import { apiRequest } from '../utils/api.js';
 
 export default class extends AbstractView {
@@ -289,9 +290,9 @@ export default class extends AbstractView {
                                 <svg class="method-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                                 <div class="method-content">
                                     <h3>Email Support</h3>
-                                    <p style="margin-bottom: 8px;">General: <a href="mailto:hello@fundingeasy.in">hello@fundingeasy.in</a></p>
-                                    <p style="margin-bottom: 8px;">Compliance: <a href="mailto:kyc@fundingeasy.in">kyc@fundingeasy.in</a></p>
-                                    <p>Institutional: <a href="mailto:partners@fundingeasy.in">partners@fundingeasy.in</a></p>
+                                    <p style="margin-bottom: 8px;">Primary Support &amp; Inquiries: <a href="mailto:support@fundingeasy.in">support@fundingeasy.in</a></p>
+                                    <p style="margin-bottom: 8px;">KYC &amp; Compliance: <a href="mailto:support@fundingeasy.in?subject=KYC%20Verification%20Support">support@fundingeasy.in</a></p>
+                                    <p>Institutional &amp; Grievance Desk: <a href="/grievance-redressal" data-link>Grievance Redressal</a></p>
                                 </div>
                             </div>
                             
@@ -371,6 +372,7 @@ export default class extends AbstractView {
                     </div>
                 </main>
             </div>
+            ${Footer()}
         `;
     }
 

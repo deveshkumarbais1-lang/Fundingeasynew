@@ -38,18 +38,18 @@ export default class extends AbstractView {
                         </div>
                     </div>
                     
-                    <h2 style="font-size: 2rem; margin-bottom: 8px; text-align: center; color: var(--text-primary); font-weight: 500;">Create your account</h2>
+                    <h1 style="font-size: 2rem; margin-bottom: 8px; text-align: center; color: var(--text-primary); font-weight: 500;">Create your account</h1>
                     <p style="text-align: center; color: var(--text-secondary); margin-bottom: 40px;">Join the verified private-market matching infrastructure.</p>
                     
-                    <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px;">
-                        <div class="role-card active" data-role="entrepreneur" style="padding: 24px; border: 1px solid var(--accent-primary); border-radius: var(--radius-sm); cursor: pointer; background: rgba(46, 107, 89, 0.08);">
-                            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Apply as Founder</h3>
-                            <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5;">For venture-backable companies raising private capital.</p>
-                        </div>
-                        <div class="role-card" data-role="investor" style="padding: 24px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; background: #f7faf8;">
-                            <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Apply as Investor</h3>
-                            <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5;">For accredited and institutional investors.</p>
-                        </div>
+                    <div class="signup-two-col" role="tablist" aria-label="Account Role" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px;">
+                        <button type="button" role="tab" aria-selected="true" class="role-card active" data-role="entrepreneur" style="text-align: left; padding: 24px; border: 1px solid var(--accent-primary); border-radius: var(--radius-sm); cursor: pointer; background: rgba(46, 107, 89, 0.08);">
+                            <span style="display:block; font-size: 1.125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Apply as Founder</span>
+                            <span style="display:block; font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5; font-weight: 400;">For venture-backable companies raising private capital.</span>
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" class="role-card" data-role="investor" style="text-align: left; padding: 24px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; background: #f7faf8;">
+                            <span style="display:block; font-size: 1.125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Apply as Investor</span>
+                            <span style="display:block; font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5; font-weight: 400;">For accredited and institutional investors.</span>
+                        </button>
                     </div>
 
                     <form id="signupForm" style="text-align: left;">
@@ -91,7 +91,10 @@ export default class extends AbstractView {
 
                         <div style="margin-bottom: 32px;">
                             <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Password</label>
-                            <input id="passwordInput" type="password" name="password" autocomplete="new-password" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); outline: none;" required>
+                            <div style="position: relative;">
+                                <input id="passwordInput" type="password" name="password" autocomplete="new-password" style="width: 100%; padding: 12px 68px 12px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); outline: none;" required>
+                                <button type="button" id="toggleSignupPasswordBtn" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #1c4b3d; font-size: 0.8rem; font-weight: 600; cursor: pointer; padding: 4px 6px;">Show</button>
+                            </div>
                             
                             <!-- Password Strength Indicator -->
                             <div id="password-strength-container" style="display: none;">
@@ -214,7 +217,14 @@ export default class extends AbstractView {
                             </div>
                         </div>
 
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 32px;">
+                        <div style="margin-top: 24px; padding: 14px 16px; background: #f8faf9; border: 1px solid rgba(17,24,39,0.09); border-radius: 8px;">
+                            <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+                                <input type="checkbox" id="termsConsentCheckbox" required style="margin-top: 3px; accent-color: #1c4b3d; width: 16px; height: 16px; flex-shrink: 0;">
+                                <span>I agree to the <a href="/terms" data-link style="color: #1c4b3d; font-weight: 600; text-decoration: underline;">Terms of Service</a>, <a href="/privacy" data-link style="color: #1c4b3d; font-weight: 600; text-decoration: underline;">Privacy Policy</a>, and <a href="/risk-disclosure" data-link style="color: #1c4b3d; font-weight: 600; text-decoration: underline;">Risk Disclosure</a>.</span>
+                            </label>
+                        </div>
+
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 24px; flex-wrap: wrap; gap: 12px;">
                             <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
                                 <span style="color: var(--accent-gold);">●</span> KYC required on next step
                             </div>
@@ -274,8 +284,10 @@ export default class extends AbstractView {
             const complexityValid = complexityCount >= 3 || isPassphrase;
 
             const isPasswordValid = lengthValid && complexityValid;
+            const termsCheckbox = document.getElementById('termsConsentCheckbox');
+            const isTermsAccepted = !termsCheckbox || termsCheckbox.checked;
 
-            submitBtn.disabled = !(isNameEntered && isPhoneEntered && isValidEmail && isCompanyValid && isLegalEntityValid && isPasswordValid);
+            submitBtn.disabled = !(isNameEntered && isPhoneEntered && isValidEmail && isCompanyValid && isLegalEntityValid && isPasswordValid && isTermsAccepted);
         };
 
         roleCards.forEach(card => {
@@ -324,6 +336,19 @@ export default class extends AbstractView {
         [nameInput, phoneInput, emailInput, companyInput, legalEntityInput].filter(Boolean).forEach(input => {
             input.addEventListener('input', validateSignupForm);
         });
+        const termsConsentCheckbox = document.getElementById('termsConsentCheckbox');
+        if (termsConsentCheckbox) {
+            termsConsentCheckbox.addEventListener('change', validateSignupForm);
+        }
+        const toggleSignupPwdBtn = document.getElementById('toggleSignupPasswordBtn');
+        if (toggleSignupPwdBtn && passwordInput) {
+            toggleSignupPwdBtn.addEventListener('click', () => {
+                const isHidden = passwordInput.type === 'password';
+                passwordInput.type = isHidden ? 'text' : 'password';
+                toggleSignupPwdBtn.textContent = isHidden ? 'Hide' : 'Show';
+                toggleSignupPwdBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+            });
+        }
 
         passwordInput.addEventListener('input', () => {
             const pwd = passwordInput.value;
