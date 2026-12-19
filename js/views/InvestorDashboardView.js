@@ -2843,9 +2843,9 @@ export default class InvestorDashboardView extends AbstractView {
         const needsReview = watchlistDeals.filter(d => d.needsReview).length;
         const promoted = watchlistDeals.filter(d => d.promoted).length;
         return `
-            <div class="flex items-center justify-between mb-4" style="padding: 8px 0;">
-                <h3 class="font-semibold" style="font-size: 1.1rem; color: var(--inv-text-primary);">Watchlist Decision Queue</h3>
-                <div class="flex gap-2 text-sm">
+            <div class="flex items-center justify-between mb-4" style="padding: 8px 0; flex-wrap: wrap; gap: 10px;">
+                <h3 class="font-semibold" style="font-size: 1.05rem; color: var(--inv-text-primary); margin: 0;">Watchlist Decision Queue</h3>
+                <div class="flex gap-2 text-sm" style="flex-wrap: wrap;">
                     <span class="badge" style="background: var(--brand-secondary-soft); color: var(--inv-text-primary); padding: 4px 8px; border-radius: 6px;">On watchlist: ${onWatchlist}</span>
                     <span class="badge" style="background: var(--brand-primary-soft); color: var(--inv-text-primary); padding: 4px 8px; border-radius: 6px;">Updated today: ${updatedToday}</span>
                     <span class="badge" style="background: var(--warning-soft); color: var(--inv-warning); padding: 4px 8px; border-radius: 6px;">Needs review: ${needsReview}</span>
@@ -2869,7 +2869,8 @@ export default class InvestorDashboardView extends AbstractView {
             `;
         }).join('');
         return `
-            <table class="w-full" style="border-collapse: collapse; font-size: 0.85rem;">
+            <div style="overflow-x: auto;">
+                <table class="w-full" style="border-collapse: collapse; font-size: 0.85rem;">
                 <thead>
                     <tr class="border-b border-divider" style="background: var(--inv-surface-2);">
                         <th class="p-2 text-left" style="color: var(--inv-text-secondary);">Startup</th>
@@ -2882,6 +2883,7 @@ export default class InvestorDashboardView extends AbstractView {
                     ${rows || `<tr><td colspan="4" class="p-4 text-center text-muted">No watchlist items.</td></tr>`}
                 </tbody>
             </table>
+            </div>
         `;
     }
 
