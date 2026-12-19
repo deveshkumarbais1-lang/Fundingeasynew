@@ -136,14 +136,19 @@ export default class extends AbstractView {
                 
                 .adm-layout { display: flex; width: 100%; height: 100vh; background: var(--adm-bg); font-family: 'Inter', sans-serif; color: var(--adm-text); overflow: hidden; }
                 
-                /* Sidebar */
-                .adm-sidebar { width: 260px; background: var(--adm-sidebar); display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; }
-                .adm-brand { padding: 24px; color: #111827; font-weight: 700; font-size: 1.25rem; border-bottom: 1px solid rgba(17, 24, 39, 0.08); letter-spacing: -0.5px; }
-                .adm-nav-group { margin-top: 24px; padding: 0 12px; }
-                .adm-nav-title { font-size: 0.75rem; text-transform: uppercase; color: #52606d; font-weight: 600; padding: 0 12px 8px 12px; letter-spacing: 1px; }
-                .adm-nav-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 10px 9px; color: var(--adm-sidebar-text); text-decoration: none; border-radius: 6px; margin-bottom: 4px; font-size: 0.875rem; font-weight: 500; transition: all 0.2s; cursor: pointer; border-left: 3px solid transparent; }
-                .adm-nav-item:hover { background: var(--adm-sidebar-hover); color: var(--adm-sidebar-active); }
-                .adm-nav-item.active { background: var(--brand-primary-soft); color: var(--brand-primary); border-left-color: var(--brand-primary); }
+                /* Sidebar (Deep Forest Emerald platform brand theme) */
+                .adm-sidebar { width: 256px; background: linear-gradient(180deg, #1c4b3d 0%, #14372d 100%); color: #ffffff; display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.10); }
+                .adm-brand { padding: 20px 22px; color: #ffffff; font-weight: 700; font-size: 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.12); letter-spacing: -0.4px; }
+                .adm-brand div { color: #a7f3d0 !important; }
+                .adm-nav-group { margin-top: 20px; padding: 0 12px; }
+                .adm-nav-title { font-size: 0.68rem; text-transform: uppercase; color: #9fc4b6; font-weight: 700; padding: 0 12px 6px 12px; letter-spacing: 0.08em; }
+                .adm-nav-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px 9px 10px; color: #d1e3dc; text-decoration: none; border-radius: 7px; margin-bottom: 3px; font-size: 0.85rem; font-weight: 500; transition: all 0.16s; cursor: pointer; border-left: 3px solid transparent; }
+                .adm-nav-item:hover { background: rgba(255,255,255,0.10); color: #ffffff; }
+                .adm-nav-item.active { background: rgba(255,255,255,0.16); color: #ffffff; font-weight: 600; border-left-color: #6ee7b7; }
+                .adm-overview-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+                .adm-overview-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 18px; align-items: start; }
+                @media (max-width: 1220px) { .adm-overview-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .adm-overview-grid { grid-template-columns: minmax(0, 1fr); } }
+                @media (max-width: 640px) { .adm-overview-kpis { grid-template-columns: minmax(0, 1fr); } }
                 
                 /* Keyboard Accessibility Focus Styles */
                 [tabindex="0"]:focus, a:focus, button:focus, select:focus, input:focus, textarea:focus {
@@ -778,82 +783,153 @@ export default class extends AbstractView {
     }
 
     getOverviewHtml() {
+        const openFlagsCount = this.state.riskFlagsQueue.filter(r => r.status !== 'Resolved' && r.status !== 'Dismissed').length;
+        const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const queueItems = [
+            { cat: 'KYC', icon: '🔴', title: 'Identity KYC Escalation: John Doe', desc: 'Identity verification match failed due to address mismatch · Flagged 18m ago', meta: 'Assigned: Sarah (Compliance)', btn: 'Resolve', nav: 'verification' },
+            { cat: 'Deal Stalls', icon: '⚠️', title: 'Stalled Deal: Acme Corp & Omega Capital', desc: 'Term Sheet SLA Exceeded (48h inactivity) · Follow-up required', meta: 'Assigned: Mike Operations', btn: 'Investigate', nav: 'coordination' },
+            { cat: 'Flags', icon: '🟠', title: 'Pitch Review: GreenTech Ventures', desc: 'Duplicate entity signal on registration · Requires triage', meta: 'Assigned: Admin Review', btn: 'Review Pitch', nav: 'pitch_review' },
+            { cat: 'Flags', icon: '🔴', title: 'Compliance Flag: Zenith Capital vs. Alpha Fund', desc: 'Document access permission conflict on Cap Table', meta: 'Assigned: Legal Team', btn: 'Resolve Dispute', nav: 'risk_flags' },
+            { cat: 'KYC', icon: '🔵', title: 'Company Verification: Hyperion AI', desc: 'Pending secondary beneficial owner (UBO) validation', meta: 'Assigned: Compliance', btn: 'Verify', nav: 'verification' }
+        ];
+        const activities = [
+            { init: 'SC', bg: '#1c4b3d', text: '<strong>Sarah (Compliance)</strong> approved Entity KYC for SynthOS', time: '10 mins ago' },
+            { init: 'SY', bg: '#0f172a', text: '<strong>System</strong> assigned pitch review to Jane Doe', time: '1 hour ago' },
+            { init: 'DK', bg: '#0369a1', text: '<strong>David K.</strong> resolved dispute Flag #3812 on Hyperion', time: '2 hours ago' },
+            { init: 'SE', bg: '#b45309', text: '<strong>Security:</strong> 2FA enforced for External Partner Role', time: '4 hours ago' },
+            { init: 'MO', bg: '#2e6b59', text: '<strong>Mike Operations</strong> updated coordination status for Apex', time: '6 hours ago' }
+        ];
+
         return `
             ${this.getBreadcrumbHtml('overview')}
-            <div style="margin-bottom: 32px;">
-                <h1 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 4px;">Command Center</h1>
-                <p style="color: var(--adm-text-muted); font-size: 0.875rem;">Platform operational snapshot for today.</p>
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 22px;">
+                <div>
+                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0 0 4px 0; color: var(--adm-text);">Command Center</h1>
+                    <p style="color: var(--adm-text-muted); font-size: 0.875rem; margin: 0;">Platform operational snapshot, compliance queues, and real-time transaction health.</p>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <span style="padding: 6px 12px; border: 1px solid var(--adm-border); border-radius: 8px; background: #ffffff; font-size: 0.78rem; font-weight: 600; color: var(--adm-text);">Today: ${todayStr}</span>
+                    <button type="button" class="adm-btn adm-btn-outline" onclick="document.dispatchEvent(new CustomEvent('admToast', { detail: 'Command Center metrics refreshed.' }))" style="background: #ffffff; padding: 6px 12px; font-size: 0.78rem;">↻ Refresh</button>
+                    <button type="button" class="adm-btn adm-btn-outline" onclick="document.dispatchEvent(new CustomEvent('admToast', { detail: 'Admin operational report exported.' }))" style="background: #ffffff; padding: 6px 12px; font-size: 0.78rem;">⬇ Export Report</button>
+                </div>
             </div>
             
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 32px;">
-                <div class="adm-card adm-kpi-card" data-navigate="verification" style="padding: 24px; cursor:pointer; transition: box-shadow 0.2s; border-left: 4px solid var(--adm-primary); background: linear-gradient(to right, rgba(0,0,0,0.02) 0%, transparent 10px);" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)'">
-                    <div style="color: var(--adm-text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display:flex; align-items:center; gap:6px;">
-                        <span style="color:var(--adm-primary);">🔵</span> Pending KYC Reviews
+            <!-- 5-Card KPI Strip -->
+            <div class="adm-overview-kpis">
+                <div class="adm-card adm-kpi-card" data-navigate="verification" style="padding: 16px; cursor: pointer; border-radius: 12px;">
+                    <div style="color: var(--adm-text-muted); font-size: 0.74rem; font-weight: 600; margin-bottom: 6px;">🔵 Pending KYC Reviews</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-size: 1.65rem; font-weight: 700; color: #1c4b3d;">${this.state.kycQueue.length}</div>
+                        <svg width="56" height="24" viewBox="0 0 56 24" fill="none"><path d="M2 18 L14 14 L26 16 L38 7 L54 11" stroke="#1c4b3d" stroke-width="2" stroke-linecap="round"/></svg>
                     </div>
-                    <div style="font-size: 2rem; font-weight: 600; color: var(--adm-primary);">${this.state.kycQueue.length}</div>
+                    <div style="font-size: 0.68rem; color: #15803d; margin-top: 6px;">-50% from yesterday · Avg SLA: 1.2h</div>
                 </div>
-                <div class="adm-card adm-kpi-card" data-navigate="pitch_review" style="padding: 24px; cursor:pointer; transition: box-shadow 0.2s; border-left: 4px solid var(--adm-warning); background: linear-gradient(to right, rgba(245, 158, 11, 0.05) 0%, transparent 10px);" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)'">
-                    <div style="color: var(--adm-text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display:flex; align-items:center; gap:6px;">
-                        <span style="color:var(--adm-warning);">🟠</span> Pending Pitch Moderation
-                    </div>
-                    <div style="font-size: 2rem; font-weight: 600; color: var(--adm-warning);">${this.state.pitchQueue.length}</div>
+                <div class="adm-card adm-kpi-card" data-navigate="pitch_review" style="padding: 16px; cursor: pointer; border-radius: 12px;">
+                    <div style="color: var(--adm-text-muted); font-size: 0.74rem; font-weight: 600; margin-bottom: 6px;">🟠 Pending Pitch Moderation</div>
+                    <div style="font-size: 1.65rem; font-weight: 700; color: #b45309;">${this.state.pitchQueue.length}</div>
+                    <div style="font-size: 0.68rem; color: var(--adm-text-muted); margin-top: 6px;">Next due in 42m · <span style="background: #fef9ec; color: #b45309; padding: 1px 6px; border-radius: 4px; font-weight: 600;">Within SLA</span></div>
                 </div>
-                <div class="adm-card adm-kpi-card" data-navigate="deals" style="padding: 24px; cursor:pointer; transition: box-shadow 0.2s; border-left: 4px solid var(--adm-danger); background: linear-gradient(to right, rgba(239, 68, 68, 0.05) 0%, transparent 10px);" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)'">
-                    <div style="color: var(--adm-text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display:flex; align-items:center; gap:6px;">
-                        <span style="color:var(--adm-danger);">🔴</span> Stalled Deals
+                <div class="adm-card adm-kpi-card" data-navigate="deals" style="padding: 16px; cursor: pointer; border-radius: 12px;">
+                    <div style="color: var(--adm-text-muted); font-size: 0.74rem; font-weight: 600; margin-bottom: 6px;">🔴 Stalled Deals</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-size: 1.65rem; font-weight: 700; color: #b91c1c;">3</div>
+                        <svg width="56" height="24" viewBox="0 0 56 24" fill="none"><path d="M2 8 L16 12 L28 10 L42 19 L54 16" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/></svg>
                     </div>
-                    <div style="font-size: 2rem; font-weight: 600; color: var(--adm-danger);">3</div>
+                    <div style="font-size: 0.68rem; color: #b91c1c; margin-top: 6px;">SLA Warning · 2 flagged high priority</div>
                 </div>
-                <div class="adm-card adm-kpi-card" data-navigate="risk_flags" style="padding: 24px; cursor:pointer; transition: box-shadow 0.2s; border-left: 4px solid var(--adm-danger); background: linear-gradient(to right, rgba(239, 68, 68, 0.05) 0%, transparent 10px);" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)'">
-                    <div style="color: var(--adm-text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; display:flex; align-items:center; gap:6px;">
-                        <span style="color:var(--adm-danger);">🔴</span> Open Flags / Disputes
+                <div class="adm-card adm-kpi-card" data-navigate="risk_flags" style="padding: 16px; cursor: pointer; border-radius: 12px;">
+                    <div style="color: var(--adm-text-muted); font-size: 0.74rem; font-weight: 600; margin-bottom: 6px;">🔴 Open Flags / Disputes</div>
+                    <div style="font-size: 1.65rem; font-weight: 700; color: #b91c1c;">${openFlagsCount}</div>
+                    <div style="font-size: 0.68rem; color: var(--adm-text-muted); margin-top: 6px;"><span style="color: #b91c1c; font-weight: 600;">Critical risk</span> · Assigned to Legal</div>
+                </div>
+                <div class="adm-card adm-kpi-card" data-navigate="analytics" style="padding: 16px; cursor: pointer; border-radius: 12px;">
+                    <div style="color: var(--adm-text-muted); font-size: 0.74rem; font-weight: 600; margin-bottom: 6px;">🟢 Daily Funding Volume</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-size: 1.65rem; font-weight: 700; color: #1c4b3d;">$14.82M</div>
+                        <svg width="48" height="24" viewBox="0 0 48 24" fill="none"><path d="M2 19 L14 13 L24 15 L36 7 L46 4" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/></svg>
                     </div>
-                    <div style="font-size: 2rem; font-weight: 600; color: var(--adm-danger);">${this.state.riskFlagsQueue.filter(r => r.status !== 'Resolved' && r.status !== 'Dismissed').length}</div>
+                    <div style="font-size: 0.68rem; color: #15803d; font-weight: 600; margin-top: 6px;">+12.4% vs 7-day average</div>
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
-                <div class="adm-card" style="padding: 24px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
-                        <h2 style="font-size: 1.125rem; font-weight: 600;">Priority Action Queue</h2>
-                        <a href="#" style="font-size:0.875rem; color:var(--adm-accent); text-decoration:none;">View All</a>
+            <!-- 3-Column Command Grid -->
+            <div class="adm-overview-grid">
+                <!-- LEFT: Priority Action Queue -->
+                <div class="adm-card" style="padding: 20px; border-radius: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h2 style="font-size: 1.02rem; font-weight: 700; margin: 0;">Priority Action Queue</h2>
+                        <span class="adm-kpi-card" data-navigate="risk_flags" style="font-size: 0.78rem; color: #1c4b3d; font-weight: 600; cursor: pointer;">View All (${queueItems.length})</span>
                     </div>
-                    <div style="display: flex; flex-direction: column; gap: 12px;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; border: 1px solid var(--adm-border); border-radius: 6px;">
-                            <div>
-                                <div style="font-weight: 500; font-size: 0.875rem; display:flex; align-items:center; gap:8px;"><span style="color:var(--adm-danger);">🔴</span> Identity KYC Escalation: John Doe</div>
-                                <div style="color: var(--adm-text-muted); font-size: 0.75rem; margin-top: 4px;">Plaid Identity match failed due to address mismatch.</div>
+                    <div style="display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap;">
+                        <span style="padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: #1c4b3d; color: #ffffff;">All</span>
+                        <span style="padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; background: #f1f5f9; color: var(--adm-text-muted);">KYC</span>
+                        <span style="padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; background: #f1f5f9; color: var(--adm-text-muted);">Deal Stalls</span>
+                        <span style="padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; background: #f1f5f9; color: var(--adm-text-muted);">Flags</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        ${queueItems.map(item => `
+                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; border: 1px solid var(--adm-border); border-radius: 8px; gap: 10px;">
+                                <div style="min-width: 0;">
+                                    <div style="font-weight: 600; font-size: 0.82rem; display: flex; align-items: center; gap: 6px; color: var(--adm-text);"><span>${item.icon}</span><span>${item.title}</span></div>
+                                    <div style="color: var(--adm-text-muted); font-size: 0.72rem; margin-top: 3px;">${item.desc}</div>
+                                    <div style="color: var(--adm-text-muted); font-size: 0.68rem; margin-top: 2px;">${item.meta}</div>
+                                </div>
+                                <button type="button" class="adm-btn adm-btn-outline adm-kpi-card" data-navigate="${item.nav}" style="padding: 5px 10px; font-size: 0.72rem; white-space: nowrap; flex-shrink: 0; background: #ffffff;">${item.btn}</button>
                             </div>
-                            <button class="adm-btn adm-btn-outline" style="padding: 4px 12px;">Resolve</button>
-                        </div>
-                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; border: 1px solid var(--adm-border); border-radius: 6px;">
-                            <div>
-                                <div style="font-weight: 500; font-size: 0.875rem; display:flex; align-items:center; gap:8px;"><span style="color:var(--adm-warning);">🟠</span> Stalled Deal: Acme Corp & Omega Capital</div>
-                                <div style="color: var(--adm-text-muted); font-size: 0.75rem; margin-top: 4px;">No activity in Virtual Data Room for 14 days.</div>
-                            </div>
-                            <button class="adm-btn adm-btn-outline" style="padding: 4px 12px;">Follow Up</button>
-                        </div>
+                        `).join('')}
                     </div>
                 </div>
-                <div class="adm-card" style="padding: 24px;">
-                    <h2 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 16px;">Recent Admin Activity</h2>
-                    <div style="display: flex; flex-direction: column; gap: 16px; position: relative;">
-                        <div style="border-left: 2px solid var(--adm-border); position: absolute; top: 8px; bottom: 8px; left: 6px; z-index: 1;"></div>
-                        
-                        <div style="display: flex; gap: 12px; position: relative; z-index: 2;">
-                            <div style="width: 14px; height: 14px; border-radius: 50%; background: var(--adm-success); border: 2px solid var(--adm-surface); margin-top: 2px;"></div>
-                            <div>
-                                <div style="font-size: 0.875rem;"><strong>Sarah (Compliance)</strong> approved Entity KYC for SynthOS</div>
-                                <div style="font-size: 0.75rem; color: var(--adm-text-muted); margin-top:2px;">10 mins ago</div>
-                            </div>
+
+                <!-- MIDDLE: Platform Activity & SLA Velocity -->
+                <div class="adm-card" style="padding: 20px; border-radius: 12px;">
+                    <h2 style="font-size: 1.02rem; font-weight: 700; margin: 0 0 6px 0;">Platform Activity &amp; SLA Velocity</h2>
+                    <div style="font-size: 0.74rem; color: var(--adm-text-muted); margin-bottom: 14px;">Interactive Activity Trend</div>
+                    <div style="display: flex; align-items: flex-end; gap: 8px; height: 92px; padding: 8px 6px 0; border-bottom: 1px solid var(--adm-border); margin-bottom: 8px;">
+                        ${[38, 52, 46, 68, 58, 82, 74, 92].map((h, i) => `
+                            <div style="flex: 1; height: ${h}%; background: ${i % 2 === 0 ? '#1c4b3d' : '#2e6b59'}; border-radius: 4px 4px 0 0;"></div>
+                        `).join('')}
+                    </div>
+                    <div style="display: flex; gap: 14px; font-size: 0.68rem; color: var(--adm-text-muted); margin-bottom: 18px;">
+                        <span><span style="color: #1c4b3d;">●</span> Moderation throughput</span>
+                        <span><span style="color: #2e6b59;">●</span> KYC verification</span>
+                    </div>
+
+                    <div style="font-size: 0.78rem; font-weight: 700; margin-bottom: 10px;">SLA Performance</div>
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 4px;"><span>KYC Verification SLA</span><strong>98.4% (Avg 1.4h)</strong></div>
+                            <div style="height: 6px; background: #edf3f0; border-radius: 999px; overflow: hidden;"><div style="width: 98.4%; height: 100%; background: #1c4b3d;"></div></div>
                         </div>
-                        <div style="display: flex; gap: 12px; position: relative; z-index: 2;">
-                            <div style="width: 14px; height: 14px; border-radius: 50%; background: var(--adm-accent); border: 2px solid var(--adm-surface); margin-top: 2px;"></div>
-                            <div>
-                                <div style="font-size: 0.875rem;"><strong>System</strong> assigned pitch review to You</div>
-                                <div style="font-size: 0.75rem; color: var(--adm-text-muted); margin-top:2px;">1 hour ago</div>
-                            </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 4px;"><span>Pitch Moderation SLA</span><strong>100% (Avg 2.1h)</strong></div>
+                            <div style="height: 6px; background: #edf3f0; border-radius: 999px; overflow: hidden;"><div style="width: 100%; height: 100%; background: #16a34a;"></div></div>
                         </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 4px;"><span>Deal Coordination SLA</span><strong>95.2% (Avg 4.8h)</strong></div>
+                            <div style="height: 6px; background: #edf3f0; border-radius: 999px; overflow: hidden;"><div style="width: 95.2%; height: 100%; background: #2e6b59;"></div></div>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8faf9; border: 1px solid var(--adm-border); border-radius: 8px; padding: 12px; font-size: 0.72rem; color: var(--adm-text-muted); line-height: 1.5;">
+                        <div style="font-weight: 700; color: var(--adm-text); margin-bottom: 4px;">Quick System Insights</div>
+                        <div>• No critical server bottlenecks reported.</div>
+                        <div>• KYC processing time improved by 14% this week.</div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Recent Admin Activity -->
+                <div class="adm-card" style="padding: 20px; border-radius: 12px;">
+                    <h2 style="font-size: 1.02rem; font-weight: 700; margin: 0 0 16px 0;">Recent Admin Activity</h2>
+                    <div style="display: flex; flex-direction: column; gap: 14px;">
+                        ${activities.map(a => `
+                            <div style="display: flex; gap: 10px; align-items: flex-start;">
+                                <div style="width: 28px; height: 28px; border-radius: 50%; background: ${a.bg}; color: #ffffff; font-size: 0.66rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${a.init}</div>
+                                <div style="font-size: 0.76rem; line-height: 1.4;">
+                                    <div style="color: var(--adm-text);">${a.text}</div>
+                                    <div style="font-size: 0.68rem; color: var(--adm-text-muted); margin-top: 2px;">${a.time}</div>
+                                </div>
+                            </div>
+                        `).join('')}
                     </div>
                 </div>
             </div>
