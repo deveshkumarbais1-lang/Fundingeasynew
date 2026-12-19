@@ -442,6 +442,8 @@ export default class InvestorDashboardView extends AbstractView {
                 @media (max-width: 1240px) { .inv-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
                 @media (max-width: 1024px) { .inv-cmd-grid { grid-template-columns: minmax(0, 1fr); } .inv-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
                 @media (max-width: 640px) { .inv-kpi-strip { grid-template-columns: minmax(0, 1fr); padding: 0 16px; } .inv-cmd-grid { padding: 0 16px 24px; } .inv-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+                .discover-video-card { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px; padding: 20px; align-items: stretch; }
+                @media (max-width: 768px) { .discover-video-card { grid-template-columns: 1fr; padding: 16px; } .discover-video-card .video-section { max-width: 260px; margin: 0 auto; height: 340px !important; } }
 
                 /* Collapsed overrides */
                 .collapsed-nav .inv-left-rail { width: 72px; }
@@ -3126,73 +3128,75 @@ export default class InvestorDashboardView extends AbstractView {
             }
 
             scroller += `
-                <div class="startup-snap-card" data-id="${d.id}" style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; margin-bottom: 16px; overflow: hidden; transition: all 0.2s;">
-                    <!-- DECISION LAYER (Always Visible) -->
-                    <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: flex-start; cursor: pointer;" onclick="document.getElementById('evidence-${d.id}').style.display = document.getElementById('evidence-${d.id}').style.display === 'none' ? 'block' : 'none';">
-                        <div style="flex: 1;">
-                            <div class="flex items-center gap-2 mb-1">
-                                <h2 style="font-size: 1.2rem; font-weight: 600; color: var(--inv-text-primary); margin: 0;">${d.name}</h2>
-                                <span style="background: rgba(201, 162, 39, 0.08); border: 1px solid var(--inv-premium); color: var(--inv-premium); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 600;"> ★ ${d.match}% Fit </span>
-                                <span style="background: rgba(255,255,255,0.04); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--inv-divider); color: var(--inv-text-secondary); font-size: 0.65rem;">${d.sector}</span>
-                                <span style="background: rgba(94, 143, 99, 0.1); color: var(--inv-success); border: 1px solid rgba(94,143,99,0.2); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 600;"> ✓ ${trustBadgeText} </span>
+                <div class="startup-snap-card" data-id="${d.id}" style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; margin-bottom: 18px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.04); transition: all 0.2s;">
+                    <div class="discover-video-card">
+                        <!-- LEFT: ALWAYS-VISIBLE 9:16 PITCH VIDEO PLAYER -->
+                        <div class="video-section" style="position: relative; width: 100%; height: 340px; background: linear-gradient(160deg, #102a22 0%, #1c4b3d 55%, #0f172a 100%); border-radius: 10px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; padding: 12px; color: #ffffff;" data-id="${d.id}" data-duration="45">
+                            ${d.videoUrl ? `<video class="pitch-video-element" src="${this.escapeHtml(d.videoUrl)}" playsinline preload="metadata" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; z-index: 2;"></video>` : ''}
+                            ${d.thumb ? `<img src="${d.thumb}" alt="${d.name || 'Startup'} pitch thumbnail" class="video-thumbnail" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.38; z-index: 1;">` : ''}
+                            <div style="position: relative; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                                <span style="background: rgba(0,0,0,0.55); backdrop-filter: blur(6px); padding: 3px 8px; border-radius: 999px; font-size: 0.65rem; font-weight: 600;">9:16 Pitch</span>
+                                <span class="watch-progress-badge" style="background: rgba(110,231,183,0.18); border: 1px solid rgba(110,231,183,0.35); color: #d1fae5; padding: 3px 8px; border-radius: 999px; font-size: 0.63rem; font-weight: 600;">📺 ${d.videoStats || 'Ready (0:45)'}</span>
                             </div>
-                            <div class="text-xs text-muted mb-3">${d.founder} • ${d.location}</div>
-                            
-                            <div style="display: flex; gap: 16px; font-size: 0.75rem; color: var(--inv-text-primary); align-items: center;">
-                                <div><span class="text-muted">Ask:</span> <strong>${d.ask}</strong></div>
-                                <div><span class="text-muted">Revenue:</span> <strong style="color: var(--inv-success);">${d.revenue}</strong> <span class="text-xs opacity-75">(${d.growth})</span></div>
-                                <div><span class="text-muted">Model:</span> <strong>${d.businessModel}</strong></div>
+                            <div class="play-btn-overlay" style="position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.92); color: #1c4b3d; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.3); cursor: pointer; z-index: 6;">▶</div>
+                            <div style="position: relative; z-index: 4;">
+                                <div class="pitch-caption-overlay" style="font-size: 0.72rem; line-height: 1.38; color: #f1f5f9; background: rgba(15,23,42,0.72); backdrop-filter: blur(6px); padding: 8px 10px; border-radius: 8px; margin-bottom: 8px;">
+                                    <strong>${d.founder}:</strong> "${(d.thesis || 'Building scalable category infrastructure.').slice(0, 92)}"
+                                </div>
+                                <div class="video-controls-overlay" style="display: flex; align-items: center; gap: 8px;">
+                                    <div class="video-progress-bar-container" style="flex: 1; height: 5px; background: rgba(255,255,255,0.28); border-radius: 999px; overflow: hidden; cursor: pointer;">
+                                        <div class="video-progress-fill" style="width: 0%; height: 100%; background: #6ee7b7; transition: width 0.2s linear;"></div>
+                                    </div>
+                                    <span class="video-time-display" style="font-size: 0.65rem; font-weight: 600; color: #e2e8f0; white-space: nowrap;">0:00 / 0:45</span>
+                                </div>
                             </div>
                         </div>
-                        
-                        <!-- Primary Status / Action / Gating Label -->
-                        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;" onclick="event.stopPropagation();">
-                            ${vaultBadge}
-                            ${vdrButtonHtml}
-                            <div style="font-size: 0.65rem; color: var(--inv-text-secondary); margin-top: 4px; cursor: pointer;" onclick="document.getElementById('evidence-${d.id}').style.display = document.getElementById('evidence-${d.id}').style.display === 'none' ? 'block' : 'none';">Click to expand evidence ▼</div>
-                        </div>
-                    </div>
 
-                    <!-- EXPANDABLE EVIDENCE LAYER -->
-                    <div id="evidence-${d.id}" style="display: none; border-top: 1px solid var(--inv-divider); padding: 16px 20px; background: rgba(0,0,0,0.15);">
-                        <p style="font-size: 0.85rem; color: var(--inv-text-primary); line-height: 1.5; margin-bottom: 16px;"><strong>Investment Thesis:</strong> ${d.thesis}</p>
-                        
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-                            <!-- Video Section -->
-                            <div class="video-section" style="position: relative; width: 100%; height: 160px; background: linear-gradient(135deg, #102a22 0%, #1e4d3e 100%); border-radius: 6px; overflow: hidden;" data-id="${d.id}">
-                                <img src="${d.thumb || ''}" alt="${d.name || 'Startup'} pitch thumbnail" class="video-thumbnail" style="width: 100%; height: 100%; object-fit: cover; display: ${d.thumb ? 'block' : 'none'};">
-                                <div class="play-btn-overlay" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.6); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; z-index: 5;">▶</div>
-                                <div style="position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.7); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.6rem;">${d.videoStats || 'Pitch Video'}</div>
-                            </div>
-                            
-                            <!-- Diligence Checklist Widget -->
-                            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--inv-divider); border-radius: 6px; padding: 12px; font-size: 0.75rem; display: flex; flex-direction: column; justify-content: center;">
-                                <div style="font-weight: 600; color: var(--inv-text-secondary); text-transform: uppercase; font-size: 0.65rem; margin-bottom: 12px; letter-spacing: 0.5px;"> Diligence Checklist Status </div>
-                                <div style="display: flex; gap: 8px; width: 100%;">
-                                    <div style="flex: 1; background: rgba(94, 143, 99, 0.08); border: 1px solid rgba(94, 143, 99, 0.2); padding: 10px 8px; border-radius: 4px; text-align: center; color: var(--inv-success);">
-                                        <div style="font-size: 0.58rem; text-transform: uppercase; opacity: 0.8; margin-bottom: 4px;"> Verified </div>
-                                        <div style="font-size: 1rem; font-weight: bold;"> ✔ ${d.diligenceMetrics.completedReviews} </div>
+                        <!-- RIGHT: DEAL DETAILS, METRICS & ACTIONS -->
+                        <div style="display: flex; flex-direction: column; justify-content: space-between; min-width: 0;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">
+                                    <div>
+                                        <div class="flex items-center gap-2 mb-1" style="flex-wrap: wrap;">
+                                            <h2 style="font-size: 1.2rem; font-weight: 700; color: var(--inv-text-primary); margin: 0;">${d.name}</h2>
+                                            <span style="background: #edf6f1; border: 1px solid rgba(28,75,61,0.22); color: #1c4b3d; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700;">★ ${d.match}% Fit</span>
+                                            <span style="background: #f1f5f9; padding: 2px 8px; border-radius: 999px; color: var(--inv-text-secondary); font-size: 0.68rem; font-weight: 600;">${d.sector}</span>
+                                            <span style="background: rgba(22,163,74,0.10); color: #15803d; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 600;">✓ ${trustBadgeText}</span>
+                                        </div>
+                                        <div class="text-xs text-muted">${d.founder} • ${d.location}</div>
                                     </div>
-                                    <div style="flex: 1; background: ${d.diligenceMetrics.staleDocs.length > 0 ? 'rgba(245, 158, 11, 0.08)' : 'rgba(255,255,255,0.01)'}; border: 1px solid ${d.diligenceMetrics.staleDocs.length > 0 ? 'rgba(245, 158, 11, 0.2)' : 'var(--inv-divider)'}; padding: 10px 8px; border-radius: 4px; text-align: center; color: ${d.diligenceMetrics.staleDocs.length > 0 ? 'var(--inv-warning)' : 'var(--inv-text-secondary)'}; opacity: ${d.diligenceMetrics.staleDocs.length > 0 ? '1' : '0.4'};">
-                                        <div style="font-size: 0.58rem; text-transform: uppercase; opacity: 0.8; margin-bottom: 4px;"> Stale </div>
-                                        <div style="font-size: 1rem; font-weight: bold;"> ⏳ ${d.diligenceMetrics.staleDocs.length} </div>
-                                    </div>
-                                    <div style="flex: 1; background: ${d.diligenceMetrics.missingFiles.length > 0 ? 'rgba(239, 68, 68, 0.08)' : 'rgba(255,255,255,0.01)'}; border: 1px solid ${d.diligenceMetrics.missingFiles.length > 0 ? 'rgba(239, 68, 68, 0.2)' : 'var(--inv-divider)'}; padding: 10px 8px; border-radius: 4px; text-align: center; color: ${d.diligenceMetrics.missingFiles.length > 0 ? 'var(--inv-error)' : 'var(--inv-text-secondary)'}; opacity: ${d.diligenceMetrics.missingFiles.length > 0 ? '1' : '0.4'};">
-                                        <div style="font-size: 0.58rem; text-transform: uppercase; opacity: 0.8; margin-bottom: 4px;"> Missing </div>
-                                        <div style="font-size: 1rem; font-weight: bold;"> ⚠️ ${d.diligenceMetrics.missingFiles.length} </div>
+                                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                        ${vaultBadge}
+                                        ${vdrButtonHtml}
                                     </div>
                                 </div>
-                                <div style="margin-top: 12px; font-size: 0.7rem; color: var(--inv-text-secondary); text-align: center;">
-                                    Responsiveness: <strong style="color: var(--inv-success);">${d.responsiveness}</strong>
+
+                                <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.8rem; color: var(--inv-text-primary); padding: 10px 14px; background: #f8faf9; border: 1px solid var(--inv-divider); border-radius: 8px; margin-bottom: 12px;">
+                                    <div><span class="text-muted">Ask:</span> <strong>${d.ask}</strong></div>
+                                    <div><span class="text-muted">Revenue:</span> <strong style="color: #15803d;">${d.revenue}</strong> <span class="text-xs opacity-75">(${d.growth})</span></div>
+                                    <div><span class="text-muted">Model:</span> <strong>${d.businessModel}</strong></div>
+                                </div>
+
+                                <p style="font-size: 0.84rem; color: var(--inv-text-secondary); line-height: 1.5; margin-bottom: 14px;"><strong style="color: var(--inv-text-primary);">Investment Thesis:</strong> ${d.thesis}</p>
+
+                                <div style="background: #f8faf9; border: 1px solid var(--inv-divider); border-radius: 8px; padding: 10px 12px; font-size: 0.75rem; margin-bottom: 14px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                        <span style="font-weight: 700; color: var(--inv-text-secondary); text-transform: uppercase; font-size: 0.64rem; letter-spacing: 0.5px;">Diligence Checklist</span>
+                                        <span style="font-size: 0.7rem; color: var(--inv-text-secondary);">Responsiveness: <strong style="color: #15803d;">${d.responsiveness}</strong></span>
+                                    </div>
+                                    <div style="display: flex; gap: 8px; width: 100%;">
+                                        <div style="flex: 1; background: rgba(22,163,74,0.08); border: 1px solid rgba(22,163,74,0.2); padding: 6px; border-radius: 6px; text-align: center; color: #15803d; font-weight: 700;">✔ Verified: ${d.diligenceMetrics.completedReviews}</div>
+                                        <div style="flex: 1; background: #ffffff; border: 1px solid var(--inv-divider); padding: 6px; border-radius: 6px; text-align: center; color: ${d.diligenceMetrics.staleDocs.length > 0 ? '#b45309' : 'var(--inv-text-secondary)'}; font-weight: 600;">⏳ Stale: ${d.diligenceMetrics.staleDocs.length}</div>
+                                        <div style="flex: 1; background: #ffffff; border: 1px solid var(--inv-divider); padding: 6px; border-radius: 6px; text-align: center; color: ${d.diligenceMetrics.missingFiles.length > 0 ? '#b91c1c' : 'var(--inv-text-secondary)'}; font-weight: 600;">⚠ Missing: ${d.diligenceMetrics.missingFiles.length}</div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        
-                        <!-- Secondary Actions -->
-                        <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--inv-divider);">
-                            <button class="btn btn-primary action-btn" data-action="request_intro" data-id="${d.id}" style="padding: 6px 12px; font-weight: 600; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px;"> Request Intro </button>
-                            <button class="btn btn-outline action-btn" data-action="watchlist" data-id="${d.id}" title="Shortlist" style="padding: 6px 10px; font-size: 0.8rem; border-color: var(--inv-divider);"> ⭐ Watchlist </button>
-                            <button class="btn btn-outline action-btn" data-action="pass" data-id="${d.id}" title="Pass" style="padding: 6px 10px; font-size: 0.8rem; border-color: rgba(239, 68, 68, 0.2); color: var(--inv-error);"> ✕ Pass </button>
+
+                            <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 10px; border-top: 1px solid var(--inv-divider); flex-wrap: wrap;">
+                                <button class="btn btn-primary action-btn" data-action="request_intro" data-id="${d.id}" style="padding: 7px 14px; font-weight: 600; font-size: 0.75rem;">Request Intro</button>
+                                <button class="btn btn-outline action-btn" data-action="watchlist" data-id="${d.id}" title="Shortlist" style="padding: 7px 12px; font-size: 0.75rem;">⭐ Watchlist</button>
+                                <button class="btn btn-outline action-btn" data-action="pass" data-id="${d.id}" title="Pass" style="padding: 7px 12px; font-size: 0.75rem; border-color: rgba(220,38,38,0.25); color: #b91c1c;">✕ Pass</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -4198,31 +4202,86 @@ export default class InvestorDashboardView extends AbstractView {
             });
         }
 
-        // Interactive video player handlers
+        // Interactive video player handlers (supports both uploaded <video> assets and interactive 9:16 pitch reel playback)
         document.querySelectorAll('.video-section').forEach(sec => {
             const video = sec.querySelector('.pitch-video-element');
             const playBtn = sec.querySelector('.play-btn-overlay');
             const videoControls = sec.querySelector('.video-controls-overlay');
             const thumbnail = sec.querySelector('.video-thumbnail');
-            
-            sec.addEventListener('click', (e) => {
-                e.stopPropagation(); // Avoid selecting card
-                
-                if (!video) {
-                    const dealId = sec.dataset.id;
-                    const deal = this.state.deals.find(d => d.id === dealId);
-                    this.showToast(deal ? `Previewing pitch summary for ${deal.name}. Full streaming playback requires an uploaded media asset.` : 'Video pitch preview is unavailable for this listing.', 'info');
-                    return;
-                }
+            const progressFill = sec.querySelector('.video-progress-fill');
+            const timeDisplay = sec.querySelector('.video-time-display');
+            const card = sec.closest('.startup-snap-card');
+            const watchBadge = card ? card.querySelector('.watch-progress-badge') : null;
+            const dealId = sec.dataset.id;
+            const totalDuration = parseInt(sec.dataset.duration || '45', 10);
+            let simTime = 0;
+            let simTimer = null;
 
-                // If progress bar container was clicked, seek
+            const formatTime = (t) => {
+                const m = Math.floor(t / 60);
+                const s = Math.floor(t % 60).toString().padStart(2, '0');
+                return `${m}:${s}`;
+            };
+
+            const updateSimProgress = () => {
+                const pct = Math.min(100, (simTime / totalDuration) * 100);
+                if (progressFill) progressFill.style.width = `${pct}%`;
+                if (timeDisplay) timeDisplay.textContent = `${formatTime(simTime)} / ${formatTime(totalDuration)}`;
+                const deal = this.state.deals.find(d => d.id === dealId);
+                if (deal) {
+                    const secInt = Math.round(simTime);
+                    const pctInt = Math.round(pct);
+                    deal.videoStats = pctInt >= 100 ? 'Watched full (100%)' : `Watched ${secInt}s (${pctInt}%)`;
+                    if (watchBadge) watchBadge.textContent = `📺 ${deal.videoStats}`;
+                }
+            };
+
+            const stopSim = () => {
+                if (simTimer) {
+                    clearInterval(simTimer);
+                    simTimer = null;
+                }
+                if (playBtn) playBtn.style.display = 'flex';
+            };
+            sec._stopSim = stopSim;
+
+            sec.addEventListener('click', (e) => {
+                e.stopPropagation();
+
                 const progressContainer = e.target.closest('.video-progress-bar-container');
                 if (progressContainer) {
                     const rect = progressContainer.getBoundingClientRect();
-                    const clickX = e.clientX - rect.left;
-                    const pct = clickX / rect.width;
-                    if (video.duration) {
+                    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                    if (video && video.duration) {
                         video.currentTime = pct * video.duration;
+                    } else {
+                        simTime = pct * totalDuration;
+                        updateSimProgress();
+                    }
+                    return;
+                }
+
+                if (!video) {
+                    if (simTimer) {
+                        stopSim();
+                        this.saveStateToLocalStorage();
+                    } else {
+                        document.querySelectorAll('.video-section').forEach(other => {
+                            if (other !== sec && typeof other._stopSim === 'function') other._stopSim();
+                        });
+                        if (playBtn) playBtn.style.display = 'none';
+                        if (simTime >= totalDuration) simTime = 0;
+                        simTimer = setInterval(() => {
+                            simTime += 0.5;
+                            if (simTime >= totalDuration) {
+                                simTime = totalDuration;
+                                updateSimProgress();
+                                stopSim();
+                                this.saveStateToLocalStorage();
+                            } else {
+                                updateSimProgress();
+                            }
+                        }, 500);
                     }
                     return;
                 }
