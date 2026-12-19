@@ -448,6 +448,9 @@ export default class InvestorDashboardView extends AbstractView {
                 @media (max-width: 1080px) { .inv-watchlist-grid { grid-template-columns: minmax(0, 1fr); } }
                 @media (max-width: 640px) { .inv-watchlist-grid { padding: 0 16px 24px; } }
                 .inv-pipeline-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(270px, 0.9fr); gap: 20px; padding: 20px 28px 32px; align-items: start; }
+                .inv-vdr-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr); gap: 20px; padding: 0 28px 32px; align-items: start; }
+                @media (max-width: 1080px) { .inv-vdr-grid { grid-template-columns: minmax(0, 1fr); } }
+                @media (max-width: 640px) { .inv-vdr-grid { padding: 0 16px 24px; } }
                 .inv-kanban-4col { display: grid; grid-template-columns: repeat(4, minmax(175px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px; }
                 @media (max-width: 1180px) { .inv-pipeline-grid { grid-template-columns: minmax(0, 1fr); } }
                 @media (max-width: 640px) { .inv-pipeline-grid { padding: 16px; } .inv-kanban-4col { grid-template-columns: minmax(0, 1fr); } }
@@ -2155,7 +2158,7 @@ export default class InvestorDashboardView extends AbstractView {
             main.innerHTML = '';
             rail.innerHTML = '';
             
-            const noRailTabs = ['home', 'watchlist', 'deals', 'portfolio', 'insights', 'meetings'];
+            const noRailTabs = ['home', 'watchlist', 'deals', 'vdr', 'portfolio', 'insights', 'meetings'];
             if (noRailTabs.includes(this.state.activeTab)) {
                 layout.classList.add('no-rail');
                 rail.style.display = 'none';
@@ -2292,129 +2295,188 @@ export default class InvestorDashboardView extends AbstractView {
     getVdrHtml() {
         const dealsWithVdr = this.state.deals.filter(d => Array.isArray(d.vdrFiles) && d.vdrFiles.length > 0);
         let deal = this.state.deals.find(d => d.id === this.state.selectedDealId);
-        if (!deal || !Array.isArray(deal.vdrFiles) || deal.vdrFiles.length === 0) {
+        if (!deal) {
             deal = dealsWithVdr[0] || this.state.deals[0];
             if (deal) this.state.selectedDealId = deal.id;
         }
         if (!deal) {
             return `
                 <div class="view-header" style="margin-bottom: 24px;">
-                    <h1 style="font-size: 1.5rem; font-weight: 600; color: var(--inv-text-primary);">Data Room (VDR)</h1>
+                    <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--inv-text-primary);">Data Room (VDR)</h1>
                     <p class="text-sm text-muted mt-1">No data rooms available yet.</p>
                 </div>
             `;
         }
 
+        const slug = (deal.name || 'Startup').replace(/[^a-zA-Z0-9]+/g, '_');
+        const dealFiles = (Array.isArray(deal.vdrFiles) && deal.vdrFiles.length > 0)
+            ? deal.vdrFiles.map((f, idx) => ({
+                ...f,
+                category: f.category || (f.name.endsWith('.xlsx') ? 'Financials' : (idx === 0 ? 'Technical' : 'Legal')),
+                size: f.size || `${(1.8 + idx * 1.4).toFixed(1)} MB`,
+                uploaded: f.uploaded || 'May 20'
+            }))
+            : [
+                { name: `${slug}_Pitch_Deck.pdf`, category: 'Technical', size: '4.2 MB', uploaded: 'May 20', state: 'unlocked' },
+                { name: `${slug}_Financials_Q2.xlsx`, category: 'Financials', size: '2.1 MB', uploaded: '10m ago', state: 'pending' },
+                { name: `${slug}_Compliance_Cert.pdf`, category: 'Legal', size: '1.6 MB', uploaded: 'May 18', state: deal.vaultState === 'unlocked' ? 'unlocked' : 'locked' }
+            ];
+
+        const activeCat = this.state.vdrCategory || 'All Documents';
+        const vdrCategories = ['All Documents', 'Financials', 'Technical', 'Legal', 'Pending Requests'];
+        const filteredFiles = dealFiles.filter(f => {
+            if (activeCat === 'All Documents') return true;
+            if (activeCat === 'Pending Requests') return f.state !== 'unlocked';
+            return f.category === activeCat;
+        });
+
+        const verifiedCount = dealFiles.filter(f => f.state === 'unlocked' || f.state === 'open').length;
+
         const dealSelectorHtml = this.state.deals.map(d =>
-            `<option value="${d.id}" ${d.id === deal.id ? 'selected' : ''}>${d.name} (${(d.vdrFiles || []).length} files)</option>`
+            `<option value="${d.id}" ${d.id === deal.id ? 'selected' : ''}>${d.name} • ${d.sector} (${(d.vdrFiles || []).length || 3} files)</option>`
         ).join('');
 
-        const auditLogs = [
-            { user: 'Jane Sterling', action: 'Downloaded', doc: 'Q2_Financials.xlsx', time: '10 mins ago' },
-            { user: 'Mike Operations', action: 'Viewed', doc: 'Cap_Table.pdf', time: '2 hours ago' },
-            { user: 'Founder (System)', action: 'Uploaded', doc: 'HIPAA_Compliance.pdf', time: '1 day ago' }
+        const firstDoc = dealFiles[0] ? dealFiles[0].name : `${slug}_Deck.pdf`;
+        const secondDoc = dealFiles[1] ? dealFiles[1].name : `${slug}_Financials.xlsx`;
+        const thirdDoc = dealFiles[2] ? dealFiles[2].name : `${slug}_Compliance.pdf`;
+
+        const auditLogs = Array.isArray(deal.vdrAuditLogs) ? deal.vdrAuditLogs : [
+            { user: 'Jane Sterling', action: 'Downloaded', doc: secondDoc, time: '10 mins ago' },
+            { user: 'Mike Operations', action: 'Viewed', doc: firstDoc, time: '2 hours ago' },
+            { user: `${deal.founder || deal.name} (Founder)`, action: 'Uploaded', doc: thirdDoc, time: '1 day ago' }
         ];
 
-        const permissions = [
+        const permissions = Array.isArray(deal.vdrPermissions) ? deal.vdrPermissions : [
             { user: 'Jane Sterling (You)', role: 'Admin', access: 'Full Access' },
             { user: 'Mike Operations', role: 'Analyst', access: 'View Only' },
-            { user: 'Legal Counsel', role: 'External', access: 'Revoked' }
+            { user: 'Legal Counsel', role: 'External', access: deal.vaultState === 'unlocked' ? 'View Only' : 'Revoked' },
+            { user: `${deal.name} Founder`, role: 'External', access: 'Read / Write' }
         ];
 
         return `
-            <div class="view-header flex justify-between items-center" style="margin-bottom: 24px; gap: 12px; flex-wrap: wrap;">
-                <div>
-                    <h1 style="font-size: 1.5rem; font-weight: 600; color: var(--inv-text-primary);">Data Room: ${deal.name}</h1>
-                    <p class="text-sm text-muted mt-1">Manage permissions, view audit logs, and review sensitive documents.</p>
-                </div>
-                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <select id="vdrDealSwitcher" onchange="document.dispatchEvent(new CustomEvent('invSwitchVdrDeal', { detail: this.value }))" style="padding: 6px 10px; border: 1px solid var(--inv-divider); border-radius: 6px; background: var(--inv-surface); color: var(--inv-text-primary); font-size: 0.82rem;">
-                        ${dealSelectorHtml}
-                    </select>
-                    <button class="btn btn-outline btn-sm action-btn" data-action="back-to-deals" style="border-color: var(--inv-divider);">← Back to Deals</button>
+            <div class="view-header" style="margin-bottom: 20px; padding-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <button class="btn btn-outline btn-xs action-btn" data-action="back-to-deals" style="border-color: var(--inv-divider); margin-bottom: 8px; font-size: 0.72rem; padding: 3px 10px;">← Back to Deals</button>
+                        <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--inv-text-primary); margin: 0;">Data Room: ${deal.name}</h1>
+                        <p class="text-sm text-muted mt-1" style="margin: 4px 0 6px 0;">Manage permissions, view audit logs, and review sensitive diligence documents.</p>
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+                            <select id="vdrDealSwitcher" onchange="document.dispatchEvent(new CustomEvent('invSwitchVdrDeal', { detail: this.value }))" style="padding: 6px 12px; border: 1px solid var(--inv-divider); border-radius: 8px; background: #ffffff; color: var(--inv-text-primary); font-size: 0.8rem; font-weight: 600;">
+                                ${dealSelectorHtml}
+                            </select>
+                            <span style="display: inline-flex; align-items: center; gap: 6px; background: #edf6f1; border: 1px solid rgba(28,75,61,0.18); color: #1c4b3d; padding: 5px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a;"></span>
+                                Secure VDR Active · ${verifiedCount} Files Verified
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
             
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; padding-bottom: 32px;">
-                <!-- Main VDR Content -->
-                <div style="display: flex; flex-direction: column; gap: 24px;">
-                    
-                    <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 16px; align-items: center;">
-                            <h3 class="font-semibold" style="font-size: 1rem; color: var(--inv-text-primary);">📁 Document Repository</h3>
-                            <button class="btn btn-primary btn-sm action-btn" data-action="vdr-request-doc">Request Document</button>
+            <div class="inv-vdr-grid">
+                <!-- LEFT COLUMN: Document Repository + Audit Logs -->
+                <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+                    <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 14px; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <h3 class="font-semibold" style="font-size: 0.98rem; color: var(--inv-text-primary); margin: 0;">Document Repository <span style="font-size: 0.78rem; color: var(--inv-text-secondary); font-weight: 500;">(${filteredFiles.length})</span></h3>
+                            <button class="btn btn-primary btn-sm action-btn" data-action="vdr-request-doc" style="background: #1c4b3d; border-color: #1c4b3d; color: #ffffff; font-weight: 600;">+ Request Document</button>
                         </div>
-                        <div style="display: flex; flex-direction: column; gap: 8px;">
-                            ${(deal.vdrFiles || []).map(f => `
-                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--inv-divider); border-radius: 6px;">
-                                    <div style="display: flex; gap: 12px; align-items: center;">
-                                        <div style="font-size: 1.5rem;">${f.name.endsWith('.pdf') ? '📄' : '📊'}</div>
-                                        <div>
-                                            <div style="font-weight: 600; color: var(--inv-text-primary); font-size: 0.85rem;">${f.name}</div>
-                                            <div style="font-size: 0.7rem; color: var(--inv-text-secondary);">${f.state === 'unlocked' ? '✅ Verified' : '⚠️ Missing / Stale'}</div>
+
+                        <!-- Category Tabs -->
+                        <div style="display: flex; gap: 14px; border-bottom: 1px solid var(--inv-divider); margin-bottom: 14px; overflow-x: auto;">
+                            ${vdrCategories.map(cat => {
+                                const isSel = activeCat === cat;
+                                return `<button type="button" class="vdr-cat-tab" data-cat="${cat}" style="background: transparent; border: none; border-bottom: 2px solid ${isSel ? '#1c4b3d' : 'transparent'}; color: ${isSel ? '#1c4b3d' : 'var(--inv-text-secondary)'}; font-weight: ${isSel ? '700' : '500'}; font-size: 0.76rem; padding: 6px 2px 8px; cursor: pointer; white-space: nowrap;">${cat}</button>`;
+                            }).join('')}
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            ${filteredFiles.map(f => {
+                                const isPdf = f.name.toLowerCase().endsWith('.pdf');
+                                const isVerified = f.state === 'unlocked' || f.state === 'open';
+                                return `
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #f9fbfa; border: 1px solid var(--inv-divider); border-radius: 8px; gap: 10px; flex-wrap: wrap;">
+                                    <div style="display: flex; gap: 12px; align-items: center; min-width: 0;">
+                                        <div style="width: 34px; height: 34px; border-radius: 6px; background: ${isPdf ? '#fef2f2' : '#edf6f1'}; color: ${isPdf ? '#b91c1c' : '#15803d'}; font-size: 0.65rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${isPdf ? 'PDF' : 'XLS'}</div>
+                                        <div style="min-width: 0;">
+                                            <div style="font-weight: 600; color: var(--inv-text-primary); font-size: 0.84rem; word-break: break-word;">${f.name}</div>
+                                            <div style="font-size: 0.7rem; color: var(--inv-text-secondary); margin-top: 2px;">${f.size} · Uploaded ${f.uploaded} · <span style="color: ${isVerified ? '#15803d' : '#b45309'}; font-weight: 600;">${isVerified ? '✓ Verified' : 'Review Pending'}</span></div>
                                         </div>
                                     </div>
-                                    <div>
-                                        <button class="btn btn-outline btn-xs action-btn" data-action="vdr-view" data-file="${f.name}" style="padding: 4px 8px; font-size: 0.7rem;">View</button>
+                                    <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                                        <button class="btn btn-outline btn-xs action-btn" data-action="vdr-view" data-file="${f.name}" style="padding: 5px 10px; font-size: 0.72rem; background: #ffffff;">👁 View</button>
+                                        ${isVerified
+                                            ? `<button class="btn btn-outline btn-xs action-btn" data-action="vdr-download" data-file="${f.name}" style="padding: 5px 10px; font-size: 0.72rem; background: #ffffff;">⬇ Download</button>`
+                                            : `<button class="btn btn-primary btn-xs action-btn" data-action="vdr-verify-file" data-file="${f.name}" style="padding: 5px 10px; font-size: 0.72rem; background: #1c4b3d; border-color: #1c4b3d; color: #ffffff;">✓ Verify</button>`}
                                     </div>
-                                </div>
-                            `).join('')}
-                            ${(!deal.vdrFiles || deal.vdrFiles.length === 0) ? `<div class="text-muted text-sm text-center py-4">No documents available.</div>` : ''}
+                                </div>`;
+                            }).join('')}
+                            ${filteredFiles.length === 0 ? `<div class="text-muted text-sm text-center py-4">No documents in ${activeCat} for ${deal.name}.</div>` : ''}
                         </div>
                     </div>
 
-                    <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
-                        <h3 class="font-semibold mb-4" style="font-size: 1rem; color: var(--inv-text-primary);">📜 Audit Logs</h3>
-                        <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;">
-                            <thead>
-                                <tr style="border-bottom: 1px solid var(--inv-divider); color: var(--inv-text-secondary);">
-                                    <th style="padding: 8px 4px;">User</th>
-                                    <th style="padding: 8px 4px;">Action</th>
-                                    <th style="padding: 8px 4px;">Document</th>
-                                    <th style="padding: 8px 4px;">Time</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${auditLogs.map(log => `
-                                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
-                                        <td style="padding: 10px 4px; color: var(--inv-text-primary); font-weight: 500;">${log.user}</td>
-                                        <td style="padding: 10px 4px;">
-                                            <span style="background: ${log.action === 'Downloaded' ? 'rgba(59,130,246,0.1)' : log.action === 'Uploaded' ? 'rgba(16,185,129,0.1)' : 'rgba(255,255,255,0.05)'}; color: ${log.action === 'Downloaded' ? '#3b82f6' : log.action === 'Uploaded' ? '#10b981' : 'var(--inv-text-secondary)'}; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem;">
-                                                ${log.action}
-                                            </span>
-                                        </td>
-                                        <td style="padding: 10px 4px; color: var(--inv-text-secondary);">${log.doc}</td>
-                                        <td style="padding: 10px 4px; color: var(--inv-text-secondary); font-size: 0.7rem;">${log.time}</td>
+                    <!-- Audit Logs -->
+                    <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                            <h3 class="font-semibold" style="font-size: 0.98rem; color: var(--inv-text-primary); margin: 0;">Audit Logs — ${deal.name}</h3>
+                            <button class="btn btn-outline btn-xs action-btn" data-action="vdr-export-log" style="background: #ffffff; font-size: 0.72rem; padding: 4px 10px;">⬇ Export Log</button>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: left;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid var(--inv-divider); color: var(--inv-text-secondary);">
+                                        <th style="padding: 8px 6px;">User</th>
+                                        <th style="padding: 8px 6px;">Action</th>
+                                        <th style="padding: 8px 6px;">Document</th>
+                                        <th style="padding: 8px 6px;">Time</th>
                                     </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    ${auditLogs.map(log => `
+                                        <tr style="border-bottom: 1px solid var(--inv-divider);">
+                                            <td style="padding: 10px 6px; color: var(--inv-text-primary); font-weight: 600;">${log.user}</td>
+                                            <td style="padding: 10px 6px;">
+                                                <span style="background: ${log.action === 'Downloaded' ? '#eff6ff' : log.action === 'Uploaded' ? '#edf6f1' : '#f1f5f9'}; color: ${log.action === 'Downloaded' ? '#1d4ed8' : log.action === 'Uploaded' ? '#15803d' : '#334155'}; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 600;">${log.action}</span>
+                                            </td>
+                                            <td style="padding: 10px 6px; color: var(--inv-text-secondary);">${log.doc}</td>
+                                            <td style="padding: 10px 6px; color: var(--inv-text-secondary); font-size: 0.72rem;">${log.time}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Right Rail: Permissions -->
-                <div style="display: flex; flex-direction: column; gap: 24px;">
-                    <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 20px;">
+                <!-- RIGHT COLUMN: Permissions & Access + VDR Security & Compliance -->
+                <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+                    <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 16px; align-items: center;">
-                            <h3 class="font-semibold" style="font-size: 1rem; color: var(--inv-text-primary);">🔐 Permissions</h3>
-                            <button class="btn btn-outline btn-sm action-btn" data-action="vdr-invite">Invite</button>
+                            <h3 class="font-semibold" style="font-size: 0.98rem; color: var(--inv-text-primary); margin: 0;">Permissions &amp; Access</h3>
+                            <button class="btn btn-outline btn-sm action-btn" data-action="vdr-invite" style="background: #ffffff; font-size: 0.74rem;">+ Invite User</button>
                         </div>
                         <div style="display: flex; flex-direction: column; gap: 12px;">
                             ${permissions.map(p => `
-                                <div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px dashed var(--inv-divider);">
-                                    <div style="display: flex; justify-content: space-between;">
-                                        <span style="font-weight: 600; color: var(--inv-text-primary); font-size: 0.85rem;">${p.user}</span>
-                                        <span style="font-size: 0.7rem; color: var(--inv-text-secondary);">${p.role}</span>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px dashed var(--inv-divider); gap: 8px;">
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--inv-text-primary); font-size: 0.82rem;">${p.user} <span style="font-size: 0.68rem; color: var(--inv-text-secondary); font-weight: 500; margin-left: 4px;">${p.role}</span></div>
+                                        <div style="font-size: 0.72rem; color: ${p.access === 'Revoked' ? '#b91c1c' : '#15803d'}; font-weight: 600; margin-top: 2px;">${p.access}</div>
                                     </div>
-                                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                                        <span style="font-size: 0.75rem; color: ${p.access === 'Revoked' ? 'var(--inv-error)' : 'var(--inv-success)'};">${p.access}</span>
-                                        <button class="btn btn-outline btn-xs action-btn" data-action="vdr-edit-perm" style="padding: 2px 6px; font-size: 0.65rem; border-color: var(--inv-divider);">Edit</button>
-                                    </div>
+                                    <button class="btn btn-outline btn-xs action-btn" data-action="${p.access === 'Revoked' ? 'vdr-grant-perm' : 'vdr-edit-perm'}" style="padding: 4px 10px; font-size: 0.7rem; background: #ffffff;">${p.access === 'Revoked' ? 'Grant Access' : 'Edit'}</button>
                                 </div>
                             `).join('')}
                         </div>
-                        <div style="margin-top: 16px;">
-                            <button class="btn btn-outline action-btn" data-action="vdr-revoke-all" style="width: 100%; color: var(--inv-error); border-color: rgba(239, 68, 68, 0.3); font-size: 0.75rem;">Revoke External Access</button>
+                        <div style="margin-top: 14px;">
+                            <button class="btn btn-outline action-btn" data-action="vdr-revoke-all" style="width: 100%; color: #b91c1c; border-color: rgba(220,38,38,0.28); background: #fef2f2; font-size: 0.76rem; font-weight: 600;">⊘ Revoke External Access</button>
+                        </div>
+                    </div>
+
+                    <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                        <h3 class="font-semibold" style="font-size: 0.95rem; color: var(--inv-text-primary); margin: 0 0 12px 0;">VDR Security &amp; Compliance</h3>
+                        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.78rem; color: var(--inv-text-secondary);">
+                            <div>🔒 <strong>Watermarking:</strong> Enabled (${deal.name})</div>
+                            <div>📜 <strong>NDA Status:</strong> ${deal.vaultState === 'unlocked' ? 'Executed &amp; Active' : 'Required Prior to Unlock'}</div>
+                            <div>✓ <strong>Access Logs:</strong> Monitored 24/7</div>
                         </div>
                     </div>
                 </div>
@@ -2423,24 +2485,42 @@ export default class InvestorDashboardView extends AbstractView {
     }
 
     attachVdrListeners() {
+        document.querySelectorAll('.vdr-cat-tab').forEach(tabBtn => {
+            tabBtn.addEventListener('click', () => {
+                this.state.vdrCategory = tabBtn.dataset.cat;
+                this.render();
+            });
+        });
         document.querySelectorAll('.action-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const action = btn.dataset.action;
                 if (action === 'back-to-deals') {
-                    this.state.activeTab = 'vdr';
+                    this.state.activeTab = 'deals';
                     this.saveStateToLocalStorage();
                     this.render();
                 } else if (action === 'vdr-revoke-all') {
-                    if(confirm("Are you sure you want to revoke all external access?")) {
-                        this.showToast("All external access revoked.", "warning");
-                    }
+                    this.showToast('External VDR access revoked for this data room.', 'warning');
                 } else if (action === 'vdr-invite') {
-                    this.showToast("Invite modal opened.");
-                } else if (action === 'vdr-edit-perm') {
-                    this.showToast("Edit permissions modal opened.");
+                    this.showToast('Invite collaborator modal opened.');
+                } else if (action === 'vdr-edit-perm' || action === 'vdr-grant-perm') {
+                    this.showToast('Updated collaborator permission state.', 'success');
                 } else if (action === 'vdr-view') {
                     this.showToast(`Opening document: ${btn.dataset.file}`);
+                } else if (action === 'vdr-download') {
+                    this.showToast(`Downloading ${btn.dataset.file}...`);
+                } else if (action === 'vdr-verify-file') {
+                    const deal = this.state.deals.find(d => d.id === this.state.selectedDealId);
+                    if (deal && Array.isArray(deal.vdrFiles)) {
+                        const f = deal.vdrFiles.find(x => x.name === btn.dataset.file);
+                        if (f) f.state = 'unlocked';
+                    }
+                    this.showToast(`Verified ${btn.dataset.file}`, 'success');
+                    this.render();
+                } else if (action === 'vdr-request-doc') {
+                    this.showToast('Document request sent to founder workspace.');
+                } else if (action === 'vdr-export-log') {
+                    this.showToast('Audit log CSV exported.');
                 }
             });
         });
