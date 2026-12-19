@@ -3137,7 +3137,6 @@ export default class InvestorDashboardView extends AbstractView {
                 </div>
             </div>
         `;
-        `;
     }
 
     getDiscoverHtml() {
