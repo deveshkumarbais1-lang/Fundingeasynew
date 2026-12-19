@@ -451,6 +451,13 @@ export default class InvestorDashboardView extends AbstractView {
                 .inv-vdr-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr); gap: 20px; padding: 0 28px 32px; align-items: start; }
                 @media (max-width: 1080px) { .inv-vdr-grid { grid-template-columns: minmax(0, 1fr); } }
                 @media (max-width: 640px) { .inv-vdr-grid { padding: 0 16px 24px; } }
+                .inv-meetings-layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); min-height: 100vh; background: var(--inv-bg); }
+                .inv-meetings-sidebar { border-right: 1px solid var(--inv-divider); display: flex; flex-direction: column; background: #ffffff; }
+                .inv-meetings-workspace { padding: 28px 32px 40px; min-width: 0; }
+                .inv-meetings-prep-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; margin-bottom: 20px; }
+                .inv-meetings-crm-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+                @media (max-width: 1024px) { .inv-meetings-layout { grid-template-columns: minmax(0, 1fr); } .inv-meetings-sidebar { border-right: none; border-bottom: 1px solid var(--inv-divider); } .inv-meetings-prep-grid, .inv-meetings-crm-grid { grid-template-columns: minmax(0, 1fr); } }
+                @media (max-width: 640px) { .inv-meetings-workspace { padding: 18px 16px 32px; } }
                 .inv-kanban-4col { display: grid; grid-template-columns: repeat(4, minmax(175px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px; }
                 @media (max-width: 1180px) { .inv-pipeline-grid { grid-template-columns: minmax(0, 1fr); } }
                 @media (max-width: 640px) { .inv-pipeline-grid { padding: 16px; } .inv-kanban-4col { grid-template-columns: minmax(0, 1fr); } }
@@ -3838,17 +3845,16 @@ export default class InvestorDashboardView extends AbstractView {
                 }
 
                 queueHtml += `
-                    <div class="meeting-list-card ${isSelected ? 'selected' : ''}" data-id="${m.id}" style="padding: 16px; border: 1px solid ${isSelected ? 'var(--brand-secondary)' : 'var(--inv-divider)'}; background: ${isSelected ? 'var(--brand-secondary-soft)' : 'rgba(255,255,255,0.01)'}; border-radius: 8px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s; box-shadow: ${isSelected ? 'var(--shadow-glow)' : 'none'};">
-                        <div class="flex justify-between items-start mb-2">
-                            <span style="font-size: 0.68rem; color: var(--inv-text-secondary); font-weight: 500;">${m.time}</span>
-                            <span class="${badgeClass}" style="font-size: 0.58rem; padding: 2px 6px; border-radius: 4px;">${statusLabel}</span>
+                    <div class="meeting-list-card ${isSelected ? 'selected' : ''}" data-id="${m.id}" style="padding: 14px; border: 1px solid ${isSelected ? '#1c4b3d' : 'var(--inv-divider)'}; background: ${isSelected ? '#f4f9f6' : '#ffffff'}; border-radius: 10px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s;">
+                        <div class="flex justify-between items-start mb-1.5" style="gap: 8px;">
+                            <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--inv-text-primary); margin: 0;">${m.startupName}</h4>
+                            <span class="${badgeClass}" style="font-size: 0.58rem; padding: 2px 7px; border-radius: 999px; font-weight: 700;">${statusLabel}</span>
                         </div>
-                        <h4 style="font-size: 0.85rem; font-weight: 600; color: var(--inv-text-primary); margin-bottom: 4px;">${m.startupName}</h4>
-                        <div class="text-xs text-muted mb-2">${m.title}</div>
-                        <div class="text-xs text-secondary flex items-center gap-2">
-                            <span>via ${m.platform}</span>
+                        <div class="text-xs text-muted mb-2" style="font-size: 0.75rem;">${m.title}</div>
+                        <div class="text-xs text-secondary flex items-center gap-2" style="font-size: 0.7rem;">
+                            <span>${m.time}</span>
                             <span>•</span>
-                            <span>${m.duration}</span>
+                            <span>${m.duration} via ${m.platform}</span>
                         </div>
                     </div>
                 `;
@@ -3869,12 +3875,15 @@ export default class InvestorDashboardView extends AbstractView {
             `;
         } else {
             // Diligence Checklist HTML
+            const prepTotal = (m.prepChecklist || []).length;
+            const prepDone = (m.prepChecklist || []).filter(i => i.done).length;
+            const prepPct = prepTotal > 0 ? Math.round((prepDone / prepTotal) * 100) : 0;
             let checklistHtml = '';
-            if (m.prepChecklist && m.prepChecklist.length > 0) {
+            if (prepTotal > 0) {
                 m.prepChecklist.forEach((item, idx) => {
                     checklistHtml += `
-                        <div class="prep-checklist-item" data-meeting-id="${m.id}" data-idx="${idx}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--inv-divider); border-radius: 6px; font-size: 0.8rem; cursor: pointer; transition: background 0.2s;">
-                            <input type="checkbox" ${item.done ? 'checked' : ''} style="cursor: pointer; accent-color: var(--inv-accent);">
+                        <div class="prep-checklist-item" data-meeting-id="${m.id}" data-idx="${idx}" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #f9fbfa; border: 1px solid var(--inv-divider); border-radius: 8px; font-size: 0.78rem; cursor: pointer; transition: background 0.2s;">
+                            <input type="checkbox" ${item.done ? 'checked' : ''} style="cursor: pointer; accent-color: #1c4b3d;">
                             <span style="text-decoration: ${item.done ? 'line-through' : 'none'}; color: ${item.done ? 'var(--inv-text-secondary)' : 'var(--inv-text-primary)'};">${item.task}</span>
                         </div>
                     `;
@@ -3954,154 +3963,141 @@ export default class InvestorDashboardView extends AbstractView {
                 ctaButtonHtml = `<a href="${this.escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background: var(--inv-accent); color:#fff; font-weight:700; border-radius: 6px;">Join Zoom Call</a>`;
             }
 
+            const initialsOf = (name) => String(name || 'U').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
             workspaceHtml = `
-                <!-- Meeting Workspace Container -->
-                <div class="flex justify-between items-start mb-6" style="padding-bottom: 20px; padding-right: 170px; border-bottom: 1px solid var(--inv-divider);">
+                <!-- Meeting Workspace Header -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 18px; padding-right: 170px; margin-bottom: 20px; border-bottom: 1px solid var(--inv-divider); flex-wrap: wrap; gap: 14px;">
                     <div>
-                        <div class="flex items-center gap-3 mb-2" style="flex-wrap: wrap;">
-                            <h1 style="font-size: 1.75rem; font-weight: 600; color: var(--inv-text-primary); margin:0;">${m.startupName}</h1>
+                        <div class="flex items-center gap-3 mb-1.5" style="flex-wrap: wrap;">
+                            <h1 style="font-size: 1.6rem; font-weight: 700; color: var(--inv-text-primary); margin:0;">${m.startupName}</h1>
                             ${statusBadge}
                         </div>
                         <div class="text-sm text-muted" style="margin-bottom: 4px;">${m.title}</div>
                         <div class="text-xs text-secondary">${m.time} • ${m.duration} via ${m.platform}</div>
                     </div>
-                    <div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
                         ${ctaButtonHtml}
+                        ${linkedDeal ? `
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button class="btn btn-sm btn-outline meetings-cta-action-btn" data-action="view-profile" data-id="${m.dealId}" style="font-size: 0.72rem; padding: 5px 10px; background: #ffffff;">👤 View Founder Profile</button>
+                                <button class="btn btn-sm btn-outline meetings-cta-action-btn" data-action="open-diligence" data-id="${m.dealId}" style="font-size: 0.72rem; padding: 5px 10px; background: #ffffff;">📂 Open Diligence Context</button>
+                            </div>
+                        ` : ''}
                     </div>
                 </div>
 
-                <!-- Attendee Info Card -->
-                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--inv-divider); border-radius: 8px; padding: 16px; margin-bottom: 24px;">
-                    <h3 class="text-xs font-semibold mb-3 uppercase text-muted" style="letter-spacing: 0.5px;">Attendees & Roles</h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
-                        <div class="flex items-center gap-2">
-                            <span style="font-size: 1.2rem;">${this.getIcon('PHONE')}</span>
+                <!-- Attendees & Roles -->
+                <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <h3 class="text-xs font-semibold mb-3 uppercase text-muted" style="letter-spacing: 0.5px; margin-top: 0;">Attendees &amp; Roles</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+                        <div class="flex items-center gap-3">
+                            <div style="width: 34px; height: 34px; border-radius: 50%; background: #edf6f1; color: #1c4b3d; font-weight: 700; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${initialsOf(m.attendees.founder)}</div>
                             <div>
-                                <div class="text-xs text-muted">Founder / Speaker</div>
                                 <div class="text-sm font-semibold">${m.attendees.founder}</div>
+                                <div class="text-xs text-muted">Founder &amp; Speaker</div>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span style="font-size: 1.2rem;">${this.getIcon('FILE')}</span>
+                        <div class="flex items-center gap-3">
+                            <div style="width: 34px; height: 34px; border-radius: 50%; background: #eff6ff; color: #1d4ed8; font-weight: 700; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${initialsOf(m.attendees.partner)}</div>
                             <div>
-                                <div class="text-xs text-muted">Lead Partner</div>
                                 <div class="text-sm font-semibold">${m.attendees.partner}</div>
+                                <div class="text-xs text-muted">Lead Partner</div>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span style="font-size: 1.2rem;">${this.getIcon('ADMIN')}</span>
+                        <div class="flex items-center gap-3">
+                            <div style="width: 34px; height: 34px; border-radius: 50%; background: #f1f5f9; color: #334155; font-weight: 700; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${initialsOf(m.attendees.coordinator)}</div>
                             <div>
-                                <div class="text-xs text-muted">Admin Coordinator</div>
                                 <div class="text-sm font-semibold">${m.attendees.coordinator}</div>
+                                <div class="text-xs text-muted">Admin Coordinator</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Split Prep Section -->
-                <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; margin-bottom: 24px;">
-                    <div class="flex flex-col gap-4">
-                        <!-- Objective -->
-                        <div style="background: var(--inv-surface); padding: 20px; border-radius: 8px; border: 1px solid var(--inv-divider); flex: 1;">
-                            <h3 class="text-xs font-semibold mb-2 uppercase text-muted" style="letter-spacing: 0.5px;">Objective</h3>
-                            <p class="text-sm" style="line-height: 1.5; color: var(--inv-text-primary);">${m.objective}</p>
+                <!-- 2x2 Prep & Context Grid -->
+                <div class="inv-meetings-prep-grid">
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <div style="background: #ffffff; padding: 18px; border-radius: 12px; border: 1px solid var(--inv-divider); box-shadow: 0 2px 8px rgba(15,23,42,0.03); flex: 1;">
+                            <h3 class="text-xs font-semibold mb-2 uppercase text-muted" style="letter-spacing: 0.5px; margin-top: 0;">Objective</h3>
+                            <p class="text-sm" style="line-height: 1.55; color: var(--inv-text-primary); margin: 0;">${m.objective}</p>
                         </div>
-                        <!-- Team Context -->
-                        <div style="background: var(--inv-surface); padding: 20px; border-radius: 8px; border: 1px solid var(--inv-divider); flex: 1;">
-                            <h3 class="text-xs font-semibold mb-2 uppercase text-muted" style="letter-spacing: 0.5px;">Team Context</h3>
-                            <p class="text-sm" style="line-height: 1.5; color: var(--inv-text-primary);">${m.teamContext}</p>
+                        <div style="background: #ffffff; padding: 18px; border-radius: 12px; border: 1px solid var(--inv-divider); box-shadow: 0 2px 8px rgba(15,23,42,0.03); flex: 1;">
+                            <h3 class="text-xs font-semibold mb-2 uppercase text-muted" style="letter-spacing: 0.5px; margin-top: 0;">Team Context</h3>
+                            <p class="text-sm" style="line-height: 1.55; color: var(--inv-text-primary); margin: 0;">${m.teamContext}</p>
                         </div>
                     </div>
 
-                    <!-- Prep Checklist & Diligence -->
-                    <div style="background: var(--inv-surface); padding: 20px; border-radius: 8px; border: 1px solid var(--inv-divider); display: flex; flex-direction: column; gap: 16px;">
-                        <div>
-                            <h3 class="text-xs font-semibold mb-2 uppercase text-muted" style="letter-spacing: 0.5px;">Prep Checklist</h3>
-                            <div class="flex flex-col gap-2">
-                                ${checklistHtml}
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <div style="background: #ffffff; padding: 18px; border-radius: 12px; border: 1px solid var(--inv-divider); box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px;">
+                                <h3 class="text-xs font-semibold uppercase text-muted" style="letter-spacing: 0.5px; margin: 0;">Prep Checklist</h3>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div style="width: 56px; height: 5px; background: #e2e8f0; border-radius: 999px; overflow: hidden;"><div style="width: ${prepPct}%; height: 100%; background: #1c4b3d;"></div></div>
+                                    <span style="font-size: 0.72rem; font-weight: 700; color: var(--inv-text-primary);">${prepDone}/${prepTotal}</span>
+                                </div>
                             </div>
+                            <div class="flex flex-col gap-2">${checklistHtml}</div>
                         </div>
 
-                        <div style="border-top: 1px dashed var(--inv-divider); padding-top: 16px;">
-                            <h3 class="text-xs font-semibold mb-2 uppercase text-muted" style="letter-spacing: 0.5px;">Diligence & Matching Context</h3>
-                            <div style="display: grid; grid-template-columns: 1fr; gap: 12px;">
-                                <div style="background: rgba(0,0,0,0.15); border: 1px solid var(--inv-divider); border-radius: 6px; padding: 12px;">
-                                    ${diligenceStateHtml}
-                                </div>
-                                <div style="font-size: 0.72rem; line-height: 1.4; color: var(--inv-text-secondary); background: rgba(255,255,255,0.02); padding: 10px; border-radius: 6px;">
-                                    <strong>Previous Interaction:</strong> ${m.previousInteractions}
-                                </div>
+                        <div style="background: #ffffff; padding: 18px; border-radius: 12px; border: 1px solid var(--inv-divider); box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                            <h3 class="text-xs font-semibold mb-3 uppercase text-muted" style="letter-spacing: 0.5px; margin-top: 0;">Diligence &amp; Matching Context</h3>
+                            <div style="background: #f8faf9; border: 1px solid var(--inv-divider); border-radius: 8px; padding: 12px; margin-bottom: 10px;">
+                                ${diligenceStateHtml}
+                            </div>
+                            <div style="font-size: 0.74rem; line-height: 1.45; color: var(--inv-text-secondary); background: #f8faf9; border: 1px solid var(--inv-divider); padding: 10px 12px; border-radius: 8px;">
+                                <strong>Previous Interaction:</strong> ${m.previousInteractions}
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Live Notes workspace with Autocomplete Templates -->
-                <div style="background: var(--inv-surface); border: 1px solid var(--inv-divider); border-radius: 8px; overflow: hidden; margin-bottom: 24px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--inv-divider);">
+                <!-- Live Meeting Notes -->
+                <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; overflow: hidden; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: #f8faf9; border-bottom: 1px solid var(--inv-divider); flex-wrap: wrap; gap: 10px;">
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <h3 class="text-xs font-semibold uppercase text-muted" style="margin: 0; letter-spacing: 0.5px;">Live Meeting Notes</h3>
-                            <select id="meetingTemplateSelector" data-meeting-id="${m.id}" style="background: var(--inv-surface-2); border: 1px solid var(--inv-divider); border-radius: 4px; color: var(--inv-text-primary); font-size: 0.72rem; padding: 2px 6px; outline: none; cursor: pointer;">
+                            <select id="meetingTemplateSelector" data-meeting-id="${m.id}" style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 6px; color: var(--inv-text-primary); font-size: 0.74rem; padding: 4px 8px; outline: none; cursor: pointer;">
                                 <option value="" disabled selected>Load Template...</option>
                                 <option value="default">Default Prep Template</option>
                                 <option value="tech">Technical Audit Template</option>
-                                <option value="gtm">GTM & Traction Template</option>
+                                <option value="gtm">GTM &amp; Traction Template</option>
                                 <option value="blank">Blank Sheet</option>
                             </select>
                         </div>
-                        <div id="notesSaveIndicator" style="font-size: 0.7rem; color: var(--inv-text-secondary); display: flex; align-items: center; gap: 6px;">
-                            <span id="notesIndicatorDot" style="width: 6px; height: 6px; border-radius: 50%; background: var(--inv-success);"></span>
-                            <span id="notesIndicatorText">${this.getIcon('CHECK')} Autosaved</span>
+                        <div id="notesSaveIndicator" style="font-size: 0.72rem; color: #15803d; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+                            <span id="notesIndicatorDot" style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a;"></span>
+                            <span id="notesIndicatorText">Autosaved to CRM</span>
                         </div>
                     </div>
-                    <div style="padding: 16px;">
-                        <textarea id="meetingLiveNotesArea" data-meeting-id="${m.id}" placeholder="Type notes here... autosaves to state. Selecting a template will overwrite current notes." style="width: 100%; height: 180px; background: transparent; border: none; color: var(--inv-text-primary); resize: none; outline: none; font-family: 'Inter', sans-serif; font-size: 0.825rem; line-height: 1.6;">${m.notes || ''}</textarea>
+                    <div style="padding: 14px 18px;">
+                        <textarea id="meetingLiveNotesArea" data-meeting-id="${m.id}" placeholder="Type meeting notes here... autosaves continuously." style="width: 100%; height: 150px; background: transparent; border: none; color: var(--inv-text-primary); resize: vertical; outline: none; font-family: 'Inter', sans-serif; font-size: 0.84rem; line-height: 1.6;">${m.notes || ''}</textarea>
                     </div>
                 </div>
 
-                <!-- Post-Meeting Decisions Dashboard Handoff -->
-                <div style="background: rgba(201, 162, 39, 0.03); border: 1px dashed var(--inv-accent); border-radius: 8px; padding: 20px;">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-xs font-semibold uppercase text-accent" style="color: var(--inv-premium); letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; margin: 0;">
-                            <span>${this.getIcon('INFO')}</span> Post-Meeting CRM Decisive Capture
-                        </h3>
-                        <div style="display: flex; gap: 8px;">
-                            ${linkedDeal ? `
-                                <button class="btn btn-sm btn-outline meetings-cta-action-btn" data-action="reschedule-meeting" data-id="${m.id}" style="font-size: 0.7rem; padding: 4px 8px;">${this.getIcon('INFO')} Reschedule Meeting</button>
-                                <button class="btn btn-sm btn-outline meetings-cta-action-btn" data-action="view-profile" data-id="${m.dealId}" style="font-size: 0.7rem; padding: 8px 12px;">${this.getIcon('INFO')} View Founder Profile</button>
-                                <button class="btn btn-sm btn-outline meetings-cta-action-btn" data-action="open-diligence" data-id="${m.dealId}" style="font-size: 0.7rem; padding: 4px 8px;">${this.getIcon('INFO')} Open Diligence Context</button>
-                            ` : ''}
-                        </div>
+                <!-- Post-Meeting CRM Handoff -->
+                <div style="background: #ffffff; border: 1px solid var(--inv-divider); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <div class="flex justify-between items-center mb-3" style="flex-wrap: wrap; gap: 10px;">
+                        <h3 class="text-xs font-semibold uppercase text-muted" style="letter-spacing: 0.5px; margin: 0;">Post-Meeting CRM Handoff</h3>
+                        ${linkedDeal ? `<button class="btn btn-sm btn-outline meetings-cta-action-btn" data-action="reschedule-meeting" data-id="${m.id}" style="font-size: 0.72rem; padding: 4px 10px; background: #ffffff;">Reschedule Meeting</button>` : ''}
                     </div>
-                    
-                    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start;">
-                        <!-- Conviction log slider -->
+                    <div class="inv-meetings-crm-grid">
                         <div>
                             <div class="flex justify-between items-center mb-2">
-                                <span style="font-size: 0.78rem; font-weight: 600; color: var(--inv-text-primary);">Log Internal Conviction Rating</span>
-                                <strong id="convictionSliderDisplay" style="color: var(--inv-premium); font-size: 1rem;">${currentConviction}/10</strong>
+                                <span style="font-size: 0.78rem; font-weight: 600; color: var(--inv-text-primary);">Log Conviction Score</span>
+                                <strong id="convictionSliderDisplay" style="color: #1c4b3d; font-size: 0.95rem;">${currentConviction}/10</strong>
                             </div>
                             <div class="flex items-center gap-3">
-                                <input type="range" id="postConvictionSlider" min="1" max="10" value="${currentConviction || 5}" style="flex: 1; accent-color: var(--inv-accent); cursor: pointer;">
-                                <button class="btn btn-primary btn-sm meetings-cta-action-btn" data-action="log-conviction" data-meeting-id="${m.id}" data-deal-id="${m.dealId}" style="white-space: nowrap; padding: 6px 12px; font-size: 0.72rem;">Log Score</button>
+                                <input type="range" id="postConvictionSlider" min="1" max="10" value="${currentConviction || 5}" style="flex: 1; accent-color: #1c4b3d; cursor: pointer;">
+                                <button class="btn btn-primary btn-sm meetings-cta-action-btn" data-action="log-conviction" data-meeting-id="${m.id}" data-deal-id="${m.dealId}" style="white-space: nowrap; padding: 6px 12px; font-size: 0.72rem; background: #1c4b3d; border-color: #1c4b3d;">Log Score</button>
                             </div>
-                            <div class="text-xs text-muted mt-2">Log updates conviction tag in the pipeline tracker.</div>
                         </div>
-
-                        <!-- Quick pipeline sync options -->
                         <div>
                             <div style="font-size: 0.78rem; font-weight: 600; color: var(--inv-text-primary); margin-bottom: 8px;">Trigger CRM Handoff Action</div>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                ${linkedDeal && linkedDeal.status !== 'interest_sent' ? `
-                                    <button class="btn btn-outline btn-sm meetings-cta-action-btn" data-action="request_intro" data-id="${m.dealId}" style="font-size: 0.72rem; padding: 6px 12px;">Request Intro</button>
-                                ` : ''}
-                                ${linkedDeal && linkedDeal.vaultState !== 'unlocked' ? `
-                                    <button class="btn btn-outline btn-sm meetings-cta-action-btn" data-action="request_vdr" data-id="${m.dealId}" style="border-color: var(--inv-warning); color: var(--inv-warning); font-size: 0.72rem; padding: 6px 12px;">Request VDR</button>
-                                ` : ''}
-                                ${linkedDeal && linkedDeal.status !== 'pass' ? `
-                                    <button class="btn btn-outline btn-sm meetings-cta-action-btn" data-action="pass" data-id="${m.dealId}" style="border-color: var(--inv-error); color: var(--inv-error); font-size: 0.72rem; padding: 6px 12px;">Pass</button>
-                                ` : ''}
-                                <button class="btn btn-outline btn-sm meetings-cta-action-btn" data-action="follow-up-meeting" data-id="${m.dealId}" style="font-size: 0.72rem; padding: 6px 12px;">Schedule Follow-up</button>
+                                ${linkedDeal && linkedDeal.status !== 'interest_sent' ? `<button class="btn btn-outline btn-sm meetings-cta-action-btn" data-action="request_intro" data-id="${m.dealId}" style="font-size: 0.72rem; padding: 6px 10px; background: #ffffff;">Request Intro</button>` : ''}
+                                ${linkedDeal && linkedDeal.vaultState !== 'unlocked' ? `<button class="btn btn-outline btn-sm meetings-cta-action-btn" data-action="request_vdr" data-id="${m.dealId}" style="border-color: #d97706; color: #b45309; font-size: 0.72rem; padding: 6px 10px; background: #ffffff;">Request VDR</button>` : ''}
+                                ${linkedDeal && linkedDeal.status !== 'pass' ? `<button class="btn btn-outline btn-sm meetings-cta-action-btn" data-action="pass" data-id="${m.dealId}" style="border-color: rgba(220,38,38,0.28); color: #b91c1c; font-size: 0.72rem; padding: 6px 10px; background: #ffffff;">Pass</button>` : ''}
+                                <button class="btn btn-outline btn-sm meetings-cta-action-btn" data-action="follow-up-meeting" data-id="${m.dealId}" style="font-size: 0.72rem; padding: 6px 10px; background: #ffffff;">Schedule Follow-up</button>
                             </div>
                         </div>
                     </div>
@@ -4110,33 +4106,27 @@ export default class InvestorDashboardView extends AbstractView {
         }
 
         return `
-            <div class="flex h-full" style="height: 100vh; overflow: hidden; background: var(--inv-bg);">
-                <!-- Calendar Column -->
-                <div class="inv-calendar-sidebar" style="flex: 0 0 360px; border-right: 1px solid var(--inv-divider); display: flex; flex-direction: column; background: var(--inv-surface); height: 100%;">
-                    
-                    <!-- Search and filters -->
-                    <div style="padding: 20px 24px; border-bottom: 1px solid var(--inv-divider);">
-                        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 12px; color: var(--inv-text-primary);">Meeting Manager</h2>
+            <div class="inv-meetings-layout">
+                <div class="inv-calendar-sidebar inv-meetings-sidebar">
+                    <div style="padding: 20px; border-bottom: 1px solid var(--inv-divider);">
+                        <h2 style="font-size: 1.2rem; font-weight: 700; margin: 0 0 12px 0; color: var(--inv-text-primary);">Meeting Manager</h2>
                         <div class="flex items-center gap-2 mb-3" style="width: 100%;">
-                            <input type="text" id="meetingsSearchInput" value="${this.state.meetingsSearch || ''}" placeholder="Search meetings or founders..." style="flex: 1; padding: 8px 12px; font-size: 0.8rem; background: var(--inv-surface-2); border: 1px solid var(--inv-divider); border-radius: 6px; color: var(--inv-text-primary); outline: none;">
+                            <input type="text" id="meetingsSearchInput" value="${this.state.meetingsSearch || ''}" placeholder="Search meetings or founders..." style="flex: 1; padding: 8px 12px; font-size: 0.8rem; background: #f8faf9; border: 1px solid var(--inv-divider); border-radius: 8px; color: var(--inv-text-primary); outline: none;">
                         </div>
-                        <div class="flex gap-2" style="background: rgba(255,255,255,0.02); border: 1px solid var(--inv-divider); border-radius: 6px; padding: 2px;">
-                            <button class="meetings-filter-btn ${filter === 'upcoming' ? 'active' : ''}" data-filter="upcoming" style="flex: 1; background: ${filter === 'upcoming' ? 'var(--inv-accent)' : 'transparent'}; border: none; border-radius: 4px; padding: 6px 0; font-size: 0.75rem; color: ${filter === 'upcoming' ? '#fff' : 'var(--inv-text-secondary)'}; font-weight: 600; cursor: pointer; transition: all 0.2s; outline: none;">Upcoming</button>
-                            <button class="meetings-filter-btn ${filter === 'history' ? 'active' : ''}" data-filter="history" style="flex: 1; background: ${filter === 'history' ? 'var(--inv-accent)' : 'transparent'}; border: none; border-radius: 4px; padding: 6px 0; font-size: 0.75rem; color: ${filter === 'history' ? '#fff' : 'var(--inv-text-secondary)'}; font-weight: 600; cursor: pointer; transition: all 0.2s; outline: none;">History</button>
+                        <div class="flex gap-1" style="background: #f1f5f9; border-radius: 8px; padding: 3px;">
+                            <button class="meetings-filter-btn ${filter === 'upcoming' ? 'active' : ''}" data-filter="upcoming" style="flex: 1; background: ${filter === 'upcoming' ? '#1c4b3d' : 'transparent'}; border: none; border-radius: 6px; padding: 6px 0; font-size: 0.75rem; color: ${filter === 'upcoming' ? '#ffffff' : 'var(--inv-text-secondary)'}; font-weight: 600; cursor: pointer; outline: none;">Upcoming</button>
+                            <button class="meetings-filter-btn ${filter === 'history' ? 'active' : ''}" data-filter="history" style="flex: 1; background: ${filter === 'history' ? '#1c4b3d' : 'transparent'}; border: none; border-radius: 6px; padding: 6px 0; font-size: 0.75rem; color: ${filter === 'history' ? '#ffffff' : 'var(--inv-text-secondary)'}; font-weight: 600; cursor: pointer; outline: none;">History</button>
                         </div>
                     </div>
 
-                    <!-- Sync Banner Alert -->
                     ${syncStatusHtml}
 
-                    <!-- Meetings list queue scrollable -->
-                    <div style="flex: 1; overflow-y: auto; padding: 0 24px 24px 24px;">
+                    <div style="flex: 1; overflow-y: auto; padding: 0 20px 24px;">
                         ${queueHtml}
                     </div>
                 </div>
 
-                <!-- Meeting Workspace -->
-                <div style="flex: 1; padding: 40px; background: var(--inv-bg); overflow-y: auto; height: 100%;">
+                <div class="inv-meetings-workspace">
                     ${workspaceHtml}
                 </div>
             </div>
