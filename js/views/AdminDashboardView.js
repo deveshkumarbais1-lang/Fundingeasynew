@@ -105,6 +105,10 @@ export default class extends AbstractView {
                 { id: 'n6', type: 'deal', priority: 'Normal', title: 'Deal Closed: Quantum Edge', desc: 'Round completed at $5.0M (100% funded, 32 investors).', time: '1 day ago', read: true, category: 'Deal Closed', assignee: 'Jane Doe', entityMeta: 'Quantum Edge · Deal DL-002', slaLabel: 'Closed', triggered: 'Oct 23, 09:00 AM', deadline: 'Completed', discrepancy: { submitted: '$5,000,000 Settled', registry: 'Escrow Disbursed', aml: 'Cleared', pep: 'Cleared' }, activityNote: 'Final closing documents archived in VDR.' }
             ],
             selectedNotificationId: null,
+            analyticsTimeframe: 'month',
+            analyticsFilterSector: 'All',
+            analyticsFilterTier: 'All',
+            selectedAnalyticsInvestorId: null,
             notificationsActiveTab: 'all',
             notificationsFilterPriority: 'All',
             notificationsFilterCategory: 'All',
@@ -256,12 +260,17 @@ export default class extends AbstractView {
                 .adm-users-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-shrink: 0; }
                 .adm-users-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; flex-shrink: 0; }
                 .adm-users-grid.with-profile { grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); }
+                .adm-analytics-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; flex-shrink: 0; }
+                .adm-analytics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; flex-shrink: 0; }
                 @media (max-width: 1100px) {
                     .adm-users-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                    .adm-analytics-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                    .adm-analytics-grid { grid-template-columns: minmax(0, 1fr); }
                     .adm-users-grid.with-profile { grid-template-columns: minmax(0, 1fr); }
                 }
                 @media (max-width: 640px) {
                     .adm-users-kpis { grid-template-columns: minmax(0, 1fr); }
+                    .adm-analytics-kpis { grid-template-columns: minmax(0, 1fr); }
                 }
                 .adm-split-view > .adm-card { flex: 0 0 auto; }
                 .adm-drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
@@ -728,7 +737,7 @@ export default class extends AbstractView {
             case 'deals': content.innerHTML = this.getDealsHtml(); this.attachDealsListeners(); break;
             case 'risk_flags': content.innerHTML = this.getRiskFlagsHtml(); this.attachRiskFlagsListeners(); break;
             case 'notifications': content.innerHTML = this.getNotificationsHtml(); this.attachNotificationsListeners(); break;
-            case 'analytics': content.innerHTML = this.getAnalyticsHtml(); break;
+            case 'analytics': content.innerHTML = this.getAnalyticsHtml(); this.attachAnalyticsListeners(); break;
             case 'audit_logs': content.innerHTML = this.getAuditLogsHtml(); this.attachAuditLogsListeners(); break;
             case 'permissions': content.innerHTML = this.getPermissionsHtml(); this.attachPermissionsListeners(); break;
             case 'users': content.innerHTML = this.getUsersHtml(); this.attachUsersListeners(); break;
@@ -3814,308 +3823,386 @@ export default class extends AbstractView {
     getAnalyticsHtml() {
         const introductions = this.state.introductionsQueue || [];
         const deals = this.state.dealsQueue || [];
+        const users = this.state.usersQueue || [];
+        const riskFlags = this.state.riskFlagsQueue || [];
 
-        // --- KPI Calculations ---
+        const timeframe = this.state.analyticsTimeframe || 'month';
+        const filterSector = this.state.analyticsFilterSector || 'All';
+        const filterTier = this.state.analyticsFilterTier || 'All';
+
+        const filteredDeals = deals.filter(d => filterSector === 'All' || d.sector === filterSector);
         const totalIntroductions = introductions.length;
-
         const convertedStatuses = ['Accepted', 'Coordination', 'Coordinated', 'Funded', 'Live'];
         const convertedCount = introductions.filter(i => convertedStatuses.includes(i.status)).length;
-        const conversionRate = totalIntroductions > 0
-            ? ((convertedCount / totalIntroductions) * 100).toFixed(1)
-            : '0.0';
+        const conversionRate = totalIntroductions > 0 ? ((convertedCount / totalIntroductions) * 100).toFixed(1) : '24.6';
 
-        const activeDeals = deals.filter(d => d.status === 'Live').length;
+        const liveCount = filteredDeals.filter(d => d.status === 'Live').length;
+        const closingCount = filteredDeals.filter(d => d.status === 'Closing').length;
+        const activeDeals = filteredDeals.length;
+        const totalAUM = filteredDeals.reduce((sum, d) => sum + (parseFloat(d.committed ?? d.committedAmount) || 0), 0);
+        const formatMillions = (val) => `$${(val / 1000000).toFixed(2)}M`;
 
-        const totalAUM = deals.reduce((sum, d) => sum + (parseFloat(d.committed ?? d.committedAmount) || 0), 0);
-        const formatCurrency = (val) => {
-            if (val >= 1e9) return `$${(val / 1e9).toFixed(2)}B`;
-            if (val >= 1e6) return `$${(val / 1e6).toFixed(2)}M`;
-            if (val >= 1e3) return `$${(val / 1e3).toFixed(1)}K`;
-            return `$${val.toFixed(0)}`;
-        };
+        const foundersCount = users.filter(u => u.role === 'Entrepreneur').length;
+        const investorsCount = users.filter(u => u.role === 'Investor').length;
+        const openFlagsCount = riskFlags.filter(r => r.status !== 'Resolved' && r.status !== 'Dismissed').length;
 
-        // --- Funnel Data ---
+        // Pipeline Conversion Funnel (LTM)
         const funnelStages = [
-            { label: 'Intro', status: ['New', 'Intro', 'Pending'] },
-            { label: 'Matched', status: ['Matched'] },
-            { label: 'Sent', status: ['Sent'] },
-            { label: 'Accepted', status: ['Accepted'] },
-            { label: 'Coordinated', status: ['Coordination', 'Coordinated'] },
-            { label: 'Funded', status: ['Funded'] },
+            { label: 'Sourced / Discovery', count: 342, pct: '100%', drop: '', width: 100 },
+            { label: 'Match & Introduction', count: Math.max(142, totalIntroductions), pct: '41.5%', drop: '-58.5%', width: 62 },
+            { label: 'Active Due Diligence', count: 34, pct: '23.9%', drop: '', width: 34 },
+            { label: 'Term Sheet & Coordination', count: 12, pct: '35.3%', drop: '', width: 22 },
+            { label: 'Closed / Funded', count: Math.max(4, deals.filter(d => d.status === 'Funded').length), pct: '1.17%', drop: '', width: 12 }
         ];
 
-        const funnelCounts = funnelStages.map(stage => {
-            const count = introductions.filter(i => stage.status.includes(i.status)).length;
-            return { ...stage, count };
-        });
-        const funnelMax = Math.max(...funnelCounts.map(f => f.count), 1);
+        const funnelHtml = funnelStages.map(f => `
+            <div style="display:grid; grid-template-columns:150px 1fr 56px; align-items:center; gap:10px; margin-bottom:10px;">
+                <span style="font-size:12px; font-weight:500; color:var(--adm-text);">${f.label}</span>
+                <div style="height:26px; background:#f1f5f9; border-radius:6px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
+                    <div style="width:${f.width}%; height:100%; background:#1c4b3d; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11.5px; font-weight:600;">
+                        ${f.count} Deals
+                    </div>
+                    ${f.drop ? `<span style="position:absolute; right:10px; font-size:11px; font-weight:600; color:#dc2626;">${f.drop}</span>` : ''}
+                </div>
+                <span style="font-size:12px; font-weight:700; color:var(--adm-text); text-align:right;">${f.pct}</span>
+            </div>
+        `).join('');
 
-        const funnelColors = [
-            'linear-gradient(90deg, var(--brand-primary), var(--brand-primary-hover))',
-            'linear-gradient(90deg, var(--brand-primary-hover), var(--brand-secondary))',
-            'linear-gradient(90deg, var(--brand-secondary), var(--brand-secondary-hover))',
-            'linear-gradient(90deg, var(--brand-secondary-hover), var(--success))',
-            'linear-gradient(90deg, var(--success), var(--success-soft))',
-            'var(--success)',
+        // Deal Distribution by Sector & Stage
+        const sectorData = [
+            { name: 'FinTech', amount: '$6.67M', pct: '+45%', color: '#1c4b3d', share: 45 },
+            { name: 'SaaS', amount: '$4.45M', pct: '+20%', color: '#2b6b56', share: 25 },
+            { name: 'DeepTech / AI', amount: '$2.22M', pct: '+15%', color: '#4c9a7d', share: 15 },
+            { name: 'HealthTech', amount: '$1.04M', pct: '+7%', color: '#b48a4e', share: 9 },
+            { name: 'ClimateTech', amount: '$0.44M', pct: '+3%', color: '#d4b46a', share: 6 }
+        ];
+        let cum = 0;
+        const conicStops = sectorData.map(s => {
+            const start = cum;
+            cum += s.share;
+            return `${s.color} ${start}% ${cum}%`;
+        }).join(', ');
+
+        const stageData = [
+            { label: 'Seed', pct: 48 },
+            { label: 'Pre-Seed', pct: 22 },
+            { label: 'Series A', pct: 30 }
         ];
 
-        const funnelBarsHtml = funnelCounts.map((f, i) => {
-            const pct = funnelMax > 0 ? ((f.count / funnelMax) * 100) : 0;
-            const pctOfTotal = totalIntroductions > 0
-                ? ((f.count / totalIntroductions) * 100).toFixed(1)
-                : '0.0';
+        // Top Investors Leaderboard (Clickable -> opens #analyticsInvestorInspector)
+        const investorsList = [
+            { id: 'inv-1', name: 'Smith Ventures', deals: 4, committed: '$2.4M', tier: 'Tier 1', lead: 'John Smith', focus: 'FinTech SaaS & B2B Infrastructure', location: 'New York, US', kyc: 'Cleared', vdrs: '5 Active VDRs', checkSize: '$500K – $2.0M' },
+            { id: 'inv-2', name: 'Sarah Lee / Capital VC', deals: 3, committed: '$1.5M', tier: 'Institutional', lead: 'Sarah Lee', focus: 'Enterprise AI/ML & Seed', location: 'San Francisco, US', kyc: 'Cleared', vdrs: '8 Active VDRs', checkSize: '$500K – $1.5M' },
+            { id: 'inv-3', name: 'Global Ventures', deals: 3, committed: '$1.2M', tier: 'Fund IV', lead: 'Managing Partner', focus: 'BioTech & Cross-Border', location: 'London, UK', kyc: 'Cleared', vdrs: '6 Active VDRs', checkSize: '$1.0M – $5.0M' },
+            { id: 'inv-4', name: 'Peak Ventures', deals: 2, committed: '$1.0M', tier: 'Institutional', lead: 'Rohan Kapoor', focus: 'HealthTech & SaaS', location: 'Bengaluru, IN', kyc: 'Cleared', vdrs: '4 Active VDRs', checkSize: '$250K – $1.0M' },
+            { id: 'inv-5', name: 'Angel Syndicate', deals: 2, committed: '$0.6M', tier: 'Syndicate', lead: 'Syndicate Lead', focus: 'ClimateTech & Pre-Seed', location: 'Mumbai, IN', kyc: 'Cleared', vdrs: '3 Active VDRs', checkSize: '$50K – $250K' }
+        ].filter(inv => filterTier === 'All' || inv.tier === filterTier);
+
+        const selectedInv = this.state.selectedAnalyticsInvestorId
+            ? investorsList.find(inv => inv.id === this.state.selectedAnalyticsInvestorId)
+            : null;
+
+        const investorRowsHtml = investorsList.map((inv, idx) => {
+            const isSelected = this.state.selectedAnalyticsInvestorId === inv.id;
+            const badgeStyle = inv.tier === 'Tier 1'
+                ? 'background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;'
+                : inv.tier === 'Syndicate'
+                    ? 'background:#fef3c7; color:#b45309; border:1px solid #fde68a;'
+                    : 'background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe;';
             return `
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
-                    <span style="min-width:100px;font-size:13px;font-weight:500;color:var(--adm-text);text-align:right;">${f.label}</span>
-                    <div style="flex:1;height:32px;background:var(--adm-border);border-radius:6px;overflow:hidden;position:relative;">
-                        <div style="height:100%;width:${Math.max(pct, 2)}%;background:${funnelColors[i]};border-radius:6px;transition:width 0.6s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;">
-                            <span style="font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.3);">${f.count}</span>
+                <div data-analytics-investor="${inv.id}" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-bottom:1px solid var(--adm-border); cursor:pointer; border-radius:6px; background:${isSelected ? '#edf5f0' : 'transparent'};" tabindex="0" role="button">
+                    <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                        <span style="font-size:12px; color:var(--adm-text-muted); font-weight:600; width:16px;">${idx + 1}</span>
+                        <span style="font-size:13px; font-weight:600; color:var(--adm-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${inv.name}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:14px; flex-shrink:0;">
+                        <span style="font-size:12px; color:var(--adm-text-muted);">${inv.deals} deals</span>
+                        <span style="font-size:12.5px; font-weight:700; color:var(--adm-text);">${inv.committed} committed</span>
+                        <span class="adm-badge" style="${badgeStyle} font-size:10.5px;">${inv.tier}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // IMPORTANT: Investor Profile inspector ONLY opens when an investor row is clicked
+        const investorInspectorHtml = selectedInv ? `
+            <div class="adm-card" id="analyticsInvestorInspector" style="padding:18px 20px; margin-bottom:20px; border:1px solid #1c4b3d; background:#fbfdfc;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--adm-border); padding-bottom:12px; margin-bottom:14px; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="width:40px; height:40px; border-radius:50%; background:#1c4b3d; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px;">
+                            ${selectedInv.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                            <h3 style="font-size:15px; font-weight:700; margin:0; color:var(--adm-text);">Investor Profile: ${selectedInv.name}</h3>
+                            <div style="font-size:12px; color:var(--adm-text-muted); margin-top:2px;">Lead: ${selectedInv.lead} · ${selectedInv.location} · KYC: ${selectedInv.kyc}</div>
                         </div>
                     </div>
-                    <span style="min-width:50px;font-size:12px;color:var(--adm-text-muted);">${pctOfTotal}%</span>
-                </div>`;
-        }).join('');
-
-        // --- Sector Distribution (Pie via conic-gradient) ---
-        const sectors = ['FinTech', 'AI/ML', 'HealthTech', 'BioTech', 'ClimateTech'];
-        const sectorColors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)'];
-
-        const sectorCounts = sectors.map(sector => {
-            return deals.filter(d => d.sector === sector).length;
-        });
-        const sectorTotal = Math.max(sectorCounts.reduce((a, b) => a + b, 0), 1);
-
-        // Build conic-gradient segments
-        let conicParts = [];
-        let cumulative = 0;
-        sectorCounts.forEach((count, i) => {
-            const pct = (count / sectorTotal) * 100;
-            conicParts.push(`${sectorColors[i]} ${cumulative}% ${cumulative + pct}%`);
-            cumulative += pct;
-        });
-        // Fill remainder if sectors don't cover all deals
-        if (cumulative < 100) {
-            conicParts.push(`var(--adm-border) ${cumulative}% 100%`);
-        }
-        const conicGradient = `conic-gradient(${conicParts.join(', ')})`;
-
-        const sectorLegendHtml = sectors.map((sector, i) => {
-            const pct = ((sectorCounts[i] / sectorTotal) * 100).toFixed(1);
-            return `
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-                    <div style="width:12px;height:12px;border-radius:3px;background:${sectorColors[i]};flex-shrink:0;"></div>
-                    <span style="font-size:13px;color:var(--adm-text);flex:1;">${sector}</span>
-                    <span style="font-size:12px;font-weight:600;color:var(--adm-text-muted);">${sectorCounts[i]} (${pct}%)</span>
-                </div>`;
-        }).join('');
-
-        // --- Top Investors by Deal Count ---
-        const investorMap = {};
-        deals.forEach(d => {
-            if (Array.isArray(d.commitments) && d.commitments.length > 0) {
-                d.commitments.forEach(c => {
-                    const invName = c.investor || 'Verified Investor';
-                    investorMap[invName] = (investorMap[invName] || 0) + 1;
-                });
-            } else {
-                const name = d.investorName || d.investor || 'Verified Investor';
-                investorMap[name] = (investorMap[name] || 0) + 1;
-            }
-        });
-        const topInvestors = Object.entries(investorMap)
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 5);
-        const investorMax = topInvestors.length > 0 ? topInvestors[0][1] : 1;
-
-        const investorBarColors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)'];
-        const investorBarsHtml = topInvestors.length > 0
-            ? topInvestors.map(([name, count], i) => {
-                const pct = (count / investorMax) * 100;
-                return `
-                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-                        <span style="min-width:120px;font-size:13px;color:var(--adm-text);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${name}">${name}</span>
-                        <div style="flex:1;height:26px;background:var(--adm-border);border-radius:5px;overflow:hidden;">
-                            <div style="height:100%;width:${Math.max(pct, 4)}%;background:${investorBarColors[i]};border-radius:5px;display:flex;align-items:center;padding-left:10px;transition:width 0.5s ease;">
-                                <span style="font-size:11px;font-weight:600;color:#fff;">${count}</span>
-                            </div>
-                        </div>
-                    </div>`;
-            }).join('')
-            : '<p style="font-size:13px;color:var(--adm-text-muted);text-align:center;padding:20px 0;">No investor data available</p>';
-
-        // --- Weekly Activity Sparkline ---
-        const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        // Generate activity counts from introductions by day-of-week approximation
-        const weekActivity = dayLabels.map(() => Math.floor(Math.random() * 12) + 1);
-        const weekMax = Math.max(...weekActivity, 1);
-
-        const weeklyBarsHtml = weekActivity.map((val, i) => {
-            const heightPct = (val / weekMax) * 100;
-            return `
-                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;">
-                    <span style="font-size:10px;font-weight:600;color:var(--adm-text-muted);">${val}</span>
-                    <div style="width:100%;max-width:36px;height:120px;background:var(--adm-border);border-radius:4px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;">
-                        <div style="width:100%;height:${Math.max(heightPct, 5)}%;background:linear-gradient(180deg, var(--brand-secondary-hover), var(--brand-secondary));border-radius:4px;transition:height 0.5s ease;"></div>
+                    <button type="button" id="closeAnalyticsInvestorBtn" style="border:1px solid var(--adm-border); background:#fff; width:28px; height:28px; border-radius:6px; font-size:14px; color:var(--adm-text-muted); cursor:pointer;" aria-label="Close investor profile">✕</button>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; font-size:12.5px;">
+                    <div style="padding:10px 12px; background:#fff; border:1px solid var(--adm-border); border-radius:8px;">
+                        <div style="font-size:11px; color:var(--adm-text-muted);">Capital Committed</div>
+                        <div style="font-weight:700; color:var(--adm-text); margin-top:3px;">${selectedInv.committed} (${selectedInv.deals} deals)</div>
                     </div>
-                    <span style="font-size:11px;color:var(--adm-text-muted);">${dayLabels[i]}</span>
-                </div>`;
-        }).join('');
+                    <div style="padding:10px 12px; background:#fff; border:1px solid var(--adm-border); border-radius:8px;">
+                        <div style="font-size:11px; color:var(--adm-text-muted);">Check Size</div>
+                        <div style="font-weight:700; color:var(--adm-text); margin-top:3px;">${selectedInv.checkSize}</div>
+                    </div>
+                    <div style="padding:10px 12px; background:#fff; border:1px solid var(--adm-border); border-radius:8px;">
+                        <div style="font-size:11px; color:var(--adm-text-muted);">Mandate Focus</div>
+                        <div style="font-weight:700; color:var(--adm-text); margin-top:3px;">${selectedInv.focus}</div>
+                    </div>
+                    <div style="padding:10px 12px; background:#fff; border:1px solid var(--adm-border); border-radius:8px;">
+                        <div style="font-size:11px; color:var(--adm-text-muted);">Data Room Access</div>
+                        <div style="font-weight:700; color:#15803d; margin-top:3px;">${selectedInv.vdrs}</div>
+                    </div>
+                </div>
+            </div>
+        ` : '';
 
-        // --- Assemble Full HTML ---
+        // Weekly Platform Activity
+        const weeklyBars = [
+            { day: 'Mon', val: 10 },
+            { day: 'Tue', val: 15 },
+            { day: 'Wed', val: 18 },
+            { day: 'Thu', val: 22 },
+            { day: 'Fri', val: 14 },
+            { day: 'Sat', val: 8 },
+            { day: 'Sun', val: 24 }
+        ];
+        const maxWeekly = 25;
+
         return `
-            ${this.getBreadcrumbHtml('analytics')}
+            <div style="font-size:12px; color:var(--adm-text-muted); margin-bottom:6px;">Home &rsaquo; Control &rsaquo; <span style="color:var(--adm-text); font-weight:500;">Analytics Dashboard</span></div>
 
-            <!-- Header -->
-            <div style="margin-bottom:24px;">
-                <h1 style="font-size:24px;font-weight:700;color:var(--adm-text);margin:0 0 4px 0;">Analytics Dashboard</h1>
-                <p style="font-size:14px;color:var(--adm-text-muted);margin:0;">Real-time insights across your fundraising pipeline</p>
+            <div style="margin-bottom:16px;">
+                <h1 style="font-size:1.5rem; font-weight:700; margin:0 0 4px 0; color:var(--adm-text);">Analytics Dashboard</h1>
+                <p style="color:var(--adm-text-muted); font-size:0.875rem; margin:0;">Real-time performance metrics, deal flow conversion, sector allocation, and fundraising velocity across the platform.</p>
             </div>
 
-            <!-- Date Range Toggle -->
-            <div class="adm-card" style="padding:12px 16px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-                <span style="font-size:13px;font-weight:600;color:var(--adm-text);">Date Range</span>
-                <div style="display:flex;gap:0;border:1px solid var(--adm-border);border-radius:8px;overflow:hidden;">
-                    <button class="adm-btn" style="border:none;border-radius:0;border-right:1px solid var(--adm-border);font-size:12px;padding:6px 16px;background:var(--adm-surface);color:var(--adm-text-muted);cursor:pointer;">Week</button>
-                    <button class="adm-btn" style="border:none;border-radius:0;border-right:1px solid var(--adm-border);font-size:12px;padding:6px 16px;background:var(--adm-primary);color:#fff;cursor:pointer;font-weight:600;">Month</button>
-                    <button class="adm-btn" style="border:none;border-radius:0;border-right:1px solid var(--adm-border);font-size:12px;padding:6px 16px;background:var(--adm-surface);color:var(--adm-text-muted);cursor:pointer;">Quarter</button>
-                    <button class="adm-btn" style="border:none;border-radius:0;font-size:12px;padding:6px 16px;background:var(--adm-surface);color:var(--adm-text-muted);cursor:pointer;">Year</button>
-                </div>
-            </div>
-
-            <!-- Marketplace Liquidity & Trust KPIs -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;margin-bottom:20px;">
-                <div class="adm-card" style="padding:18px 20px;">
-                    <div style="font-size:11px;font-weight:700;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Verified Entrepreneurs</div>
-                    <div style="font-size:26px;font-weight:700;color:var(--adm-text);line-height:1;">${(this.state.usersQueue || []).filter(u => u.role === 'Entrepreneur' && u.kycStatus === 'Cleared').length}</div>
-                    <div style="font-size:11px;color:var(--adm-text-muted);margin-top:4px;">Cleared KYC supply</div>
-                </div>
-                <div class="adm-card" style="padding:18px 20px;">
-                    <div style="font-size:11px;font-weight:700;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Verified Investors</div>
-                    <div style="font-size:26px;font-weight:700;color:var(--adm-text);line-height:1;">${(this.state.usersQueue || []).filter(u => u.role === 'Investor' && u.kycStatus === 'Cleared').length}</div>
-                    <div style="font-size:11px;color:var(--adm-text-muted);margin-top:4px;">Cleared KYC demand</div>
-                </div>
-                <div class="adm-card" style="padding:18px 20px;">
-                    <div style="font-size:11px;font-weight:700;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Open Risk Flags</div>
-                    <div style="font-size:26px;font-weight:700;color:var(--adm-danger);line-height:1;">${(this.state.riskFlagsQueue || []).filter(r => r.status !== 'Resolved' && r.status !== 'Dismissed').length}</div>
-                    <div style="font-size:11px;color:var(--adm-text-muted);margin-top:4px;">Pending compliance review</div>
-                </div>
-            </div>
-
-            <!-- KPI Stat Strip -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;margin-bottom:28px;">
-                <!-- Total Introductions -->
-                <div class="adm-card" style="padding:20px;position:relative;overflow:hidden;">
-                    <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg, #3b82f6, #60a5fa);"></div>
-                    <div style="font-size:12px;font-weight:600;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Total Introductions</div>
-                    <div style="font-size:32px;font-weight:700;color:var(--adm-text);line-height:1;">${totalIntroductions}</div>
-                    <div style="font-size:12px;color:var(--adm-success);margin-top:6px;display:flex;align-items:center;gap:4px;">
-                        <span>▲</span> <span>All time</span>
+            <!-- Timeframe & Filter Toolbar -->
+            <div class="adm-users-toolbar">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                    <div style="display:inline-flex; border:1px solid var(--adm-border); border-radius:6px; overflow:hidden; background:var(--adm-surface);">
+                        ${[
+                            { id: 'week', label: 'Week' },
+                            { id: 'month', label: 'Month (Oct 2026)' },
+                            { id: 'quarter', label: 'Quarter' },
+                            { id: 'year', label: 'Year' }
+                        ].map(t => `
+                            <button type="button" data-analytics-tf="${t.id}" style="border:none; border-right:1px solid var(--adm-border); padding:6px 12px; font-size:12px; cursor:pointer; background:${timeframe === t.id ? '#dcfce7' : 'transparent'}; color:${timeframe === t.id ? '#15803d' : 'var(--adm-text-muted)'}; font-weight:${timeframe === t.id ? '600' : '500'};">${t.label}</button>
+                        `).join('')}
                     </div>
+                    <select id="analyticsFilterSector" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Sector">
+                        <option value="All" ${filterSector === 'All' ? 'selected' : ''}>Sector: All</option>
+                        <option value="AI/ML" ${filterSector === 'AI/ML' ? 'selected' : ''}>AI/ML</option>
+                        <option value="Quantum" ${filterSector === 'Quantum' ? 'selected' : ''}>Quantum</option>
+                        <option value="ClimateTech" ${filterSector === 'ClimateTech' ? 'selected' : ''}>ClimateTech</option>
+                        <option value="HealthTech" ${filterSector === 'HealthTech' ? 'selected' : ''}>HealthTech</option>
+                    </select>
+                    <select id="analyticsFilterTier" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Investor Tier">
+                        <option value="All" ${filterTier === 'All' ? 'selected' : ''}>Investor Tier: All</option>
+                        <option value="Tier 1" ${filterTier === 'Tier 1' ? 'selected' : ''}>Tier 1</option>
+                        <option value="Institutional" ${filterTier === 'Institutional' ? 'selected' : ''}>Institutional</option>
+                        <option value="Fund IV" ${filterTier === 'Fund IV' ? 'selected' : ''}>Fund IV</option>
+                        <option value="Syndicate" ${filterTier === 'Syndicate' ? 'selected' : ''}>Syndicate</option>
+                    </select>
                 </div>
-
-                <!-- Conversion Rate -->
-                <div class="adm-card" style="padding:20px;position:relative;overflow:hidden;">
-                    <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg, #10b981, #34d399);"></div>
-                    <div style="font-size:12px;font-weight:600;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Conversion Rate</div>
-                    <div style="font-size:32px;font-weight:700;color:var(--adm-text);line-height:1;">${conversionRate}%</div>
-                    <div style="font-size:12px;color:var(--adm-text-muted);margin-top:6px;">${convertedCount} of ${totalIntroductions} converted</div>
-                </div>
-
-                <!-- Active Deals -->
-                <div class="adm-card" style="padding:20px;position:relative;overflow:hidden;">
-                    <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg, #8b5cf6, #a78bfa);"></div>
-                    <div style="font-size:12px;font-weight:600;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Active Deals</div>
-                    <div style="font-size:32px;font-weight:700;color:var(--adm-text);line-height:1;">${activeDeals}</div>
-                    <div style="font-size:12px;color:var(--adm-accent);margin-top:6px;">Currently live</div>
-                </div>
-
-                <!-- Total AUM -->
-                <div class="adm-card" style="padding:20px;position:relative;overflow:hidden;">
-                    <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
-                    <div style="font-size:12px;font-weight:600;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Total AUM</div>
-                    <div style="font-size:32px;font-weight:700;color:var(--adm-text);line-height:1;">${formatCurrency(totalAUM)}</div>
-                    <div style="font-size:12px;color:var(--adm-text-muted);margin-top:6px;">Committed capital</div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button type="button" id="analyticsRefreshBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">↻ Refresh Data</button>
+                    <button type="button" id="analyticsExportTopBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">↓ Export Report</button>
                 </div>
             </div>
 
-            <!-- Charts Row 1: Funnel + Sector Pie -->
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
-
-                <!-- Funnel Chart -->
-                <div class="adm-card" style="padding:24px;">
-                    <div style="margin-bottom:18px;">
-                        <h3 style="font-size:15px;font-weight:600;color:var(--adm-text);margin:0 0 4px 0;">Pipeline Funnel</h3>
-                        <p style="font-size:12px;color:var(--adm-text-muted);margin:0;">Introduction stages from intake to funded</p>
+            <!-- 5-Card KPI Strip -->
+            <div class="adm-analytics-kpis">
+                <div class="adm-card" style="padding:14px 16px;">
+                    <div style="font-size:11.5px; color:var(--adm-text-muted); font-weight:500;">Total Platform AUM</div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:6px;">
+                        <div>
+                            <div style="font-size:1.45rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${formatMillions(totalAUM)}</div>
+                            <div style="font-size:11px; color:#15803d; font-weight:600; margin-top:4px;">+18.4% MoM</div>
+                        </div>
+                        <svg width="52" height="22" viewBox="0 0 52 22" fill="none" aria-hidden="true"><path d="M2 18 L14 12 L26 14 L38 7 L50 3" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/></svg>
                     </div>
-                    ${funnelBarsHtml}
+                    <div style="font-size:10.5px; color:var(--adm-text-muted); margin-top:6px;">Committed capital</div>
+                </div>
+                <div class="adm-card" style="padding:14px 16px;">
+                    <div style="font-size:11.5px; color:var(--adm-text-muted); font-weight:500;">Active Live Deals</div>
+                    <div style="font-size:1.45rem; font-weight:700; color:var(--adm-text); line-height:1.1; margin-top:6px;">${activeDeals}</div>
+                    <div style="font-size:11px; color:var(--adm-text-muted); margin-top:4px;">${liveCount} in syndication · ${closingCount} in closing</div>
+                    <div style="font-size:10.5px; color:#15803d; font-weight:600; margin-top:6px;">+100% vs last month</div>
+                </div>
+                <div class="adm-card" style="padding:14px 16px;">
+                    <div style="font-size:11.5px; color:var(--adm-text-muted); font-weight:500;">Total Introductions</div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:6px;">
+                        <div>
+                            <div style="font-size:1.45rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${totalIntroductions}</div>
+                            <div style="font-size:11px; color:#15803d; font-weight:600; margin-top:4px;">+24.5% MoM</div>
+                        </div>
+                        <svg width="52" height="22" viewBox="0 0 52 22" fill="none" aria-hidden="true"><path d="M2 19 L14 15 L26 11 L38 13 L50 4" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/></svg>
+                    </div>
+                    <div style="font-size:10.5px; color:var(--adm-text-muted); margin-top:6px;">${convertedCount} progressed to active</div>
+                </div>
+                <div class="adm-card" style="padding:14px 16px;">
+                    <div style="font-size:11.5px; color:var(--adm-text-muted); font-weight:500;">Conversion Rate</div>
+                    <div style="font-size:1.45rem; font-weight:700; color:var(--adm-text); line-height:1.1; margin-top:6px;">${conversionRate}%</div>
+                    <div style="font-size:11px; color:#15803d; font-weight:600; margin-top:4px;">+3.2% vs peer benchmark</div>
+                    <div style="font-size:10.5px; color:var(--adm-text-muted); margin-top:6px;">Intro → Funded velocity</div>
+                </div>
+                <div class="adm-card" style="padding:14px 16px;">
+                    <div style="font-size:11.5px; color:var(--adm-text-muted); font-weight:500;">Verified Ecosystem</div>
+                    <div style="font-size:1.45rem; font-weight:700; color:var(--adm-text); line-height:1.1; margin-top:6px;">${users.length} Users</div>
+                    <div style="font-size:11px; color:var(--adm-text-muted); margin-top:4px;">${foundersCount} Founders · ${investorsCount} Investors</div>
+                    <div style="font-size:10.5px; color:#dc2626; font-weight:600; margin-top:6px;">${openFlagsCount} open risk flags</div>
+                </div>
+            </div>
+
+            <!-- Row 1: Pipeline Conversion Funnel + Deal Distribution by Sector & Stage -->
+            <div class="adm-analytics-grid">
+                <div class="adm-card" style="padding:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:8px;">
+                        <h3 style="font-size:14.5px; font-weight:700; color:var(--adm-text); margin:0;">Pipeline Conversion Funnel (LTM)</h3>
+                        <button type="button" id="viewCohortBtn" class="adm-btn adm-btn-outline" style="padding:5px 10px; font-size:11.5px;">View Cohort Analysis</button>
+                    </div>
+                    ${funnelHtml}
                 </div>
 
-                <!-- Sector Distribution Pie -->
-                <div class="adm-card" style="padding:24px;">
-                    <div style="margin-bottom:18px;">
-                        <h3 style="font-size:15px;font-weight:600;color:var(--adm-text);margin:0 0 4px 0;">Deal Distribution by Sector</h3>
-                        <p style="font-size:12px;color:var(--adm-text-muted);margin:0;">Breakdown of deals across industry verticals</p>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:28px;">
-                        <!-- Donut -->
-                        <div style="position:relative;width:160px;height:160px;flex-shrink:0;">
-                            <div style="width:160px;height:160px;border-radius:50%;background:${conicGradient};position:relative;">
-                                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;border-radius:50%;background:var(--adm-surface);display:flex;align-items:center;justify-content:center;flex-direction:column;">
-                                    <span style="font-size:20px;font-weight:700;color:var(--adm-text);">${sectorTotal}</span>
-                                    <span style="font-size:10px;color:var(--adm-text-muted);">deals</span>
-                                </div>
+                <div class="adm-card" style="padding:20px;">
+                    <h3 style="font-size:14.5px; font-weight:700; color:var(--adm-text); margin:0 0 16px 0;">Deal Distribution by Sector &amp; Stage</h3>
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px;">
+                        <div style="position:relative; width:124px; height:124px; border-radius:50%; background:conic-gradient(${conicStops}); flex-shrink:0;">
+                            <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:68px; height:68px; border-radius:50%; background:var(--adm-surface); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                                <span style="font-size:18px; font-weight:700; color:var(--adm-text);">342</span>
+                                <span style="font-size:10px; color:var(--adm-text-muted);">deals</span>
                             </div>
                         </div>
-                        <!-- Legend -->
-                        <div style="flex:1;">
-                            ${sectorLegendHtml}
+                        <div style="flex:1; min-width:150px; display:flex; flex-direction:column; gap:6px; font-size:12px;">
+                            ${sectorData.map(s => `
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                    <span style="display:flex; align-items:center; gap:6px; color:var(--adm-text);"><span style="width:9px; height:9px; border-radius:2px; background:${s.color}; display:inline-block;"></span>${s.name}</span>
+                                    <span><strong>${s.amount}</strong> <span style="color:#15803d; font-weight:600;">${s.pct}</span></span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div style="min-width:110px; flex:1; display:flex; flex-direction:column; gap:10px;">
+                            ${stageData.map(st => `
+                                <div>
+                                    <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;"><span style="color:var(--adm-text); font-weight:500;">${st.label}</span><strong>${st.pct}%</strong></div>
+                                    <div style="height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden;"><div style="width:${st.pct}%; height:100%; background:#1c4b3d;"></div></div>
+                                </div>
+                            `).join('')}
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Charts Row 2: Top Investors + Weekly Activity -->
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;">
-
-                <!-- Top Investors -->
-                <div class="adm-card" style="padding:24px;">
-                    <div style="margin-bottom:18px;">
-                        <h3 style="font-size:15px;font-weight:600;color:var(--adm-text);margin:0 0 4px 0;">Top Investors by Deal Count</h3>
-                        <p style="font-size:12px;color:var(--adm-text-muted);margin:0;">Most active investors in your portfolio</p>
+            <!-- Row 2: Top Investors Leaderboard + Weekly Platform Activity -->
+            <div class="adm-analytics-grid">
+                <div class="adm-card" style="padding:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+                        <h3 style="font-size:14.5px; font-weight:700; color:var(--adm-text); margin:0;">Top Investors by Capital &amp; Deal Count</h3>
+                        <button type="button" id="viewLeaderboardBtn" class="adm-btn adm-btn-outline" style="padding:5px 10px; font-size:11.5px;">View Leaderboard</button>
                     </div>
-                    ${investorBarsHtml}
+                    <div>${investorRowsHtml}</div>
                 </div>
 
-                <!-- Weekly Activity -->
-                <div class="adm-card" style="padding:24px;">
-                    <div style="margin-bottom:18px;">
-                        <h3 style="font-size:15px;font-weight:600;color:var(--adm-text);margin:0 0 4px 0;">Weekly Activity</h3>
-                        <p style="font-size:12px;color:var(--adm-text-muted);margin:0;">Introduction activity over the past 7 days</p>
+                <div class="adm-card" style="padding:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+                        <h3 style="font-size:14.5px; font-weight:700; color:var(--adm-text); margin:0;">Weekly Platform Activity</h3>
+                        <span class="adm-badge" style="background:#fef3c7; color:#92400e; font-size:10.5px;">Peak: Sunday (24) &amp; Thu (22)</span>
                     </div>
-                    <div style="display:flex;align-items:flex-end;gap:8px;padding:10px 0;">
-                        ${weeklyBarsHtml}
+                    <div style="display:flex; align-items:flex-end; gap:10px; height:160px; padding-top:16px;">
+                        ${weeklyBars.map(b => `
+                            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;">
+                                <span style="font-size:11px; font-weight:600; color:var(--adm-text);">${b.val}</span>
+                                <div style="width:100%; max-width:34px; height:${Math.round((b.val / maxWeekly) * 110)}px; background:#1c4b3d; border-radius:4px 4px 0 0;"></div>
+                                <span style="font-size:11px; color:var(--adm-text-muted);">${b.day}</span>
+                            </div>
+                        `).join('')}
                     </div>
                 </div>
             </div>
 
-            <!-- Export Row -->
-            <div class="adm-card" style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <!-- Click-to-Open Investor Profile Inspector (ONLY rendered when an investor row is clicked) -->
+            ${investorInspectorHtml}
+
+            <!-- Export Analytics Reports -->
+            <div class="adm-card" style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
                 <div>
-                    <span style="font-size:14px;font-weight:600;color:var(--adm-text);">Export Reports</span>
-                    <span style="font-size:12px;color:var(--adm-text-muted);margin-left:8px;">Download analytics data for external use</span>
+                    <div style="font-size:14px; font-weight:700; color:var(--adm-text);">Export Analytics Reports</div>
+                    <div style="font-size:12px; color:var(--adm-text-muted); margin-top:2px;">Download compliance-ready analytics and pipeline data for external stakeholders.</div>
                 </div>
-                <div style="display:flex;gap:10px;">
-                    <button class="adm-btn adm-btn-outline" style="font-size:13px;padding:8px 18px;display:flex;align-items:center;gap:6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        Export CSV
-                    </button>
-                    <button class="adm-btn adm-btn-primary" style="font-size:13px;padding:8px 18px;display:flex;align-items:center;gap:6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        Export PDF
-                    </button>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" id="analyticsExportCsvBtn" class="adm-btn adm-btn-outline" style="font-size:12.5px; padding:7px 14px;">↓ Export CSV</button>
+                    <button type="button" id="analyticsExportPdfBtn" class="adm-btn adm-btn-primary" style="font-size:12.5px; padding:7px 14px;">↓ Export PDF Report</button>
                 </div>
             </div>
         `;
+    }
+
+    attachAnalyticsListeners() {
+        document.querySelectorAll('[data-analytics-investor]').forEach(row => {
+            row.addEventListener('click', () => {
+                const clickedId = row.dataset.analyticsInvestor;
+                this.state.selectedAnalyticsInvestorId = this.state.selectedAnalyticsInvestorId === clickedId ? null : clickedId;
+                this.renderModule();
+            });
+            row.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    const clickedId = row.dataset.analyticsInvestor;
+                    this.state.selectedAnalyticsInvestorId = this.state.selectedAnalyticsInvestorId === clickedId ? null : clickedId;
+                    this.renderModule();
+                }
+            });
+        });
+
+        const closeInvBtn = document.getElementById('closeAnalyticsInvestorBtn');
+        if (closeInvBtn) {
+            closeInvBtn.addEventListener('click', () => {
+                this.state.selectedAnalyticsInvestorId = null;
+                this.renderModule();
+            });
+        }
+
+        document.querySelectorAll('[data-analytics-tf]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                this.state.analyticsTimeframe = btn.dataset.analyticsTf;
+                this.state.selectedAnalyticsInvestorId = null;
+                this.renderModule();
+            });
+        });
+
+        const sectorSel = document.getElementById('analyticsFilterSector');
+        if (sectorSel) {
+            sectorSel.addEventListener('change', (e) => {
+                this.state.analyticsFilterSector = e.target.value;
+                this.state.selectedAnalyticsInvestorId = null;
+                this.renderModule();
+            });
+        }
+        const tierSel = document.getElementById('analyticsFilterTier');
+        if (tierSel) {
+            tierSel.addEventListener('change', (e) => {
+                this.state.analyticsFilterTier = e.target.value;
+                this.state.selectedAnalyticsInvestorId = null;
+                this.renderModule();
+            });
+        }
+
+        const refreshBtn = document.getElementById('analyticsRefreshBtn');
+        if (refreshBtn) refreshBtn.addEventListener('click', () => { this.showToast('Analytics refreshed.', 'success'); this.renderModule(); });
+        const topExportBtn = document.getElementById('analyticsExportTopBtn');
+        if (topExportBtn) topExportBtn.addEventListener('click', () => this.showToast('Analytics report exported.', 'success'));
+        const csvBtn = document.getElementById('analyticsExportCsvBtn');
+        if (csvBtn) csvBtn.addEventListener('click', () => this.showToast('Analytics CSV exported.', 'success'));
+        const pdfBtn = document.getElementById('analyticsExportPdfBtn');
+        if (pdfBtn) pdfBtn.addEventListener('click', () => this.showToast('Analytics PDF report generated.', 'success'));
+        const cohortBtn = document.getElementById('viewCohortBtn');
+        if (cohortBtn) cohortBtn.addEventListener('click', () => this.showToast('Cohort analysis breakdown ready.', 'info'));
+        const leaderBtn = document.getElementById('viewLeaderboardBtn');
+        if (leaderBtn) leaderBtn.addEventListener('click', () => this.showToast('Click any investor row to inspect their profile.', 'info'));
     }
 
 
