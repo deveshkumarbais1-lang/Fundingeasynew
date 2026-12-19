@@ -2361,7 +2361,7 @@ export default class InvestorDashboardView extends AbstractView {
                         <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--inv-text-primary); margin: 0;">Data Room: ${deal.name}</h1>
                         <p class="text-sm text-muted mt-1" style="margin: 4px 0 6px 0;">Manage permissions, view audit logs, and review sensitive diligence documents.</p>
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
-                            <select id="vdrDealSwitcher" onchange="document.dispatchEvent(new CustomEvent('invSwitchVdrDeal', { detail: this.value }))" style="padding: 6px 12px; border: 1px solid var(--inv-divider); border-radius: 8px; background: #ffffff; color: var(--inv-text-primary); font-size: 0.8rem; font-weight: 600;">
+                            <select id="vdrDealSwitcher" style="padding: 6px 12px; border: 1px solid var(--inv-divider); border-radius: 8px; background: #ffffff; color: var(--inv-text-primary); font-size: 0.8rem; font-weight: 600;">
                                 ${dealSelectorHtml}
                             </select>
                             <span style="display: inline-flex; align-items: center; gap: 6px; background: #edf6f1; border: 1px solid rgba(28,75,61,0.18); color: #1c4b3d; padding: 5px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;">
@@ -2485,6 +2485,15 @@ export default class InvestorDashboardView extends AbstractView {
     }
 
     attachVdrListeners() {
+        const switcher = document.getElementById('vdrDealSwitcher');
+        if (switcher) {
+            switcher.addEventListener('change', (e) => {
+                this.state.selectedDealId = e.target.value;
+                this.state.vdrCategory = 'All Documents';
+                this.saveStateToLocalStorage();
+                this.render();
+            });
+        }
         document.querySelectorAll('.vdr-cat-tab').forEach(tabBtn => {
             tabBtn.addEventListener('click', () => {
                 this.state.vdrCategory = tabBtn.dataset.cat;
