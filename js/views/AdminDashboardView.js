@@ -97,12 +97,19 @@ export default class extends AbstractView {
             dealsFilterInvestorType: 'All',
             selectedDealId: null,
             notificationsQueue: [
-                { id: 'n1', type: 'kyc', title: 'KYC Escalation Required', desc: 'John Doe identity verification failed Plaid check.', time: '2 hours ago', read: false, category: 'KYC Alert' },
-                { id: 'n2', type: 'deal', title: 'Deal Milestone Reached', desc: 'SynthOS has reached 40% of target raise ($1.2M committed).', time: '5 hours ago', read: false, category: 'Deal Update' },
-                { id: 'n3', type: 'sla', title: 'SLA Warning: Coordination Case DD-001', desc: 'Document request for Nova Health has been pending for 3 days.', time: '1 day ago', read: true, category: 'SLA Warning' },
-                { id: 'n4', type: 'system', title: 'Platform Maintenance Scheduled', desc: 'System maintenance window: June 5, 2:00 AM - 4:00 AM IST.', time: '2 days ago', read: true, category: 'System' },
-                { id: 'n5', type: 'kyc', title: 'New KYC Submission', desc: 'Nexus Health has submitted entity KYC documents for review.', time: '3 hours ago', read: false, category: 'KYC Alert' }
+                { id: 'n1', type: 'kyc', priority: 'Urgent', title: 'KYC Escalation Required: John Doe', desc: 'John Doe identity verification failed address match (Submitted: 452 Park Ave vs Registry: 128 Broadway).', time: '2 hours ago', read: false, category: 'KYC Alert', assignee: 'Sarah (Compliance)', entityMeta: 'John Doe (Investor, Tier 2) · ID: US-94812', slaLabel: 'Urgent · SLA: 1h 14m remaining', triggered: 'Oct 24, 09:28 AM', deadline: 'Oct 24, 01:28 PM (4h SLA)', discrepancy: { submitted: '452 Park Ave, New York, NY', registry: '128 Broadway, New York, NY', aml: 'Cleared (No match)', pep: 'Cleared (No match)' }, activityNote: 'Sarah Compliance: Initiated manual utility bill validation. Reviewing lease agreement documentation.' },
+                { id: 'n2', type: 'sla', priority: 'Urgent', title: 'SLA Warning: Coordination Case DD-001 (Nova Health)', desc: 'Document request pending for 3 days. Approaching final escalation threshold.', time: '4 hours ago', read: false, category: 'SLA Warning', assignee: 'Mike (Ops)', entityMeta: 'Nova Health · Case DD-001', slaLabel: 'Urgent · SLA: 4h remaining', triggered: 'Oct 24, 07:10 AM', deadline: 'Oct 24, 03:10 PM', discrepancy: { submitted: 'Financials (3 Yr) Pending', registry: 'NDA Signed · Deck Uploaded', aml: 'Cleared', pep: 'Cleared' }, activityNote: 'Mike (Ops): Sent automated reminder to founder.' },
+                { id: 'n3', type: 'deal', priority: 'Normal', title: 'Deal Milestone Reached: SynthOS', desc: 'SynthOS reached 40% of target raise ($1.2M committed of $3.0M).', time: '5 hours ago', read: false, category: 'Deal Update', assignee: 'Unassigned', entityMeta: 'SynthOS · Deal DL-001', slaLabel: 'Normal · Milestone', triggered: 'Oct 24, 06:00 AM', deadline: 'No SLA', discrepancy: { submitted: '$1,200,000 Committed', registry: '40% of $3.0M Target', aml: 'Verified SPV', pep: 'Cleared' }, activityNote: 'System: Soft cap milestone ($1.0M) reached and logged.' },
+                { id: 'n4', type: 'pitch', priority: 'Normal', title: 'New Pitch Submitted: BioGen', desc: 'Founder Alice Smith uploaded revised pitch deck v2 and financials.', time: '6 hours ago', read: false, category: 'Pitch Review', assignee: 'Jane Doe', entityMeta: 'BioGen · Seed Round', slaLabel: 'Normal · 18h left SLA', triggered: 'Oct 24, 05:00 AM', deadline: 'Oct 25, 05:00 AM', discrepancy: { submitted: 'Pitch Deck v2 + Video', registry: 'AI Screening Passed (97%)', aml: 'Cleared', pep: 'Cleared' }, activityNote: 'Queued for Pitch Moderation review.' },
+                { id: 'n5', type: 'kyc', priority: 'Normal', title: 'KYC Approval: Alice Smith (Acme Corp)', desc: 'Auto-verified via primary identity and entity registration verification.', time: '1 day ago', read: true, category: 'KYC Clear', assignee: 'Sarah (Compliance)', entityMeta: 'Alice Smith (Acme Corp) · Entrepreneur', slaLabel: 'Resolved', triggered: 'Oct 23, 10:15 AM', deadline: 'Completed in 42m', discrepancy: { submitted: 'Entity Docs Verified', registry: 'Registry Match Confirmed', aml: 'Cleared', pep: 'Cleared' }, activityNote: 'Auto-cleared and badge issued.' },
+                { id: 'n6', type: 'deal', priority: 'Normal', title: 'Deal Closed: Quantum Edge', desc: 'Round completed at $5.0M (100% funded, 32 investors).', time: '1 day ago', read: true, category: 'Deal Closed', assignee: 'Jane Doe', entityMeta: 'Quantum Edge · Deal DL-002', slaLabel: 'Closed', triggered: 'Oct 23, 09:00 AM', deadline: 'Completed', discrepancy: { submitted: '$5,000,000 Settled', registry: 'Escrow Disbursed', aml: 'Cleared', pep: 'Cleared' }, activityNote: 'Final closing documents archived in VDR.' }
             ],
+            selectedNotificationId: null,
+            notificationsActiveTab: 'all',
+            notificationsFilterPriority: 'All',
+            notificationsFilterCategory: 'All',
+            notificationsFilterAssignee: 'All',
+            notificationsFilterDate: 'This Month',
             notificationsFilterCategory: 'All',
             notificationsFilterStatus: 'All',
             notificationsFilterDate: 'This Month',
@@ -3405,172 +3412,322 @@ export default class extends AbstractView {
 
 
     getNotificationsHtml() {
-        if (!this.state.notificationsQueue) {
-            this.state.notificationsQueue = [
-                { id: 'n1', type: 'kyc', title: 'KYC Escalation Required', desc: 'John Doe identity verification failed Plaid check.', time: '2 hours ago', read: false, category: 'KYC Alert' },
-                { id: 'n2', type: 'deal', title: 'Deal Milestone Reached', desc: 'SynthOS has reached 40% of target raise ($1.2M committed).', time: '5 hours ago', read: false, category: 'Deal Update' },
-                { id: 'n3', type: 'sla', title: 'SLA Warning: Coordination Case DD-001', desc: 'Document request for Nova Health has been pending for 3 days.', time: '1 day ago', read: true, category: 'SLA Warning' },
-                { id: 'n4', type: 'system', title: 'Platform Maintenance Scheduled', desc: 'System maintenance window: June 5, 2:00 AM - 4:00 AM IST.', time: '2 days ago', read: true, category: 'System' },
-                { id: 'n5', type: 'kyc', title: 'New KYC Submission', desc: 'Nexus Health has submitted entity KYC documents for review.', time: '3 hours ago', read: false, category: 'KYC Alert' }
-            ];
-        }
-
-        if (!this.state.notificationsFilterCategory) this.state.notificationsFilterCategory = 'All';
-        if (!this.state.notificationsFilterStatus) this.state.notificationsFilterStatus = 'All';
-        if (!this.state.notificationsFilterDate) this.state.notificationsFilterDate = 'This Month';
-
-        const queue = this.state.notificationsQueue;
-        const filterCat = this.state.notificationsFilterCategory;
-        const filterStatus = this.state.notificationsFilterStatus;
-
-        const typeColors = { kyc: '#ef4444', deal: '#3b82f6', sla: '#f59e0b', system: '#6b7280' };
-        const typeIcons = { kyc: '🛡️', deal: '📊', sla: '⏱️', system: '⚙️' };
-
-        // Apply filters
-        let filtered = queue.filter(n => {
-            if (filterCat !== 'All') {
-                if (filterCat === 'KYC Alerts' && n.type !== 'kyc') return false;
-                if (filterCat === 'Deal Updates' && n.type !== 'deal') return false;
-                if (filterCat === 'System' && n.type !== 'system') return false;
-                if (filterCat === 'SLA Warnings' && n.type !== 'sla') return false;
-            }
-            if (filterStatus === 'Unread' && n.read) return false;
-            if (filterStatus === 'Read' && !n.read) return false;
-            return true;
-        });
-
-        // KPI stats
+        const queue = this.state.notificationsQueue || [];
         const total = queue.length;
         const unread = queue.filter(n => !n.read).length;
+        const urgentCount = queue.filter(n => (n.priority || 'Normal') === 'Urgent' && !n.read).length;
+        const normalUnread = Math.max(0, unread - urgentCount);
         const kycAlerts = queue.filter(n => n.type === 'kyc').length;
         const dealUpdates = queue.filter(n => n.type === 'deal').length;
         const slaWarnings = queue.filter(n => n.type === 'sla').length;
+        const systemCount = queue.filter(n => n.type === 'system' || n.type === 'pitch').length;
 
-        const kpis = [
-            { label: 'TOTAL', value: total, color: 'var(--adm-primary)' },
-            { label: 'UNREAD', value: unread, color: 'var(--adm-accent)' },
-            { label: 'KYC ALERTS', value: kycAlerts, color: '#ef4444' },
-            { label: 'DEAL UPDATES', value: dealUpdates, color: '#3b82f6' },
-            { label: 'SLA WARNINGS', value: slaWarnings, color: '#f59e0b' }
-        ];
+        const activeTab = this.state.notificationsActiveTab || 'all';
+        const filterPriority = this.state.notificationsFilterPriority || 'All';
+        const filterCat = this.state.notificationsFilterCategory || 'All';
+        const filterAssignee = this.state.notificationsFilterAssignee || 'All';
+        const filterDate = this.state.notificationsFilterDate || 'This Month';
 
-        const kpiHtml = kpis.map(k => `
-            <div class="adm-card" style="flex:1; min-width:150px; padding:16px 20px; text-align:center;">
-                <div style="font-size:24px; font-weight:700; color:${k.color};">${k.value}</div>
-                <div style="font-size:11px; font-weight:600; color:var(--adm-text-muted); letter-spacing:0.5px; margin-top:4px;">${k.label}</div>
-            </div>
-        `).join('');
+        const filtered = queue.filter(n => {
+            if (activeTab === 'unread' && n.read) return false;
+            if (activeTab === 'urgent' && (n.priority || 'Normal') !== 'Urgent') return false;
+            if (activeTab === 'kyc' && n.type !== 'kyc') return false;
+            if (activeTab === 'deals' && n.type !== 'deal') return false;
+            if (activeTab === 'sla' && n.type !== 'sla') return false;
+            if (activeTab === 'system' && n.type !== 'system' && n.type !== 'pitch') return false;
 
-        const notificationCards = filtered.map(n => {
-            const color = typeColors[n.type] || '#6b7280';
-            const icon = typeIcons[n.type] || '🔔';
-            const readOpacity = n.read ? '0.65' : '1';
-            const readBg = n.read ? 'var(--adm-bg)' : 'var(--adm-surface)';
-            const unreadDot = !n.read ? `<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--adm-accent); margin-right:8px; flex-shrink:0;"></span>` : '';
+            if (filterPriority !== 'All' && (n.priority || 'Normal') !== filterPriority) return false;
+            if (filterCat !== 'All' && n.category !== filterCat) return false;
+            if (filterAssignee !== 'All' && (n.assignee || 'Unassigned') !== filterAssignee) return false;
+            return true;
+        });
 
+        const getRowStyle = (n, isSelected) => {
+            if (isSelected) return 'background:#edf5f0; border-left:4px solid #1c4b3d;';
+            if ((n.priority || 'Normal') === 'Urgent' && n.type === 'kyc') return 'background:#fef2f2; border-left:4px solid #dc2626;';
+            if (n.type === 'sla') return 'background:#fffbeb; border-left:4px solid #d97706;';
+            if (n.read) return 'background:#ffffff; border-left:4px solid transparent; opacity:0.78;';
+            return 'background:#ffffff; border-left:4px solid #1c4b3d;';
+        };
+
+        const getBadgeStyle = (n) => {
+            if (n.type === 'kyc' && (n.priority || 'Normal') === 'Urgent') return 'background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;';
+            if (n.type === 'sla') return 'background:#fef3c7; color:#b45309; border:1px solid #fde68a;';
+            if (n.type === 'pitch') return 'background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe;';
+            return 'background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;';
+        };
+
+        const getIconHtml = (n) => {
+            if (n.type === 'kyc' && (n.priority || 'Normal') === 'Urgent') return '🛡️';
+            if (n.type === 'sla') return '⏱️';
+            if (n.type === 'pitch') return '📄';
+            if (n.type === 'kyc') return '✅';
+            return '📈';
+        };
+
+        const getActionButtons = (n) => {
+            if (n.type === 'kyc' && !n.read) {
+                return `
+                    <button type="button" class="adm-btn adm-btn-outline notif-quick-resolve" data-id="${n.id}" style="padding:4px 10px; font-size:11.5px;">Resolve</button>
+                    <button type="button" class="adm-btn adm-btn-outline notif-open-btn" data-id="${n.id}" style="padding:4px 10px; font-size:11.5px;">Assign</button>
+                `;
+            }
+            if (n.type === 'sla') {
+                return `
+                    <button type="button" class="adm-btn adm-btn-outline notif-ping-btn" data-id="${n.id}" style="padding:4px 10px; font-size:11.5px;">Ping Founder</button>
+                    <button type="button" class="adm-btn adm-btn-outline notif-open-btn" data-id="${n.id}" style="padding:4px 10px; font-size:11.5px;">View Case</button>
+                `;
+            }
             return `
-                <div class="adm-card" style="padding:16px 20px; margin-bottom:8px; opacity:${readOpacity}; background:${readBg}; transition:opacity 0.2s;" data-notif-id="${n.id}">
-                    <div style="display:flex; align-items:flex-start; gap:14px;">
-                        <div style="width:40px; height:40px; border-radius:10px; background:${color}15; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; border:1px solid ${color}30;">
-                            ${icon}
-                        </div>
-                        <div style="flex:1; min-width:0;">
-                            <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                                ${unreadDot}
-                                <span style="font-weight:600; font-size:14px; color:var(--adm-text);">${n.title}</span>
+                <button type="button" class="adm-btn adm-btn-outline notif-open-btn" data-id="${n.id}" style="padding:4px 10px; font-size:11.5px;">View Record</button>
+                <button type="button" class="adm-btn adm-btn-outline notif-mark-read-btn" data-id="${n.id}" style="padding:4px 10px; font-size:11.5px;">${n.read ? 'Unread' : 'Mark Read'}</button>
+            `;
+        };
+
+        const listRows = filtered.length === 0
+            ? `<div style="padding:48px 20px; text-align:center; color:var(--adm-text-muted);">No notifications match the active filters.</div>`
+            : filtered.map(n => {
+                const isSelected = this.state.selectedNotificationId === n.id;
+                const dotColor = (n.priority || 'Normal') === 'Urgent' ? (n.type === 'sla' ? '#d97706' : '#dc2626') : n.read ? '#cbd5e1' : '#16a34a';
+                return `
+                    <div data-notif-id="${n.id}" style="${getRowStyle(n, isSelected)} padding:14px 16px; border-bottom:1px solid var(--adm-border); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; cursor:pointer;" tabindex="0" role="row">
+                        <div style="display:flex; align-items:flex-start; gap:12px; min-width:0; flex:1;">
+                            <span style="width:8px; height:8px; border-radius:50%; background:${dotColor}; margin-top:12px; flex-shrink:0;"></span>
+                            <div style="width:34px; height:34px; border-radius:50%; background:rgba(28,75,61,0.08); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">
+                                ${getIconHtml(n)}
                             </div>
-                            <div style="font-size:13px; color:var(--adm-text-muted); margin-bottom:8px; line-height:1.4;">${n.desc}</div>
-                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                                <span class="adm-badge" style="background:${color}18; color:${color}; border:1px solid ${color}30; font-size:11px; padding:2px 8px; border-radius:4px; font-weight:600;">${n.category}</span>
-                                <span style="font-size:12px; color:var(--adm-text-muted);">⏳ ${n.time}</span>
+                            <div style="min-width:0; flex:1;">
+                                <div style="font-weight:700; font-size:13.5px; color:var(--adm-text); margin-bottom:2px;">${n.title}</div>
+                                <div style="font-size:12.5px; color:var(--adm-text-muted); line-height:1.4; margin-bottom:6px;">${n.desc}</div>
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:11px; color:var(--adm-text-muted);">
+                                    <span class="adm-badge" style="${getBadgeStyle(n)} text-transform:uppercase; font-size:10px;">${n.category}</span>
+                                    <span>· ${n.time}</span>
+                                    ${n.assignee ? `<span>· Assignee: ${n.assignee}</span>` : ''}
+                                </div>
                             </div>
                         </div>
-                        <div style="display:flex; gap:6px; flex-shrink:0; align-items:flex-start;">
-                            <button class="adm-btn adm-btn-outline notif-mark-read-btn" data-id="${n.id}" style="font-size:12px; padding:4px 10px;" title="${n.read ? 'Mark Unread' : 'Mark Read'}">
-                                ${n.read ? '✉️ Unread' : '✅ Read'}
-                            </button>
-                            <button class="adm-btn adm-btn-danger notif-dismiss-btn" data-id="${n.id}" style="font-size:12px; padding:4px 10px;" title="Dismiss">
-                                ✕
-                            </button>
+                        <div onclick="event.stopPropagation()" style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                            ${getActionButtons(n)}
                         </div>
                     </div>
-                </div>
-            `;
-        }).join('');
+                `;
+            }).join('');
 
-        const emptyState = filtered.length === 0 ? `
-            <div class="adm-card" style="padding:48px 20px; text-align:center;">
-                <div style="font-size:36px; margin-bottom:12px;">🔔</div>
-                <div style="font-size:15px; font-weight:600; color:var(--adm-text); margin-bottom:4px;">No notifications found</div>
-                <div style="font-size:13px; color:var(--adm-text-muted);">Adjust your filters or check back later.</div>
-            </div>
-        ` : '';
+        // IMPORTANT: Alert Details inspector ONLY opens when a notification row is clicked (selectedNotificationId !== null)
+        let inspectorHtml = '';
+        const selectedNotif = this.state.selectedNotificationId ? queue.find(n => n.id === this.state.selectedNotificationId) : null;
+        if (selectedNotif) {
+            const disc = selectedNotif.discrepancy || {};
+            inspectorHtml = `
+                <aside class="adm-card" id="notifDetailsInspector" style="padding:20px; display:flex; flex-direction:column; gap:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--adm-border); padding-bottom:12px; gap:8px;">
+                        <div>
+                            <h3 style="font-size:14.5px; font-weight:700; margin:0; color:var(--adm-text);">Alert Details · ${selectedNotif.category}</h3>
+                            <div style="font-size:11.5px; font-weight:600; color:${(selectedNotif.priority || 'Normal') === 'Urgent' ? '#dc2626' : '#15803d'}; margin-top:3px;">${selectedNotif.slaLabel || selectedNotif.priority || 'Normal'}</div>
+                        </div>
+                        <button type="button" id="closeNotifPanelBtn" style="border:1px solid var(--adm-border); background:var(--adm-bg); width:28px; height:28px; border-radius:6px; font-size:14px; color:var(--adm-text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;" aria-label="Close alert details">✕</button>
+                    </div>
+
+                    <div>
+                        <div style="font-size:14px; font-weight:700; color:var(--adm-text);">${selectedNotif.title}</div>
+                        <div style="font-size:12px; color:var(--adm-text-muted); margin-top:2px;">${selectedNotif.entityMeta || selectedNotif.category}</div>
+                        <div style="font-size:12.5px; color:var(--adm-text); margin-top:8px; line-height:1.45;">${selectedNotif.desc}</div>
+                    </div>
+
+                    <!-- Context & Discrepancy Breakdown -->
+                    <div style="border-top:1px solid var(--adm-border); padding-top:12px;">
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 8px 0;">Context &amp; Discrepancy Breakdown</h4>
+                        <div style="display:flex; flex-direction:column; gap:6px; font-size:12px;">
+                            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Submitted Record</span><span style="font-weight:600; color:var(--adm-text); text-align:right;">${disc.submitted || 'Verified'}</span></div>
+                            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">Registry Records</span><span style="font-weight:600; color:var(--adm-text); text-align:right;">${disc.registry || 'Matched'}</span></div>
+                            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">AML / Sanctions</span><span style="font-weight:600; color:#15803d; text-align:right;">${disc.aml || 'Cleared'}</span></div>
+                            <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:var(--adm-text-muted);">PEP Checklist</span><span style="font-weight:600; color:#15803d; text-align:right;">${disc.pep || 'Cleared'}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- SLA & Assignment -->
+                    <div style="border-top:1px solid var(--adm-border); padding-top:12px;">
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 8px 0;">SLA &amp; Assignment</h4>
+                        <div style="display:flex; flex-direction:column; gap:5px; font-size:12px;">
+                            <div style="display:flex; justify-content:space-between;"><span style="color:var(--adm-text-muted);">Triggered</span><span style="font-weight:600;">${selectedNotif.triggered || selectedNotif.time}</span></div>
+                            <div style="display:flex; justify-content:space-between;"><span style="color:var(--adm-text-muted);">Deadline</span><span style="font-weight:600;">${selectedNotif.deadline || 'Standard SLA'}</span></div>
+                            <div style="display:flex; justify-content:space-between;"><span style="color:var(--adm-text-muted);">Current Assignee</span><span style="font-weight:600;">${selectedNotif.assignee || 'Unassigned'}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Action Hub -->
+                    <div style="border-top:1px solid var(--adm-border); padding-top:12px;">
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 8px 0;">Action Hub</h4>
+                        <button type="button" id="notifResolveBtn" class="adm-btn adm-btn-primary" style="width:100%; padding:9px 14px; font-size:13px; margin-bottom:8px;">Resolve Escalation</button>
+                        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">
+                            <button type="button" id="notifReassignBtn" class="adm-btn adm-btn-outline" style="font-size:11px; padding:6px 4px;">Reassign</button>
+                            <button type="button" id="notifRequestDocBtn" class="adm-btn adm-btn-outline" style="font-size:11px; padding:6px 4px;">Request Doc</button>
+                            <button type="button" id="notifSnoozeBtn" class="adm-btn adm-btn-outline" style="font-size:11px; padding:6px 4px;">Snooze 4h</button>
+                        </div>
+                    </div>
+
+                    <!-- Activity Notes Log -->
+                    <div style="border-top:1px solid var(--adm-border); padding-top:12px;">
+                        <h4 style="font-size:12px; font-weight:700; color:var(--adm-text); margin:0 0 6px 0;">Activity Notes Log</h4>
+                        <div style="font-size:12px; color:var(--adm-text-muted); line-height:1.45; background:#f8faf9; padding:10px; border-radius:6px; border:1px solid var(--adm-border);">
+                            ${selectedNotif.activityNote || 'No activity notes logged yet.'}
+                        </div>
+                    </div>
+                </aside>
+            `;
+        }
 
         return `
-            ${this.getBreadcrumbHtml('notifications')}
+            <div style="font-size:12px; color:var(--adm-text-muted); margin-bottom:6px;">Home &rsaquo; Control &rsaquo; <span style="color:var(--adm-text); font-weight:500;">Notification Center</span></div>
 
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
-                <div>
-                    <h1 style="font-size:22px; font-weight:700; color:var(--adm-text); margin:0;">Notification Center</h1>
-                    <p style="font-size:13px; color:var(--adm-text-muted); margin:4px 0 0 0;">Monitor platform alerts, KYC escalations, deal milestones, and SLA warnings.</p>
+            <div style="margin-bottom:20px;">
+                <h1 style="font-size:1.5rem; font-weight:700; margin:0 0 4px 0; color:var(--adm-text);">Notification Center</h1>
+                <p style="color:var(--adm-text-muted); font-size:0.875rem; margin:0;">Monitor, assign, and resolve platform alerts, KYC escalations, deal milestones, and SLA warnings.</p>
+            </div>
+
+            <!-- 4-Card KPI Strip -->
+            <div class="adm-users-kpis">
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:12px; color:var(--adm-text-muted); font-weight:500;">Total Unresolved Alerts</span>
+                        <span style="font-size:11px; color:var(--adm-text-muted);">Avg resolution: 1.8h</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                        <div>
+                            <div style="font-size:1.65rem; font-weight:700; color:#dc2626; line-height:1.1;">${unread}</div>
+                            <div style="font-size:11px; color:var(--adm-text-muted); margin-top:6px;">${urgentCount} Urgent · ${normalUnread} Normal</div>
+                        </div>
+                        <svg width="64" height="26" viewBox="0 0 64 26" fill="none" aria-hidden="true"><path d="M2 20 L18 16 L32 19 L46 8 L62 15" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
                 </div>
-                <button class="adm-btn adm-btn-primary" id="notif-mark-all-read" style="font-size:13px; padding:8px 16px;">
-                    ✅ Mark All Read
-                </button>
-            </div>
-
-            <!-- KPI Strip -->
-            <div style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
-                ${kpiHtml}
-            </div>
-
-            <!-- Filter Row -->
-            <div class="adm-card" style="padding:12px 16px; margin-bottom:20px;">
-                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <label style="font-size:12px; font-weight:600; color:var(--adm-text-muted);">Category</label>
-                        <select id="notif-filter-category" style="padding:6px 10px; border-radius:6px; border:1px solid var(--adm-border); background:var(--adm-bg); color:var(--adm-text); font-size:13px; outline:none;">
-                            ${['All', 'KYC Alerts', 'Deal Updates', 'System', 'SLA Warnings'].map(o =>
-                                `<option value="${o}" ${filterCat === o ? 'selected' : ''}>${o}</option>`
-                            ).join('')}
-                        </select>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:12px; color:var(--adm-text-muted); font-weight:500;">KYC Escalations</span>
+                        <span class="adm-badge" style="background:#fef3c7; color:#b45309; font-size:10px;">1 overdue</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <label style="font-size:12px; font-weight:600; color:var(--adm-text-muted);">Status</label>
-                        <select id="notif-filter-status" style="padding:6px 10px; border-radius:6px; border:1px solid var(--adm-border); background:var(--adm-bg); color:var(--adm-text); font-size:13px; outline:none;">
-                            ${['All', 'Unread', 'Read'].map(o =>
-                                `<option value="${o}" ${filterStatus === o ? 'selected' : ''}>${o}</option>`
-                            ).join('')}
-                        </select>
+                    <div style="font-size:1.65rem; font-weight:700; color:#dc2626; line-height:1.1;">${kycAlerts}</div>
+                    <div style="font-size:11px; color:var(--adm-text-muted); margin-top:6px;">Requires compliance review</div>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:12px; color:var(--adm-text-muted); font-weight:500;">SLA &amp; Deal Warnings</span>
+                        <span class="adm-badge" style="background:#fef3c7; color:#b45309; font-size:10px;">Action needed</span>
                     </div>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <label style="font-size:12px; font-weight:600; color:var(--adm-text-muted);">Date</label>
-                        <select id="notif-filter-date" style="padding:6px 10px; border-radius:6px; border:1px solid var(--adm-border); background:var(--adm-bg); color:var(--adm-text); font-size:13px; outline:none;">
-                            ${['Today', 'This Week', 'This Month'].map(o =>
-                                `<option value="${o}" ${this.state.notificationsFilterDate === o ? 'selected' : ''}>${o}</option>`
-                            ).join('')}
-                        </select>
-                    </div>
-                    <div style="margin-left:auto; font-size:12px; color:var(--adm-text-muted);">
-                        Showing <strong>${filtered.length}</strong> of <strong>${total}</strong> notifications
-                    </div>
+                    <div style="font-size:1.65rem; font-weight:700; color:#d97706; line-height:1.1;">${slaWarnings}</div>
+                    <div style="font-size:11px; color:var(--adm-text-muted); margin-top:6px;">Case DD-001 pending 3 days</div>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:6px;">Deal Milestones &amp; Updates</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:#15803d; line-height:1.1;">${dealUpdates}</div>
+                    <div style="font-size:11px; color:var(--adm-text-muted); margin-top:6px;">Capital milestones &amp; round closings</div>
                 </div>
             </div>
 
-            <!-- Notification List -->
-            <div id="notif-list" style="max-height:520px; overflow-y:auto; padding-right:4px;">
-                ${notificationCards}
-                ${emptyState}
+            <!-- Segment Tabs -->
+            <div class="adm-users-tabs" role="tablist">
+                <button type="button" class="adm-users-tab ${activeTab === 'all' ? 'active' : ''}" data-notif-tab="all">All Notifications (${total})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'unread' ? 'active' : ''}" data-notif-tab="unread">Unread (${unread})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'urgent' ? 'active' : ''}" data-notif-tab="urgent">Urgent / High Risk (${queue.filter(n => n.priority === 'Urgent').length})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'kyc' ? 'active' : ''}" data-notif-tab="kyc">KYC Alerts (${kycAlerts})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'deals' ? 'active' : ''}" data-notif-tab="deals">Deal Milestones (${dealUpdates})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'sla' ? 'active' : ''}" data-notif-tab="sla">SLA Warnings (${slaWarnings})</button>
+                <button type="button" class="adm-users-tab ${activeTab === 'system' ? 'active' : ''}" data-notif-tab="system">System &amp; Audit (${systemCount})</button>
+            </div>
+
+            <!-- Filter & Actions Toolbar -->
+            <div class="adm-users-toolbar">
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <select id="notif-filter-priority" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Priority">
+                        <option value="All" ${filterPriority === 'All' ? 'selected' : ''}>Priority: All</option>
+                        <option value="Urgent" ${filterPriority === 'Urgent' ? 'selected' : ''}>Urgent</option>
+                        <option value="Normal" ${filterPriority === 'Normal' ? 'selected' : ''}>Normal</option>
+                    </select>
+                    <select id="notif-filter-category" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Category">
+                        <option value="All" ${filterCat === 'All' ? 'selected' : ''}>Category: All</option>
+                        <option value="KYC Alert" ${filterCat === 'KYC Alert' ? 'selected' : ''}>KYC Alert</option>
+                        <option value="SLA Warning" ${filterCat === 'SLA Warning' ? 'selected' : ''}>SLA Warning</option>
+                        <option value="Deal Update" ${filterCat === 'Deal Update' ? 'selected' : ''}>Deal Update</option>
+                        <option value="Pitch Review" ${filterCat === 'Pitch Review' ? 'selected' : ''}>Pitch Review</option>
+                    </select>
+                    <select id="notif-filter-assignee" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Assignee">
+                        <option value="All" ${filterAssignee === 'All' ? 'selected' : ''}>Assignee: All</option>
+                        <option value="Sarah (Compliance)" ${filterAssignee === 'Sarah (Compliance)' ? 'selected' : ''}>Sarah (Compliance)</option>
+                        <option value="Mike (Ops)" ${filterAssignee === 'Mike (Ops)' ? 'selected' : ''}>Mike (Ops)</option>
+                        <option value="Jane Doe" ${filterAssignee === 'Jane Doe' ? 'selected' : ''}>Jane Doe</option>
+                    </select>
+                    <select id="notif-filter-date" style="padding:7px 12px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-surface); color:var(--adm-text); font-size:12.5px; outline:none;" aria-label="Filter by Date">
+                        ${['Today', 'This Week', 'This Month'].map(o => `<option value="${o}" ${filterDate === o ? 'selected' : ''}>Date: ${o}</option>`).join('')}
+                    </select>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button type="button" id="notifBulkActionsBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">Bulk Actions ▾</button>
+                    <button type="button" id="notif-mark-all-read" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">✓ Mark All Read</button>
+                    <button type="button" id="notifSettingsBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">⚙ Notification Settings</button>
+                </div>
+            </div>
+
+            <!-- Notification Feed + Click-to-Open Alert Details Inspector -->
+            <div class="adm-users-grid ${selectedNotif ? 'with-profile' : ''}">
+                <div class="adm-card" style="overflow:hidden;">
+                    <div id="notif-list">${listRows}</div>
+                    <div style="padding:12px 16px; border-top:1px solid var(--adm-border); font-size:12px; color:var(--adm-text-muted);">
+                        Showing 1–${filtered.length} of ${total} notifications
+                    </div>
+                </div>
+                ${inspectorHtml}
             </div>
         `;
     }
 
     attachNotificationsListeners() {
-        // Mark individual notification read/unread
+        document.querySelectorAll('[data-notif-id]').forEach(row => {
+            row.addEventListener('click', () => {
+                const clickedId = row.dataset.notifId;
+                this.state.selectedNotificationId = this.state.selectedNotificationId === clickedId ? null : clickedId;
+                this.renderModule();
+            });
+            row.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    const clickedId = row.dataset.notifId;
+                    this.state.selectedNotificationId = this.state.selectedNotificationId === clickedId ? null : clickedId;
+                    this.renderModule();
+                }
+            });
+        });
+
+        document.querySelectorAll('.notif-open-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.state.selectedNotificationId = btn.dataset.id;
+                this.renderModule();
+            });
+        });
+
+        document.querySelectorAll('.notif-quick-resolve').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const notif = this.state.notificationsQueue.find(n => n.id === btn.dataset.id);
+                if (notif) {
+                    notif.read = true;
+                    notif.slaLabel = 'Resolved';
+                    this.showToast(`Resolved: ${notif.title}`, 'success');
+                    this.renderModule();
+                }
+            });
+        });
+
+        document.querySelectorAll('.notif-ping-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.showToast('Reminder ping sent to founder.', 'info');
+            });
+        });
+
         document.querySelectorAll('.notif-mark-read-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                const id = e.currentTarget.dataset.id;
-                const notif = this.state.notificationsQueue.find(n => n.id === id);
+                e.stopPropagation();
+                const notif = this.state.notificationsQueue.find(n => n.id === btn.dataset.id);
                 if (notif) {
                     notif.read = !notif.read;
                     this.renderModule();
@@ -3578,50 +3735,79 @@ export default class extends AbstractView {
             });
         });
 
-        // Dismiss notification
-        document.querySelectorAll('.notif-dismiss-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const id = e.currentTarget.dataset.id;
-                this.state.notificationsQueue = this.state.notificationsQueue.filter(n => n.id !== id);
+        document.querySelectorAll('[data-notif-tab]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                this.state.notificationsActiveTab = tab.dataset.notifTab;
+                this.state.selectedNotificationId = null;
                 this.renderModule();
             });
         });
 
-        // Mark All Read
+        const closeBtn = document.getElementById('closeNotifPanelBtn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                this.state.selectedNotificationId = null;
+                this.renderModule();
+            });
+        }
+
+        const bindFilter = (id, key) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('change', (e) => {
+                    this.state[key] = e.target.value;
+                    this.state.selectedNotificationId = null;
+                    this.renderModule();
+                });
+            }
+        };
+        bindFilter('notif-filter-priority', 'notificationsFilterPriority');
+        bindFilter('notif-filter-category', 'notificationsFilterCategory');
+        bindFilter('notif-filter-assignee', 'notificationsFilterAssignee');
+        bindFilter('notif-filter-date', 'notificationsFilterDate');
+
         const markAllBtn = document.getElementById('notif-mark-all-read');
         if (markAllBtn) {
             markAllBtn.addEventListener('click', () => {
                 this.state.notificationsQueue.forEach(n => { n.read = true; });
+                this.showToast('All notifications marked as read.', 'success');
                 this.renderModule();
             });
         }
 
-        // Category filter
-        const catFilter = document.getElementById('notif-filter-category');
-        if (catFilter) {
-            catFilter.addEventListener('change', (e) => {
-                this.state.notificationsFilterCategory = e.target.value;
-                this.renderModule();
-            });
-        }
+        const bulkBtn = document.getElementById('notifBulkActionsBtn');
+        if (bulkBtn) bulkBtn.addEventListener('click', () => this.showToast('Bulk notification actions ready.', 'info'));
+        const settingsBtn = document.getElementById('notifSettingsBtn');
+        if (settingsBtn) settingsBtn.addEventListener('click', () => this.showToast('Notification routing preferences opened.', 'info'));
 
-        // Status filter
-        const statusFilter = document.getElementById('notif-filter-status');
-        if (statusFilter) {
-            statusFilter.addEventListener('change', (e) => {
-                this.state.notificationsFilterStatus = e.target.value;
-                this.renderModule();
+        const resolveBtn = document.getElementById('notifResolveBtn');
+        if (resolveBtn) {
+            resolveBtn.addEventListener('click', () => {
+                const notif = this.state.notificationsQueue.find(n => n.id === this.state.selectedNotificationId);
+                if (notif) {
+                    notif.read = true;
+                    notif.slaLabel = 'Resolved';
+                    this.showToast(`Escalation resolved for ${notif.title}.`, 'success');
+                    this.state.selectedNotificationId = null;
+                    this.renderModule();
+                }
             });
         }
-
-        // Date filter
-        const dateFilter = document.getElementById('notif-filter-date');
-        if (dateFilter) {
-            dateFilter.addEventListener('change', (e) => {
-                this.state.notificationsFilterDate = e.target.value;
-                this.renderModule();
+        const reassignBtn = document.getElementById('notifReassignBtn');
+        if (reassignBtn) {
+            reassignBtn.addEventListener('click', () => {
+                const notif = this.state.notificationsQueue.find(n => n.id === this.state.selectedNotificationId);
+                if (notif) {
+                    notif.assignee = notif.assignee === 'Jane Doe' ? 'Sarah (Compliance)' : 'Jane Doe';
+                    this.showToast(`Reassigned to ${notif.assignee}.`, 'info');
+                    this.renderModule();
+                }
             });
         }
+        const reqDocBtn = document.getElementById('notifRequestDocBtn');
+        if (reqDocBtn) reqDocBtn.addEventListener('click', () => this.showToast('Document verification request dispatched.', 'info'));
+        const snoozeBtn = document.getElementById('notifSnoozeBtn');
+        if (snoozeBtn) snoozeBtn.addEventListener('click', () => this.showToast('Alert snoozed for 4 hours.', 'info'));
     }
 
 
