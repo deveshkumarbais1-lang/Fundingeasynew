@@ -135,11 +135,14 @@ export default class extends AbstractView {
             auditLogsFilterSeverity: 'All',
             selectedAuditLogId: null,
             adminUsers: [
-                { id: 'u1', name: 'System Admin', email: 'admin@fundingeasy.com', role: 'Super Admin', status: 'Active', lastActive: 'Just now' },
-                { id: 'u2', name: 'Sarah Chen', email: 'sarah@fundingeasy.com', role: 'Compliance Officer', status: 'Active', lastActive: '10 mins ago' },
-                { id: 'u3', name: 'Mike Operations', email: 'mike@fundingeasy.com', role: 'Operations', status: 'Active', lastActive: '1 hour ago' },
-                { id: 'u4', name: 'Support Bot', email: 'support@fundingeasy.com', role: 'Support', status: 'Inactive', lastActive: '3 days ago' }
+                { id: 'u1', name: 'System Admin', title: 'System Administrator', email: 'admin@fundingeasy.com', role: 'Super Admin', twoFa: true, status: 'Active', lastActive: 'Just now' },
+                { id: 'u2', name: 'Sarah Chen', title: 'Compliance Director', email: 'sarah@fundingeasy.com', role: 'Compliance Officer', twoFa: true, status: 'Active', lastActive: '10 mins ago' },
+                { id: 'u3', name: 'Mike Operations', title: 'Deal Flow Coordinator', email: 'mike@fundingeasy.com', role: 'Operations', twoFa: true, status: 'Active', lastActive: '1 hour ago' },
+                { id: 'u4', name: 'Support Bot', title: 'Automated Support Tier 1', email: 'support@fundingeasy.com', role: 'Support', twoFa: false, status: 'Inactive', lastActive: '3 days ago' }
             ],
+            selectedPermissionUserId: null,
+            permFilterRole: 'All',
+            permFilterStatus: 'All',
             permissionMatrix: {
                 'Overview':       { 'Super Admin': true, 'Compliance Officer': true,  'Operations': true,  'Support': true  },
                 'Verification':   { 'Super Admin': true, 'Compliance Officer': true,  'Operations': false, 'Support': false },
@@ -4572,21 +4575,13 @@ export default class extends AbstractView {
 
 
     getPermissionsHtml() {
-        // Initialize state if needed
-        if (!this.state.adminUsers) {
-            this.state.adminUsers = [
-                { id: 'u1', name: 'System Admin', email: 'admin@fundingeasy.com', role: 'Super Admin', status: 'Active', lastActive: 'Just now' },
-                { id: 'u2', name: 'Sarah Chen', email: 'sarah@fundingeasy.com', role: 'Compliance Officer', status: 'Active', lastActive: '10 mins ago' },
-                { id: 'u3', name: 'Mike Operations', email: 'mike@fundingeasy.com', role: 'Operations', status: 'Active', lastActive: '1 hour ago' },
-                { id: 'u4', name: 'Support Bot', email: 'support@fundingeasy.com', role: 'Support', status: 'Inactive', lastActive: '3 days ago' }
-            ];
-        }
-
+        const adminUsers = this.state.adminUsers || [];
         if (!this.state.permissionMatrix) {
             this.state.permissionMatrix = {
                 'Overview':       { 'Super Admin': true, 'Compliance Officer': true,  'Operations': true,  'Support': true  },
                 'Verification':   { 'Super Admin': true, 'Compliance Officer': true,  'Operations': false, 'Support': false },
-                'Pitch Review':   { 'Super Admin': true, 'Compliance Officer': false, 'Operations': false, 'Support': false },
+                'Pitch Review':   { 'Super Admin': true, 'Compliance Officer': true,  'Operations': false, 'Support': false },
+                'Users':          { 'Super Admin': true, 'Compliance Officer': true,  'Operations': false, 'Support': false },
                 'Introductions':  { 'Super Admin': true, 'Compliance Officer': false, 'Operations': true,  'Support': false },
                 'Coordination':   { 'Super Admin': true, 'Compliance Officer': false, 'Operations': true,  'Support': false },
                 'Deals':          { 'Super Admin': true, 'Compliance Officer': false, 'Operations': true,  'Support': false },
@@ -4599,189 +4594,336 @@ export default class extends AbstractView {
         }
 
         const roles = [
-            { name: 'Super Admin', users: 0, description: 'Full access to all modules', color: 'var(--adm-danger)' },
-            { name: 'Compliance Officer', users: 0, description: 'KYC, Risk & Flags, Audit Logs', color: 'var(--adm-warning)' },
-            { name: 'Operations', users: 0, description: 'Introductions, Coordination, Deals', color: 'var(--adm-primary)' },
-            { name: 'Support', users: 0, description: 'Read-only access', color: 'var(--adm-text-muted)' }
+            { name: 'Super Admin', label: 'Super Admin', description: 'Full access to all system modules & security settings', color: '#dc2626' },
+            { name: 'Compliance Officer', label: 'Compliance Officer', description: 'KYC, Risk & Flags, Users, Audit Logs, Escalations', color: '#d97706' },
+            { name: 'Operations', label: 'Operations Manager', description: 'Introductions, Coordination, Deals, VDR Vaults', color: '#16a34a' },
+            { name: 'Support', label: 'Support Specialist', description: 'Read-only access across platform, ticket assistance', color: '#2563eb' }
         ];
 
-        // Count users per role from current state
-        this.state.adminUsers.forEach(u => {
-            const role = roles.find(r => r.name === u.role);
-            if (role) role.users++;
+        const filterRole = this.state.permFilterRole || 'All';
+        const filterStatus = this.state.permFilterStatus || 'All';
+
+        const filteredUsers = adminUsers.filter(u => {
+            if (filterRole !== 'All' && u.role !== filterRole) return false;
+            if (filterStatus !== 'All' && u.status !== filterStatus) return false;
+            return true;
         });
 
-        const roleCardsHtml = roles.map(role => `
-            <div class="adm-card" style="flex: 1; min-width: 200px; padding: 20px; display: flex; flex-direction: column; gap: 8px;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <span style="width: 10px; height: 10px; border-radius: 50%; background: ${role.color}; display: inline-block;"></span>
-                    <strong style="color: var(--adm-text); font-size: 15px;">${role.name}</strong>
-                </div>
-                <span style="color: var(--adm-text-muted); font-size: 13px;">${role.users} user${role.users !== 1 ? 's' : ''}</span>
-                <span style="color: var(--adm-text-muted); font-size: 13px;">${role.description}</span>
-                <button class="adm-btn adm-btn-outline" style="margin-top: 8px; align-self: flex-start;" data-role-edit="${role.name}">Edit</button>
-            </div>
-        `).join('');
+        const getRolePill = (role) => {
+            if (role === 'Super Admin') return 'background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;';
+            if (role === 'Compliance Officer') return 'background:#fef3c7; color:#b45309; border:1px solid #fde68a;';
+            if (role === 'Operations') return 'background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;';
+            return 'background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe;';
+        };
 
-        const roleOptions = ['Super Admin', 'Compliance Officer', 'Operations', 'Support'];
-        const userRowsHtml = this.state.adminUsers.map(user => {
-            const statusColor = user.status === 'Active' ? 'var(--adm-success)' : 'var(--adm-text-muted)';
-            const statusBg = user.status === 'Active' ? 'rgba(16,185,129,0.1)' : 'rgba(128,128,128,0.1)';
-            const deactivateLabel = user.status === 'Active' ? 'Deactivate' : 'Activate';
-
-            const roleDropdown = roleOptions.map(r =>
-                `<option value="${r}"${r === user.role ? ' selected' : ''}>${r}</option>`
-            ).join('');
-
+        const roleCardsHtml = roles.map(r => {
+            const count = adminUsers.filter(u => u.role === r.name).length;
             return `
-                <tr>
-                    <td style="padding: 10px 8px; color: var(--adm-text); font-weight: 500;">${user.name}</td>
-                    <td style="padding: 10px 8px; color: var(--adm-text-muted); word-break: break-word;">${user.email}</td>
-                    <td style="padding: 10px 8px; color: var(--adm-text);">${user.role}</td>
-                    <td style="padding: 10px 8px;">
-                        <span class="adm-badge" style="background: ${statusBg}; color: ${statusColor}; padding: 3px 8px; border-radius: 12px; font-size: 11px;">${user.status}</span>
-                    </td>
-                    <td style="padding: 10px 8px; color: var(--adm-text-muted); white-space: nowrap;">${user.lastActive}</td>
-                    <td style="padding: 10px 8px;">
-                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
-                            <select class="adm-btn adm-btn-outline" data-change-role="${user.id}" style="padding: 3px 6px; font-size: 11px; max-width: 125px; background: var(--adm-surface); color: var(--adm-text); border: 1px solid var(--adm-border); border-radius: 6px; cursor: pointer;">
-                                ${roleDropdown}
-                            </select>
-                            <button class="adm-btn adm-btn-danger" data-toggle-status="${user.id}" style="padding: 3px 8px; font-size: 11px; white-space: nowrap;">${deactivateLabel}</button>
+                <div class="adm-card" style="padding:16px 18px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                            <span style="width:9px; height:9px; border-radius:50%; background:${r.color}; flex-shrink:0;"></span>
+                            <strong style="font-size:14.5px; color:var(--adm-text);">${r.label}</strong>
                         </div>
-                    </td>
-                </tr>
+                        <div style="font-size:12px; color:var(--adm-text-muted); font-weight:600; margin-bottom:4px;">${count} User${count !== 1 ? 's' : ''}</div>
+                        <div style="font-size:12px; color:var(--adm-text-muted); line-height:1.4; margin-bottom:8px;">${r.description}</div>
+                        <span class="adm-badge" style="background:#dcfce7; color:#15803d; font-size:10px;">2FA Enforced</span>
+                    </div>
+                    <button type="button" class="adm-btn adm-btn-outline perm-edit-role-btn" data-role-filter="${r.name}" style="align-self:flex-start; padding:5px 12px; font-size:12px;">Edit Role</button>
+                </div>
             `;
         }).join('');
 
-        const modules = ['Overview', 'Verification', 'Pitch Review', 'Introductions', 'Coordination', 'Deals', 'Risk & Flags', 'Notifications', 'Analytics', 'Audit Logs', 'Permissions'];
-        const matrixRoles = ['Super Admin', 'Compliance Officer', 'Operations', 'Support'];
-
-        const matrixHeaderHtml = matrixRoles.map(r => `
-            <th style="padding: 10px 16px; text-align: center; color: var(--adm-text-muted); font-weight: 600; font-size: 13px; white-space: nowrap;">${r}</th>
-        `).join('');
-
-        const matrixRowsHtml = modules.map(mod => {
-            const cells = matrixRoles.map(role => {
-                const checked = this.state.permissionMatrix[mod][role] ? 'checked' : '';
-                const disabled = role === 'Super Admin' ? 'disabled' : '';
+        const tbody = filteredUsers.length === 0
+            ? `<tr><td colspan="8" style="text-align:center; color:var(--adm-text-muted); padding:48px;">No team members match the active filters.</td></tr>`
+            : filteredUsers.map(u => {
+                const isSelected = this.state.selectedPermissionUserId === u.id;
                 return `
-                    <td style="padding: 10px 16px; text-align: center;">
-                        <input type="checkbox" ${checked} ${disabled}
-                            data-perm-module="${mod}" data-perm-role="${role}"
-                            style="width: 16px; height: 16px; cursor: ${role === 'Super Admin' ? 'not-allowed' : 'pointer'}; accent-color: var(--adm-primary);" />
-                    </td>
+                    <tr data-perm-user-id="${u.id}" style="${isSelected ? 'background:#edf5f0;' : ''} cursor:pointer;" tabindex="0" role="row">
+                        <td onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${u.name}" ${isSelected ? 'checked' : ''}></td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:32px; height:32px; border-radius:50%; background:#1c4b3d; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:11px; flex-shrink:0;">
+                                    ${u.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600; color:var(--adm-text); font-size:13px;">${u.name}</div>
+                                    <div style="font-size:11px; color:var(--adm-text-muted);">${u.title || u.role}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-size:12.5px; color:var(--adm-text-muted);">${u.email}</td>
+                        <td><span class="adm-badge" style="${getRolePill(u.role)} font-size:10.5px;">${u.role}</span></td>
+                        <td>${u.twoFa ? '<span class="adm-badge" style="background:#dcfce7; color:#15803d; font-size:10.5px;">✓ 2FA</span>' : '<span style="font-size:11.5px; color:var(--adm-text-muted);">N/A</span>'}</td>
+                        <td><span class="adm-badge" style="background:${u.status === 'Active' ? '#dcfce7' : '#f1f5f9'}; color:${u.status === 'Active' ? '#15803d' : '#64748b'}; font-size:10px;">${u.status.toUpperCase()}</span></td>
+                        <td style="font-size:12px; color:var(--adm-text-muted); white-space:nowrap;">${u.lastActive}</td>
+                        <td onclick="event.stopPropagation()">
+                            <button type="button" class="adm-btn ${isSelected ? 'adm-btn-primary' : 'adm-btn-outline'} perm-manage-btn" data-manage-user="${u.id}" style="padding:5px 12px; font-size:12px;">Manage</button>
+                        </td>
+                    </tr>
                 `;
             }).join('');
 
-            return `
-                <tr>
-                    <td style="padding: 10px 16px; color: var(--adm-text); font-weight: 500; font-size: 13px;">${mod}</td>
-                    ${cells}
-                </tr>
+        // IMPORTANT: Role Permissions inspector ONLY opens when a team member row is clicked (selectedPermissionUserId !== null)
+        let inspectorHtml = '';
+        const selectedMember = this.state.selectedPermissionUserId ? adminUsers.find(u => u.id === this.state.selectedPermissionUserId) : null;
+        if (selectedMember) {
+            const groups = [
+                { title: 'MODERATION', items: ['Verification', 'Pitch Review', 'Users'] },
+                { title: 'DEAL WORKFLOW', items: ['Introductions', 'Coordination', 'Deals'] },
+                { title: 'CONTROL', items: ['Audit Logs', 'Risk & Flags'] }
+            ];
+            const isSuper = selectedMember.role === 'Super Admin';
+            const groupHtml = groups.map(g => `
+                <div style="margin-bottom:10px;">
+                    <div style="font-size:10.5px; font-weight:700; color:var(--adm-text-muted); letter-spacing:0.5px; margin-bottom:6px;">${g.title}</div>
+                    ${g.items.map(mod => {
+                        const enabled = !!(this.state.permissionMatrix[mod] && this.state.permissionMatrix[mod][selectedMember.role]);
+                        return `
+                            <label style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; font-size:12px; cursor:${isSuper ? 'not-allowed' : 'pointer'};">
+                                <span style="display:flex; align-items:center; gap:8px; color:var(--adm-text); font-weight:500;">
+                                    <input type="checkbox" data-perm-module="${mod}" data-perm-role="${selectedMember.role}" ${enabled ? 'checked' : ''} ${isSuper ? 'disabled' : ''} style="accent-color:#1c4b3d;">
+                                    ${mod}
+                                </span>
+                                <span style="font-size:11px; color:${enabled ? '#15803d' : 'var(--adm-text-muted)'}; font-weight:500;">${enabled ? 'Full Access' : 'No Access'}</span>
+                            </label>
+                        `;
+                    }).join('')}
+                </div>
+            `).join('');
+
+            inspectorHtml = `
+                <aside class="adm-card" id="permUserInspector" style="padding:20px; display:flex; flex-direction:column; gap:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--adm-border); padding-bottom:12px; gap:8px;">
+                        <div>
+                            <h3 style="font-size:14.5px; font-weight:700; margin:0; color:var(--adm-text);">Role Permissions · ${selectedMember.role}</h3>
+                            <div style="font-size:11.5px; color:var(--adm-text-muted); margin-top:2px;">1 Member selected</div>
+                        </div>
+                        <button type="button" id="closePermPanelBtn" style="border:1px solid var(--adm-border); background:var(--adm-bg); width:28px; height:28px; border-radius:6px; font-size:14px; color:var(--adm-text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;" aria-label="Close role permissions">✕</button>
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="width:38px; height:38px; border-radius:50%; background:#1c4b3d; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;">
+                            ${selectedMember.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                            <div style="font-size:14px; font-weight:700; color:var(--adm-text);">${selectedMember.name}</div>
+                            <div style="font-size:12px; color:var(--adm-text-muted);">${selectedMember.title || selectedMember.role}</div>
+                        </div>
+                    </div>
+
+                    <div style="border-top:1px solid var(--adm-border); padding-top:12px;">
+                        ${groupHtml}
+                    </div>
+
+                    <div style="border-top:1px solid var(--adm-border); padding-top:10px; display:flex; flex-direction:column; gap:5px; font-size:12px;">
+                        <div style="display:flex; justify-content:space-between;"><span style="color:var(--adm-text-muted);">Max concurrent sessions</span><strong>1</strong></div>
+                        <div style="display:flex; justify-content:space-between;"><span style="color:var(--adm-text-muted);">Allowed IPs</span><strong>Corporate VPN only</strong></div>
+                        <div style="display:flex; justify-content:space-between;"><span style="color:var(--adm-text-muted);">Override approval required</span><strong>Yes</strong></div>
+                    </div>
+
+                    <div>
+                        <button type="button" id="permSaveBtn" class="adm-btn adm-btn-primary" style="width:100%; padding:9px 14px; font-size:12.5px; margin-bottom:8px;">Save Permissions</button>
+                        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">
+                            <button type="button" id="permEditScopeBtn" class="adm-btn adm-btn-outline" style="font-size:11px; padding:6px 4px;">Edit Scope</button>
+                            <button type="button" id="permSessionHistBtn" class="adm-btn adm-btn-outline" style="font-size:11px; padding:6px 4px;">Sessions</button>
+                            <button type="button" id="permRevokeBtn" class="adm-btn adm-btn-outline" style="font-size:11px; padding:6px 4px; color:#dc2626;">${selectedMember.status === 'Active' ? 'Revoke Access' : 'Restore Access'}</button>
+                        </div>
+                    </div>
+                </aside>
             `;
-        }).join('');
+        }
 
         return `
-            ${this.getBreadcrumbHtml('permissions')}
+            <div style="font-size:12px; color:var(--adm-text-muted); margin-bottom:6px;">Home &rsaquo; Control &rsaquo; <span style="color:var(--adm-text); font-weight:500;">Roles &amp; Permissions</span></div>
 
-            <div style="margin-bottom: 24px;">
-                <h1 style="font-size: 22px; font-weight: 700; color: var(--adm-text); margin: 0 0 4px 0;">Roles & Permissions</h1>
-                <p style="font-size: 14px; color: var(--adm-text-muted); margin: 0;">Configure access control for admin team members.</p>
-            </div>
-
-            <!-- Section 1: Roles Overview -->
-            <div style="margin-bottom: 24px;">
-                <h2 style="font-size: 16px; font-weight: 600; color: var(--adm-text); margin: 0 0 12px 0;">Roles Overview</h2>
-                <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-                    ${roleCardsHtml}
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div>
+                    <h1 style="font-size:1.5rem; font-weight:700; margin:0 0 4px 0; color:var(--adm-text);">Roles &amp; Permissions</h1>
+                    <p style="color:var(--adm-text-muted); font-size:0.875rem; margin:0;">Configure role-based access control (RBAC), module permissions, and security policies for admin team members.</p>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button type="button" id="permAccessAuditBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">Access Audit Log</button>
+                    <button type="button" id="permCreateRoleBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">+ Create Custom Role</button>
+                    <button type="button" id="permAddMemberBtn" class="adm-btn adm-btn-primary" style="padding:7px 14px; font-size:12.5px;">+ Add Team Member</button>
                 </div>
             </div>
 
-            <!-- Section 2: User-Role Assignment Table -->
-            <div class="adm-card" style="margin-bottom: 24px; padding: 0;">
-                <div style="padding: 16px 20px; border-bottom: 1px solid var(--adm-border);">
-                    <h2 style="font-size: 16px; font-weight: 600; color: var(--adm-text); margin: 0;">User-Role Assignment</h2>
-                </div>
-                <div style="overflow-x: auto; padding-bottom: 6px;">
-                    <table class="adm-table" style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
+            <!-- Global Access Policy Banner -->
+            <div class="adm-card" style="padding:11px 16px; margin-bottom:20px; background:#f8faf9; font-size:12.5px; color:var(--adm-text);">
+                🔒 <strong>Global Access Policy:</strong> Two-Factor Authentication (2FA) enforced for all admin accounts · Session Timeout: 30 mins · IP Whitelisting active · Last reviewed today, 08:30 AM.
+            </div>
+
+            <!-- 4-Card Role Strip -->
+            <div class="adm-users-kpis">
+                ${roleCardsHtml}
+            </div>
+
+            <!-- User-Role Assignment Table + Click-to-Open Member Inspector -->
+            <div class="adm-users-grid ${selectedMember ? 'with-profile' : ''}">
+                <div class="adm-card" style="overflow-x:auto;">
+                    <div style="padding:14px 18px; border-bottom:1px solid var(--adm-border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div style="font-weight:700; font-size:14px; color:var(--adm-text);">User-Role Assignment</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <select id="permFilterRole" style="padding:5px 10px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg); color:var(--adm-text); font-size:12px; outline:none;" aria-label="Filter by Role">
+                                <option value="All" ${filterRole === 'All' ? 'selected' : ''}>Filter: All Roles</option>
+                                <option value="Super Admin" ${filterRole === 'Super Admin' ? 'selected' : ''}>Super Admin</option>
+                                <option value="Compliance Officer" ${filterRole === 'Compliance Officer' ? 'selected' : ''}>Compliance Officer</option>
+                                <option value="Operations" ${filterRole === 'Operations' ? 'selected' : ''}>Operations</option>
+                                <option value="Support" ${filterRole === 'Support' ? 'selected' : ''}>Support</option>
+                            </select>
+                            <select id="permFilterStatus" style="padding:5px 10px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg); color:var(--adm-text); font-size:12px; outline:none;" aria-label="Filter by Status">
+                                <option value="All" ${filterStatus === 'All' ? 'selected' : ''}>Status: All</option>
+                                <option value="Active" ${filterStatus === 'Active' ? 'selected' : ''}>Status: Active</option>
+                                <option value="Inactive" ${filterStatus === 'Inactive' ? 'selected' : ''}>Status: Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <table class="adm-table" style="min-width:740px;">
                         <thead>
-                            <tr style="border-bottom: 1px solid var(--adm-border);">
-                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">User</th>
-                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">Email</th>
-                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">Role</th>
-                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">Status</th>
-                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">Last Active</th>
-                                <th style="padding: 10px 10px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;">Actions</th>
+                            <tr>
+                                <th style="width:36px;"><input type="checkbox" aria-label="Select all members"></th>
+                                <th scope="col">User</th>
+                                <th scope="col">Email</th>
+                                <th scope="col">Assigned Role</th>
+                                <th scope="col">Security</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Last Active</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            ${userRowsHtml}
-                        </tbody>
+                        <tbody>${tbody}</tbody>
                     </table>
+                    <div style="padding:12px 16px; border-top:1px solid var(--adm-border); font-size:12px; color:var(--adm-text-muted);">
+                        Showing 1–${filteredUsers.length} of ${adminUsers.length} Team Members | 2FA Coverage: 100% of human users
+                    </div>
                 </div>
-            </div>
-
-            <!-- Section 3: Permission Matrix -->
-            <div class="adm-card" style="padding: 0; overflow: hidden;">
-                <div style="padding: 16px 20px; border-bottom: 1px solid var(--adm-border);">
-                    <h2 style="font-size: 16px; font-weight: 600; color: var(--adm-text); margin: 0;">Permission Matrix</h2>
-                </div>
-                <div style="overflow-x: auto;">
-                    <table class="adm-table" style="width: 100%; border-collapse: collapse;">
-                        <thead>
-                            <tr style="border-bottom: 1px solid var(--adm-border);">
-                                <th style="padding: 10px 16px; text-align: left; color: var(--adm-text-muted); font-weight: 600; font-size: 13px;">Module</th>
-                                ${matrixHeaderHtml}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${matrixRowsHtml}
-                        </tbody>
-                    </table>
-                </div>
+                ${inspectorHtml}
             </div>
         `;
     }
 
     attachPermissionsListeners() {
-        // Change Role dropdowns
-        document.querySelectorAll('[data-change-role]').forEach(select => {
-            select.addEventListener('change', (e) => {
-                const userId = e.target.dataset.changeRole;
-                const newRole = e.target.value;
-                const user = this.state.adminUsers.find(u => u.id === userId);
-                if (user) {
-                    user.role = newRole;
-                    this.showToast(`Updated role for ${user.name} to "${newRole}".`, 'success');
+        document.querySelectorAll('tr[data-perm-user-id]').forEach(tr => {
+            tr.addEventListener('click', () => {
+                const clickedId = tr.dataset.permUserId;
+                this.state.selectedPermissionUserId = this.state.selectedPermissionUserId === clickedId ? null : clickedId;
+                this.renderModule();
+            });
+            tr.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    const clickedId = tr.dataset.permUserId;
+                    this.state.selectedPermissionUserId = this.state.selectedPermissionUserId === clickedId ? null : clickedId;
                     this.renderModule();
                 }
             });
         });
 
-        // Toggle Status (Deactivate / Activate) buttons
-        document.querySelectorAll('[data-toggle-status]').forEach(btn => {
+        document.querySelectorAll('.perm-manage-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                const userId = e.target.dataset.toggleStatus;
-                const user = this.state.adminUsers.find(u => u.id === userId);
-                if (user) {
-                    user.status = user.status === 'Active' ? 'Inactive' : 'Active';
-                    this.showToast(`${user.name} has been ${user.status === 'Active' ? 'activated' : 'deactivated'}.`, 'warning');
+                e.stopPropagation();
+                this.state.selectedPermissionUserId = btn.dataset.manageUser;
+                this.renderModule();
+            });
+        });
+
+        const closeBtn = document.getElementById('closePermPanelBtn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                this.state.selectedPermissionUserId = null;
+                this.renderModule();
+            });
+        }
+
+        document.querySelectorAll('.perm-edit-role-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const role = btn.dataset.roleFilter;
+                const match = (this.state.adminUsers || []).find(u => u.role === role);
+                if (match) {
+                    this.state.selectedPermissionUserId = match.id;
                     this.renderModule();
                 }
             });
         });
 
-        // Permission Matrix checkboxes
+        const filterRole = document.getElementById('permFilterRole');
+        if (filterRole) {
+            filterRole.addEventListener('change', (e) => {
+                this.state.permFilterRole = e.target.value;
+                this.state.selectedPermissionUserId = null;
+                this.renderModule();
+            });
+        }
+        const filterStatus = document.getElementById('permFilterStatus');
+        if (filterStatus) {
+            filterStatus.addEventListener('change', (e) => {
+                this.state.permFilterStatus = e.target.value;
+                this.state.selectedPermissionUserId = null;
+                this.renderModule();
+            });
+        }
+
         document.querySelectorAll('[data-perm-module]').forEach(checkbox => {
             checkbox.addEventListener('change', (e) => {
                 const mod = e.target.dataset.permModule;
                 const role = e.target.dataset.permRole;
-                if (role === 'Super Admin') return; // Super Admin is always checked
+                if (role === 'Super Admin') return;
                 this.state.permissionMatrix[mod][role] = e.target.checked;
-                this.showToast(`Updated permissions for ${role} on ${mod} module.`, 'success');
+                this.renderModule();
             });
         });
+
+        const saveBtn = document.getElementById('permSaveBtn');
+        if (saveBtn) saveBtn.addEventListener('click', () => this.showToast('Role permissions saved.', 'success'));
+        const scopeBtn = document.getElementById('permEditScopeBtn');
+        if (scopeBtn) scopeBtn.addEventListener('click', () => this.showToast('Access scope editor opened.', 'info'));
+        const histBtn = document.getElementById('permSessionHistBtn');
+        if (histBtn) histBtn.addEventListener('click', () => this.showToast('Active session: 192.168.1.101 (2FA verified).', 'info'));
+
+        const revokeBtn = document.getElementById('permRevokeBtn');
+        if (revokeBtn) {
+            revokeBtn.addEventListener('click', () => {
+                const member = (this.state.adminUsers || []).find(u => u.id === this.state.selectedPermissionUserId);
+                if (member) {
+                    member.status = member.status === 'Active' ? 'Inactive' : 'Active';
+                    this.showToast(`${member.name} access ${member.status === 'Active' ? 'restored' : 'revoked'}.`, 'warning');
+                    this.renderModule();
+                }
+            });
+        }
+
+        const auditBtn = document.getElementById('permAccessAuditBtn');
+        if (auditBtn) {
+            auditBtn.addEventListener('click', () => {
+                this.state.activeModule = 'audit_logs';
+                this.renderModule();
+            });
+        }
+        const createRoleBtn = document.getElementById('permCreateRoleBtn');
+        if (createRoleBtn) createRoleBtn.addEventListener('click', () => this.showToast('Custom role builder ready.', 'info'));
+        const addMemberBtn = document.getElementById('permAddMemberBtn');
+        if (addMemberBtn) {
+            addMemberBtn.addEventListener('click', () => {
+                const name = prompt('Enter team member name:');
+                if (!name) return;
+                const email = prompt('Enter team member email:');
+                if (!email) return;
+                const role = prompt('Enter role (Super Admin / Compliance Officer / Operations / Support):', 'Operations') || 'Operations';
+                this.state.adminUsers.push({
+                    id: 'u' + (this.state.adminUsers.length + 1),
+                    name,
+                    title: role,
+                    email,
+                    role,
+                    twoFa: true,
+                    status: 'Active',
+                    lastActive: 'Just now'
+                });
+                this.showToast(`${name} added to Admin Console.`, 'success');
+                this.renderModule();
+            });
+        }
     }
 
     attachPlaceholderListeners(moduleName) {
