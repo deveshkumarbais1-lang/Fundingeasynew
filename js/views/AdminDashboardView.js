@@ -55,13 +55,16 @@ export default class extends AbstractView {
             introFilterMatchmaker: 'All',
             selectedIntroId: null,
             coordinationQueue: [
-                { id: 'DD-001', startup: 'Nova Health', investor: 'Peak Ventures', date: 'Jun 1', status: 'Doc Vault', 
+                { id: 'DD-001', startup: 'Nova Health', sector: 'HealthTech', founderName: 'Dr. Priya Nair', founderRole: 'Founder & CEO', investor: 'Peak Ventures', investorFirm: 'Peak Ventures', assignee: 'Sarah', slaStatus: 'On Track', date: 'Jun 1', status: 'Doc Vault',
                   docs: { nda: 'Signed', deck: 'Uploaded', financials: 'Missing', capTable: 'Uploaded' },
                   history: [{ time: 'Jun 1', actor: 'System', action: 'Coordination case kicked off from Introductions module.' }] },
-                { id: 'DD-002', startup: 'Aeris', investor: 'John Smith', date: 'May 28', status: 'Diligence', 
+                { id: 'DD-002', startup: 'Aeris', sector: 'ClimateTech', founderName: 'Rohan Mehta', founderRole: 'Founder, Founder', investor: 'John Smith', investorFirm: 'Smith Ventures', assignee: 'Me', slaStatus: 'On Track', date: 'May 28', status: 'Diligence',
                   docs: { nda: 'Signed', deck: 'Uploaded', financials: 'Uploaded', capTable: 'Uploaded' },
                   history: [{ time: 'May 28', actor: 'System', action: 'Case kicked off.' }, { time: 'May 29', actor: 'System Admin', action: 'All docs verified, moved to Diligence.' }] }
             ],
+            coordFilterStage: 'All',
+            coordFilterAssignee: 'All',
+            coordFilterSla: 'All',
             selectedCoordinationId: null,
             dealsQueue: [
                 { id: 'DL-001', startup: 'SynthOS', sector: 'AI/ML', targetRaise: 3000000, committed: 1200000, status: 'Live', date: 'May 10', deadline: 'Jul 10', minTicket: 10000,
@@ -2505,262 +2508,423 @@ export default class extends AbstractView {
     }
 
     getCoordinationHtml() {
-        let sidePanel = '';
-        if (this.state.selectedCoordinationId) {
-            const cCase = this.state.coordinationQueue.find(c => c.id === this.state.selectedCoordinationId);
-            if (cCase) {
-                const getStatusStyle = (status) => {
-                    if (status === 'Doc Vault') return 'background:var(--warning-soft); color:#f0b35a; border:1px solid var(--warning-soft);';
-                    if (status === 'Diligence') return 'background:var(--brand-primary-soft); color:#f0cc63; border:1px solid var(--brand-primary-soft);';
-                    if (status === 'Term Sheet') return 'background:var(--success-soft); color:#7bc08f; border:1px solid var(--success-soft);';
-                    return 'background:var(--bg-surface-2); color:var(--text-muted); border:1px solid var(--divider);';
-                };
+        const cases = this.state.coordinationQueue || [];
+        const total = cases.length;
+        const awaiting = cases.filter(i => i.status === 'Doc Vault').length;
+        const diligence = cases.filter(i => i.status === 'Diligence').length;
+        const term = cases.filter(i => i.status === 'Term Sheet').length;
 
-                const stages = ['Kickoff', 'Doc Vault', 'Diligence', 'Term Sheet'];
-                let currentStageIndex = 0;
-                if (cCase.status === 'Doc Vault') currentStageIndex = 1;
-                if (cCase.status === 'Diligence') currentStageIndex = 2;
-                if (cCase.status === 'Term Sheet') currentStageIndex = 3;
+        const filterStage = this.state.coordFilterStage || 'All';
+        const filterAssignee = this.state.coordFilterAssignee || 'All';
+        const filterSla = this.state.coordFilterSla || 'All';
 
-                const pipelineHtml = `
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; position: relative;">
-                        <div style="position: absolute; top: 12px; left: 10%; right: 10%; height: 2px; background: var(--adm-border); z-index: 1;"></div>
+        const filteredCases = cases.filter(c => {
+            if (filterStage !== 'All' && c.status !== filterStage) return false;
+            if (filterAssignee !== 'All' && (c.assignee || 'Me') !== filterAssignee) return false;
+            if (filterSla !== 'All' && (c.slaStatus || 'On Track') !== filterSla) return false;
+            return true;
+        });
+
+        const calcDocProgress = (docs) => {
+            const vals = Object.values(docs || {});
+            if (vals.length === 0) return { done: 0, total: 4, pct: 0 };
+            const done = vals.filter(v => v === 'Signed' || v === 'Uploaded').length;
+            return { done, total: vals.length, pct: Math.round((done / vals.length) * 100) };
+        };
+
+        const getStagePill = (status) => {
+            if (status === 'Doc Vault') return 'background:#fef3c7; color:#b45309; border:1px solid #fde68a;';
+            if (status === 'Diligence') return 'background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe;';
+            if (status === 'Term Sheet') return 'background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;';
+            return 'background:#f1f5f9; color:#475569; border:1px solid #e2e8f0;';
+        };
+
+        const tbody = filteredCases.length === 0
+            ? `<tr><td colspan="7" style="text-align:center; color:var(--adm-text-muted); padding:48px;">No coordination cases match the active filters.</td></tr>`
+            : filteredCases.map(c => {
+                const isSelected = this.state.selectedCoordinationId === c.id;
+                const prog = calcDocProgress(c.docs);
+                return `
+                    <tr data-coord-id="${c.id}" style="${isSelected ? 'background:#edf5f0;' : ''} cursor:pointer;" tabindex="0" role="row">
+                        <td onclick="event.stopPropagation()"><input type="checkbox" class="coord-row-check" data-check-coord="${c.id}" aria-label="Select ${c.id}" ${isSelected ? 'checked' : ''}></td>
+                        <td><span style="font-family:monospace; font-weight:700; color:var(--adm-text-muted); font-size:12px;">${c.id}</span></td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:30px; height:30px; border-radius:50%; background:#1c4b3d; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:11px; flex-shrink:0;">
+                                    ${c.startup.slice(0, 2).toUpperCase()}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600; color:var(--adm-text); font-size:13px;">${c.startup}</div>
+                                    <div style="font-size:11px; color:var(--adm-text-muted);">${c.sector || 'Venture'}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div style="width:26px; height:26px; border-radius:50%; background:#d1fae5; color:#065f46; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:10px; flex-shrink:0;">
+                                    ${c.investor.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600; color:var(--adm-text); font-size:12.5px;">${c.investor}</div>
+                                    ${c.investorFirm && c.investorFirm !== c.investor ? `<div style="font-size:11px; color:var(--adm-text-muted);">${c.investorFirm}</div>` : ''}
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="adm-badge" style="${getStagePill(c.status)} text-transform:uppercase; font-size:10px; letter-spacing:0.3px;">${c.status}</span></td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div style="width:68px; height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                                    <div style="width:${prog.pct}%; height:100%; background:#1c4b3d;"></div>
+                                </div>
+                                <span style="font-size:12px; font-weight:600; color:var(--adm-text);">${prog.pct}%</span>
+                            </div>
+                        </td>
+                        <td style="color:var(--adm-text-muted); font-size:12px; white-space:nowrap;">${c.date}</td>
+                    </tr>
+                `;
+            }).join('');
+
+        // IMPORTANT: Deal Case Inspector ONLY opens when a case row is clicked (selectedCoordinationId !== null)
+        let inspectorHtml = '';
+        const selectedCase = this.state.selectedCoordinationId ? cases.find(c => c.id === this.state.selectedCoordinationId) : null;
+        if (selectedCase) {
+            const stages = ['Kickoff', 'Doc Vault', 'Diligence', 'Term Sheet'];
+            let currentStageIndex = 0;
+            if (selectedCase.status === 'Doc Vault') currentStageIndex = 1;
+            if (selectedCase.status === 'Diligence') currentStageIndex = 2;
+            if (selectedCase.status === 'Term Sheet') currentStageIndex = 3;
+
+            const prog = calcDocProgress(selectedCase.docs);
+
+            const renderDocRow = (key, label, status) => {
+                const isReady = status === 'Signed' || status === 'Uploaded';
+                const badgeStyle = status === 'Signed'
+                    ? 'background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;'
+                    : isReady
+                        ? 'background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe;'
+                        : 'background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;';
+                return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--adm-border); gap:8px;">
+                        <span style="font-size:12.5px; font-weight:500; color:var(--adm-text);">${label}</span>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <span class="adm-badge" style="${badgeStyle} font-size:10.5px;">${status}</span>
+                            <button type="button" class="adm-btn adm-btn-outline coord-doc-btn" data-doc-key="${key}" style="padding:3px 9px; font-size:11px;">${isReady ? 'View' : 'Request'}</button>
+                        </div>
+                    </div>
+                `;
+            };
+
+            const nextStageLabel = selectedCase.status === 'Term Sheet'
+                ? 'Promote to Active Deal'
+                : selectedCase.status === 'Diligence'
+                    ? 'Advance to Term Sheet'
+                    : 'Advance to Diligence';
+
+            inspectorHtml = `
+                <aside class="adm-card" id="coordCaseInspector" style="padding:20px; display:flex; flex-direction:column; gap:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--adm-border); padding-bottom:12px; gap:8px;">
+                        <div>
+                            <h3 style="font-size:14.5px; font-weight:700; margin:0; color:var(--adm-text);">Deal Case Inspector: ${selectedCase.id} · ${selectedCase.startup} &amp; ${selectedCase.investor}</h3>
+                            <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+                                <span class="adm-badge" style="background:#edf5f0; color:#1c4b3d; border:1px solid #bbf7d0; font-size:10.5px;">${selectedCase.id}</span>
+                                <span style="font-size:12px; font-weight:600; color:var(--adm-text);">${selectedCase.startup} &amp; ${selectedCase.investor}</span>
+                            </div>
+                            <div style="font-size:11.5px; color:var(--adm-text-muted); margin-top:3px;">Status: ${selectedCase.status} · Created: ${selectedCase.date}</div>
+                        </div>
+                        <button type="button" id="closeCoordPanelBtn" style="border:1px solid var(--adm-border); background:var(--adm-bg); width:28px; height:28px; border-radius:6px; font-size:14px; color:var(--adm-text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;" aria-label="Close case inspector">✕</button>
+                    </div>
+
+                    <!-- 4-Step Pipeline Stepper -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; position:relative; padding:4px 0;">
+                        <div style="position:absolute; top:14px; left:12%; right:12%; height:2px; background:var(--adm-border); z-index:1;"></div>
                         ${stages.map((stage, idx) => `
-                            <div style="display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; width: 25%;">
-                                <div style="width: 24px; height: 24px; border-radius: 50%; background: ${idx <= currentStageIndex ? 'var(--adm-accent)' : 'var(--adm-surface)'}; border: 2px solid ${idx <= currentStageIndex ? 'var(--adm-accent)' : 'var(--adm-border)'}; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.75rem; font-weight: bold; margin-bottom: 8px;">
+                            <div style="display:flex; flex-direction:column; align-items:center; position:relative; z-index:2; width:25%;">
+                                <div style="width:22px; height:22px; border-radius:50%; background:${idx <= currentStageIndex ? '#1c4b3d' : '#ffffff'}; border:2px solid ${idx <= currentStageIndex ? '#1c4b3d' : 'var(--adm-border)'}; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:700; margin-bottom:6px;">
                                     ${idx < currentStageIndex ? '✓' : (idx === currentStageIndex ? '●' : '')}
                                 </div>
-                                <div style="font-size: 0.75rem; font-weight: 500; color: ${idx <= currentStageIndex ? 'var(--adm-text)' : 'var(--adm-text-muted)'}; text-align: center;">${stage}</div>
+                                <div style="font-size:11px; font-weight:${idx <= currentStageIndex ? '600' : '500'}; color:${idx <= currentStageIndex ? 'var(--adm-text)' : 'var(--adm-text-muted)'}; text-align:center;">${stage}</div>
                             </div>
                         `).join('')}
                     </div>
-                `;
-                
-                const renderDoc = (name, status) => {
-                    let color = 'var(--text-muted)'; let bg = 'var(--bg-surface-2)';
-                    if (status === 'Signed' || status === 'Uploaded') { color = '#6fd0d4'; bg = 'var(--brand-secondary-soft)'; }
-                    if (status === 'Missing') { color = '#e08b8b'; bg = 'var(--danger-soft)'; }
-                    return `<div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid var(--adm-border);">
-                        <span style="font-size:0.875rem; font-weight:500;">${name}</span>
-                        <span style="font-size:0.75rem; font-weight:600; padding:2px 8px; border-radius:12px; background:${bg}; color:${color};">${status}</span>
-                    </div>`;
-                };
 
-                const historyHtml = cCase.history.map(h => `
-                    <div style="display: flex; gap: 12px; position: relative; z-index: 2; margin-bottom: 16px;">
-                        <div style="width: 14px; height: 14px; border-radius: 50%; background: var(--adm-border); border: 2px solid var(--adm-surface); margin-top: 2px; flex-shrink: 0;"></div>
+                    <!-- Stakeholders -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div style="background:#f8faf9; padding:10px 12px; border-radius:8px; border:1px solid var(--adm-border);">
+                            <div style="font-size:10px; color:var(--adm-text-muted); font-weight:700; text-transform:uppercase; margin-bottom:6px;">Entrepreneur</div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div style="width:28px; height:28px; border-radius:50%; background:#1c4b3d; color:#fff; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0;">${selectedCase.startup.slice(0, 2).toUpperCase()}</div>
+                                <div style="min-width:0;">
+                                    <div style="font-weight:700; font-size:12.5px; color:var(--adm-text);">${selectedCase.startup}</div>
+                                    <div style="font-size:11px; color:var(--adm-text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${selectedCase.founderName || 'Founder'}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="background:#f8faf9; padding:10px 12px; border-radius:8px; border:1px solid var(--adm-border);">
+                            <div style="font-size:10px; color:var(--adm-text-muted); font-weight:700; text-transform:uppercase; margin-bottom:6px;">Investor</div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div style="width:28px; height:28px; border-radius:50%; background:#d1fae5; color:#065f46; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0;">${selectedCase.investor.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}</div>
+                                <div style="min-width:0;">
+                                    <div style="font-weight:700; font-size:12.5px; color:var(--adm-text);">${selectedCase.investor}</div>
+                                    <div style="font-size:11px; color:var(--adm-text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${selectedCase.investorFirm || 'Partner'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document Checklist -->
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <h4 style="font-size:12.5px; font-weight:700; color:var(--adm-text); margin:0;">Document Checklist</h4>
+                            <span style="font-size:11.5px; font-weight:600; color:#15803d;">${prog.done}/${prog.total} Uploaded (${prog.pct}%)</span>
+                        </div>
+                        <div style="width:100%; height:5px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:8px;">
+                            <div style="width:${prog.pct}%; height:100%; background:#1c4b3d;"></div>
+                        </div>
                         <div>
-                            <div style="font-size: 0.875rem;"><strong>${h.actor}</strong>: ${h.action}</div>
-                            <div style="font-size: 0.75rem; color: var(--adm-text-muted); margin-top:2px;">${h.time}</div>
+                            ${renderDocRow('nda', 'Non-Disclosure Agreement', selectedCase.docs.nda)}
+                            ${renderDocRow('deck', 'Pitch Deck', selectedCase.docs.deck)}
+                            ${renderDocRow('financials', 'Financials (3 Yr)', selectedCase.docs.financials)}
+                            ${renderDocRow('capTable', 'Cap Table', selectedCase.docs.capTable)}
                         </div>
                     </div>
-                `).join('');
 
-                sidePanel = `
-                    <div class="adm-card" style="display: flex; flex-direction: column; min-height: 280px; max-height: calc(100vh - 180px); overflow-y: auto;">
-                        <div style="padding: 24px; border-bottom: 1px solid var(--adm-border); display: flex; justify-content: space-between; align-items: flex-start;">
-                            <div>
-                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                                    <span class="adm-badge" style="background:#1e293b; color:#fff;">${cCase.id}</span>
-                                    <span class="adm-badge" style="${getStatusStyle(cCase.status)}">${cCase.status}</span>
-                                </div>
-                                <div style="color: var(--adm-text-muted); font-size: 0.875rem;">Created: ${cCase.date}</div>
-                            </div>
-                        </div>
-                        <div style="padding: 24px; flex: 1;">
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Deal Workflow Stage</h4>
-                            ${pipelineHtml}
-                            
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; margin-top:24px; letter-spacing:0.5px;">Stakeholders</h4>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
-                                <div style="background: var(--bg-surface-2); padding: 16px; border-radius: 8px; border: 1px solid var(--adm-border);">
-                                    <div style="font-size: 0.75rem; color: var(--adm-text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 8px;">Entrepreneur</div>
-                                    <div style="font-weight: 600; font-size: 1rem;">${cCase.startup}</div>
-                                </div>
-                                <div style="background: var(--bg-surface-2); padding: 16px; border-radius: 8px; border: 1px solid var(--adm-border);">
-                                    <div style="font-size: 0.75rem; color: var(--adm-text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 8px;">Investor</div>
-                                    <div style="font-weight: 600; font-size: 1rem;">${cCase.investor}</div>
-                                </div>
-                            </div>
-
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Document Checklist</h4>
-                            <div style="border: 1px solid var(--adm-border); border-radius:8px; margin-bottom: 24px; overflow:hidden;">
-                                ${renderDoc('Non-Disclosure Agreement', cCase.docs.nda)}
-                                ${renderDoc('Pitch Deck', cCase.docs.deck)}
-                                ${renderDoc('Financials (3 Yr)', cCase.docs.financials)}
-                                ${renderDoc('Cap Table', cCase.docs.capTable)}
-                            </div>
-
-                            <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--adm-text-muted); font-weight: 600; margin-bottom: 12px; letter-spacing:0.5px;">Communications & Log</h4>
-                            <div style="position: relative; margin-bottom: 24px;">
-                                <div style="border-left: 2px solid var(--adm-border); position: absolute; top: 8px; bottom: 8px; left: 6px; z-index: 1;"></div>
-                                ${historyHtml}
-                            </div>
-                            
-                            <textarea id="coordNote" placeholder="Log communication or note..." style="width: 100%; height: 80px; padding: 12px; border: 1px solid var(--adm-border); border-radius: 6px; resize: none; font-family: inherit; font-size: 0.875rem; margin-bottom: 12px; outline: none; box-sizing:border-box;"></textarea>
-
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                                ${cCase.status === 'Term Sheet' ? `<button class="adm-btn adm-btn-primary coord-action-btn" data-action="Promote" style="grid-column: span 2;">Promote to Active Deal</button>` : ''}
-                                <button class="adm-btn adm-btn-primary coord-action-btn" data-action="RequestDocs" ${cCase.status === 'Term Sheet' ? 'style="display:none;"' : ''}>Request Missing Docs</button>
-                                <button class="adm-btn adm-btn-outline coord-action-btn" data-action="LogNote">Save Note</button>
-                                <button class="adm-btn adm-btn-outline coord-action-btn" data-action="ProgressStage" ${cCase.status === 'Term Sheet' ? 'style="display:none;"' : ''} style="grid-column: span 2;">Advance Pipeline Stage</button>
-                            </div>
-                        </div>
+                    <!-- Actions -->
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:4px;">
+                        <button type="button" id="coordAdvanceBtn" class="adm-btn adm-btn-primary" style="flex:1; padding:8px 12px; font-size:12px; white-space:nowrap;">${nextStageLabel}</button>
+                        <button type="button" id="coordReminderBtn" class="adm-btn adm-btn-outline" style="padding:8px 10px; font-size:12px;">Send Reminder</button>
+                        <button type="button" id="coordOpenVdrBtn" class="adm-btn adm-btn-outline" style="padding:8px 10px; font-size:12px;">Open VDR</button>
                     </div>
-                `;
-            }
-        } else {
-            sidePanel = `
-                <div class="adm-card" style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--adm-text-muted); font-size: 0.875rem; flex-direction: column; gap: 12px;">
-                    <span style="font-size: 2.5rem; opacity:0.5;">📋</span>
-                    Select a coordination case to review diligence and documents.
-                </div>
+                </aside>
             `;
         }
 
-        const total = this.state.coordinationQueue.length;
-        const awaiting = this.state.coordinationQueue.filter(i => i.status === 'Doc Vault').length;
-        const diligence = this.state.coordinationQueue.filter(i => i.status === 'Diligence').length;
-        const term = this.state.coordinationQueue.filter(i => i.status === 'Term Sheet').length;
-
-        const getStatusStyle = (status) => {
-            if (status === 'Doc Vault') return 'background:var(--warning-soft); color:#f0b35a; border:1px solid var(--warning-soft);';
-            if (status === 'Diligence') return 'background:var(--brand-primary-soft); color:#f0cc63; border:1px solid var(--brand-primary-soft);';
-            if (status === 'Term Sheet') return 'background:var(--success-soft); color:#7bc08f; border:1px solid var(--success-soft);';
-            return 'background:var(--bg-surface-2); color:var(--text-muted); border:1px solid var(--divider);';
-        };
-
-        const tbody = this.state.coordinationQueue.length === 0 ? 
-            `<tr><td colspan="5" style="text-align:center; color:var(--adm-text-muted); padding:48px;">No coordination cases found.</td></tr>` :
-            this.state.coordinationQueue.map(i => `
-                <tr data-coord-id="${i.id}" style="${this.state.selectedCoordinationId === i.id ? 'background: var(--bg-hover);' : ''}; cursor:pointer;" tabindex="0" role="row">
-                    <td onclick="event.stopPropagation()"><input type="checkbox"></td>
-                    <td><span style="font-family: monospace; font-weight: 600; color: var(--adm-text-muted);">${i.id}</span></td>
-                    <td style="font-weight: 500;">${i.startup}</td>
-                    <td>${i.investor}</td>
-                    <td><span class="adm-badge" style="${getStatusStyle(i.status)}">${i.status}</span></td>
-                    <td style="color:var(--adm-text-muted);">${i.date}</td>
-                </tr>
-            `).join('');
-
         return `
-            ${this.getBreadcrumbHtml('coordination', this.state.selectedCoordinationId)}
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <div style="font-size:12px; color:var(--adm-text-muted); margin-bottom:6px;">Home &rsaquo; Deal Workflow &rsaquo; Deal Coordination${selectedCase ? ` &rsaquo; <span style="color:var(--adm-text); font-weight:500;">${selectedCase.id}</span>` : ''}</div>
+
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
                 <div>
-                    <h1 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 4px;">Deal Coordination</h1>
-                    <p style="color: var(--adm-text-muted); font-size: 0.875rem;">Manage due diligence, document gathering, and term sheets.</p>
+                    <h1 style="font-size:1.5rem; font-weight:700; margin:0 0 4px 0; color:var(--adm-text);">Deal Coordination</h1>
+                    <p style="color:var(--adm-text-muted); font-size:0.875rem; margin:0;">Manage due diligence, document gathering, and term sheets.</p>
                 </div>
-                <div style="display: flex; gap: 16px;">
-                    <div style="display:flex; align-items:center; gap:8px; background:var(--adm-surface); padding:8px 16px; border-radius:6px; border:1px solid var(--adm-border);">
-                        <span style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--adm-text-muted);">Total</span>
-                        <span style="font-weight:600;">${total}</span>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:8px; background:var(--adm-surface); padding:8px 16px; border-radius:6px; border:1px solid var(--adm-border);">
-                        <span style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--adm-text-muted);">Awaiting Docs</span>
-                        <span style="font-weight:600; color:#f0b35a;">${awaiting}</span>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:8px; background:var(--adm-surface); padding:8px 16px; border-radius:6px; border:1px solid var(--adm-border);">
-                        <span style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--adm-text-muted);">Diligence</span>
-                        <span style="font-weight:600; color:#4338ca;">${diligence}</span>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:8px; background:var(--adm-surface); padding:8px 16px; border-radius:6px; border:1px solid var(--adm-border);">
-                        <span style="font-size:0.75rem; font-weight:600; text-transform:uppercase; color:var(--adm-text-muted);">Term Sheet</span>
-                        <span style="font-weight:600; color:#6fd0d4;">${term}</span>
-                    </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button type="button" id="coordBatchRequestBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">Request Docs (Batch)</button>
+                    <button type="button" id="exportCoordBtn" class="adm-btn adm-btn-outline" style="padding:7px 12px; font-size:12.5px;">↓ Export CSV</button>
+                    <button type="button" id="newDealCaseBtn" class="adm-btn adm-btn-primary" style="padding:7px 14px; font-size:12.5px;">+ New Deal Case</button>
                 </div>
             </div>
 
-            <div style="display: flex; gap: 12px; margin-bottom: 24px; padding: 12px; background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 8px;">
-                <select style="padding: 6px 12px; border: 1px solid var(--adm-border); border-radius: 4px; background: var(--adm-bg); font-size: 0.875rem; outline:none;"><option>Stage: All</option><option>Doc Vault</option><option>Diligence</option><option>Term Sheet</option><option>SPV Setup</option><option>Closing</option><option>Completed</option></select>
-                <select style="padding: 6px 12px; border: 1px solid var(--adm-border); border-radius: 4px; background: var(--adm-bg); font-size: 0.875rem; outline:none;"><option>Assignee: All</option><option>Assigned to Me</option><option>Unassigned</option></select>
-                <select style="padding: 6px 12px; border: 1px solid var(--adm-border); border-radius: 4px; background: var(--adm-bg); font-size: 0.875rem; outline:none;"><option>SLA: All</option><option>On Track</option><option>At Risk</option><option>Overdue</option></select>
-                <button class="adm-btn adm-btn-outline" style="padding: 6px 12px; font-size: 0.875rem;">Request Docs (Batch)</button>
-                <div style="flex:1;"></div>
-                <button id="exportCoordBtn" class="adm-btn adm-btn-outline" style="padding: 6px 12px; font-size: 0.875rem;">Export CSV</button>
+            <!-- 4-Card KPI Strip -->
+            <div class="adm-users-kpis">
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">Active Cases</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${total}</div>
+                    <div style="font-size:11.5px; color:var(--adm-text-muted); margin-top:6px;">Ongoing coordinates</div>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">Awaiting Docs</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:#d97706; line-height:1.1;">${awaiting}</div>
+                    <div style="margin-top:6px;"><span class="adm-badge" style="background:#fef3c7; color:#b45309; font-size:10.5px;">${awaiting} pending review</span></div>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">In Due Diligence</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:#2563eb; line-height:1.1;">${diligence}</div>
+                    <div style="margin-top:6px;"><span class="adm-badge" style="background:#dbeafe; color:#1d4ed8; font-size:10.5px;">Active review</span></div>
+                </div>
+                <div class="adm-card" style="padding:16px 18px;">
+                    <div style="font-size:12px; color:var(--adm-text-muted); font-weight:500; margin-bottom:8px;">Term Sheet Ready</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:var(--adm-text); line-height:1.1;">${term}</div>
+                    <div style="font-size:11.5px; color:var(--adm-text-muted); margin-top:6px;">${term} in pipeline</div>
+                </div>
             </div>
 
-            <div class="adm-split-view">
-                <div class="adm-card" style="overflow-x: auto; overflow-y: visible; flex: 0 0 auto;">
-                    <table class="adm-table">
+            <!-- Deal Coordination Queue + Click-to-Open Inspector -->
+            <div class="adm-users-grid ${selectedCase ? 'with-profile' : ''}">
+                <div class="adm-card" style="overflow-x:auto;">
+                    <div style="padding:14px 18px; border-bottom:1px solid var(--adm-border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div style="font-weight:700; font-size:14px; color:var(--adm-text);">Deal Coordination Queue</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <select id="coordFilterStage" style="padding:5px 10px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg); color:var(--adm-text); font-size:12px; outline:none;" aria-label="Filter by Stage">
+                                <option value="All" ${filterStage === 'All' ? 'selected' : ''}>Stage: All</option>
+                                <option value="Doc Vault" ${filterStage === 'Doc Vault' ? 'selected' : ''}>Doc Vault</option>
+                                <option value="Diligence" ${filterStage === 'Diligence' ? 'selected' : ''}>Diligence</option>
+                                <option value="Term Sheet" ${filterStage === 'Term Sheet' ? 'selected' : ''}>Term Sheet</option>
+                            </select>
+                            <select id="coordFilterAssignee" style="padding:5px 10px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg); color:var(--adm-text); font-size:12px; outline:none;" aria-label="Filter by Assignee">
+                                <option value="All" ${filterAssignee === 'All' ? 'selected' : ''}>Assignee: All</option>
+                                <option value="Me" ${filterAssignee === 'Me' ? 'selected' : ''}>Me</option>
+                                <option value="Sarah" ${filterAssignee === 'Sarah' ? 'selected' : ''}>Sarah</option>
+                            </select>
+                            <select id="coordFilterSla" style="padding:5px 10px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-bg); color:var(--adm-text); font-size:12px; outline:none;" aria-label="Filter by SLA">
+                                <option value="All" ${filterSla === 'All' ? 'selected' : ''}>SLA: All</option>
+                                <option value="On Track" ${filterSla === 'On Track' ? 'selected' : ''}>On Track</option>
+                                <option value="At Risk" ${filterSla === 'At Risk' ? 'selected' : ''}>At Risk</option>
+                            </select>
+                        </div>
+                    </div>
+                    <table class="adm-table" style="min-width:680px;">
                         <thead>
                             <tr>
-                                <th style="width: 40px;"><input type="checkbox"></th>
-                                <th>Case ID</th>
-                                <th>Entrepreneur</th>
-                                <th>Investor</th>
-                                <th>Stage</th>
-                                <th>Last Action</th>
+                                <th style="width:36px;"><input type="checkbox" id="coordSelectAll" aria-label="Select all cases"></th>
+                                <th scope="col">Case ID</th>
+                                <th scope="col">Entrepreneur</th>
+                                <th scope="col">Investor</th>
+                                <th scope="col">Stage</th>
+                                <th scope="col">Doc Progress</th>
+                                <th scope="col">Last Action</th>
                             </tr>
                         </thead>
                         <tbody>${tbody}</tbody>
                     </table>
+                    <div style="padding:12px 16px; border-top:1px solid var(--adm-border); font-size:12px; color:var(--adm-text-muted);">
+                        Showing ${filteredCases.length} of ${total} Cases
+                    </div>
                 </div>
-                ${sidePanel}
+                ${inspectorHtml}
             </div>
         `;
     }
 
     attachCoordinationListeners() {
         document.querySelectorAll('tr[data-coord-id]').forEach(tr => {
-            tr.addEventListener('click', (e) => {
-                this.state.selectedCoordinationId = tr.dataset.coordId;
+            tr.addEventListener('click', () => {
+                const clickedId = tr.dataset.coordId;
+                this.state.selectedCoordinationId = this.state.selectedCoordinationId === clickedId ? null : clickedId;
                 this.renderModule();
             });
             tr.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    this.state.selectedCoordinationId = tr.dataset.coordId;
+                    const clickedId = tr.dataset.coordId;
+                    this.state.selectedCoordinationId = this.state.selectedCoordinationId === clickedId ? null : clickedId;
                     this.renderModule();
                 }
             });
         });
 
-        document.querySelectorAll('.coord-action-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const action = e.currentTarget.dataset.action;
-                const note = document.getElementById('coordNote').value;
-                const cCase = this.state.coordinationQueue.find(i => i.id === this.state.selectedCoordinationId);
-                
-                if (!cCase) return;
-
-                if (action === 'RequestDocs') {
-                    cCase.history.push({ time: 'Just now', actor: 'System Admin', action: 'Sent document request to entrepreneur.' + (note ? ' Note: ' + note : '') });
-                    this.showToast('Document request sent successfully.', 'success');
-                } else if (action === 'LogNote') {
-                    if (!note) { this.showToast("Note is required to log.", "error"); return; }
-                    cCase.history.push({ time: 'Just now', actor: 'System Admin', action: 'Logged note: ' + note });
-                    this.showToast('Note logged successfully.', 'success');
-                } else if (action === 'ProgressStage') {
-                    const oldStatus = cCase.status;
-                    if (cCase.status === 'Doc Vault') cCase.status = 'Diligence';
-                    else if (cCase.status === 'Diligence') cCase.status = 'Term Sheet';
-                    cCase.history.push({ time: 'Just now', actor: 'System Admin', action: 'Advanced deal stage to ' + cCase.status });
-                    
-                    // Mark corresponding SLA notifications read
-                    this.state.notificationsQueue.forEach(n => {
-                        if (n.desc.includes(cCase.id) || n.title.includes(cCase.id) || n.desc.includes(cCase.startup) || n.title.includes(cCase.startup)) {
-                            n.read = true;
-                        }
-                    });
-                    this.showToast(`Deal stage advanced from ${oldStatus} to ${cCase.status}.`, 'success');
-                } else if (action === 'Promote') {
-                    // Simulate deal promotion
-                    this.state.dealsQueue.push({
-                        id: 'DL-' + Math.floor(Math.random()*1000), startup: cCase.startup, targetRaise: 1000000, committed: 0, status: 'Live', date: 'Just now', deadline: 'TBD', minTicket: 10000, commitments: []
-                    });
-                    this.state.selectedCoordinationId = null;
-                    this.showToast("Deal promoted to Active Deals module!", "success");
-                }
-                
+        const closeBtn = document.getElementById('closeCoordPanelBtn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                this.state.selectedCoordinationId = null;
                 this.renderModule();
+            });
+        }
+
+        const bindFilter = (id, key) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('change', (e) => {
+                    this.state[key] = e.target.value;
+                    this.state.selectedCoordinationId = null;
+                    this.renderModule();
+                });
+            }
+        };
+        bindFilter('coordFilterStage', 'coordFilterStage');
+        bindFilter('coordFilterAssignee', 'coordFilterAssignee');
+        bindFilter('coordFilterSla', 'coordFilterSla');
+
+        const batchBtn = document.getElementById('coordBatchRequestBtn');
+        if (batchBtn) {
+            batchBtn.addEventListener('click', () => {
+                this.showToast('Batch document request sent for pending cases.', 'success');
+            });
+        }
+
+        const newCaseBtn = document.getElementById('newDealCaseBtn');
+        if (newCaseBtn) {
+            newCaseBtn.addEventListener('click', () => {
+                const startup = prompt('Enter startup name:');
+                if (!startup) return;
+                const investor = prompt('Enter investor name:');
+                if (!investor) return;
+                const newId = 'DD-00' + (this.state.coordinationQueue.length + 1);
+                this.state.coordinationQueue.unshift({
+                    id: newId,
+                    startup,
+                    sector: 'FinTech',
+                    founderName: 'Founder',
+                    founderRole: 'CEO',
+                    investor,
+                    investorFirm: 'Partner Fund',
+                    assignee: 'Me',
+                    slaStatus: 'On Track',
+                    date: 'Just now',
+                    status: 'Doc Vault',
+                    docs: { nda: 'Signed', deck: 'Uploaded', financials: 'Missing', capTable: 'Missing' },
+                    history: [{ time: 'Just now', actor: 'System Admin', action: 'Deal case created.' }]
+                });
+                this.showToast(`Deal case ${newId} created.`, 'success');
+                this.renderModule();
+            });
+        }
+
+        document.querySelectorAll('.coord-doc-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const cCase = this.state.coordinationQueue.find(i => i.id === this.state.selectedCoordinationId);
+                if (!cCase) return;
+                const key = btn.dataset.docKey;
+                const status = cCase.docs[key];
+                if (status === 'Missing') {
+                    this.showToast(`Document request sent to ${cCase.startup} for ${key}.`, 'info');
+                } else {
+                    this.showToast(`Opening ${key} for ${cCase.startup}...`, 'info');
+                }
             });
         });
 
-        // Export CSV for Coordination
+        const advanceBtn = document.getElementById('coordAdvanceBtn');
+        if (advanceBtn) {
+            advanceBtn.addEventListener('click', () => {
+                const cCase = this.state.coordinationQueue.find(i => i.id === this.state.selectedCoordinationId);
+                if (!cCase) return;
+                if (cCase.status === 'Term Sheet') {
+                    this.state.dealsQueue.push({
+                        id: 'DL-' + Math.floor(Math.random() * 900 + 100),
+                        startup: cCase.startup,
+                        targetRaise: 1000000,
+                        committed: 0,
+                        status: 'Live',
+                        date: 'Just now',
+                        deadline: 'TBD',
+                        minTicket: 10000,
+                        commitments: []
+                    });
+                    this.state.selectedCoordinationId = null;
+                    this.showToast(`${cCase.startup} promoted to Active Deals!`, 'success');
+                } else {
+                    const oldStatus = cCase.status;
+                    cCase.status = cCase.status === 'Doc Vault' ? 'Diligence' : 'Term Sheet';
+                    cCase.history.push({ time: 'Just now', actor: 'System Admin', action: 'Advanced deal stage to ' + cCase.status });
+                    this.showToast(`Deal stage advanced from ${oldStatus} to ${cCase.status}.`, 'success');
+                }
+                this.renderModule();
+            });
+        }
+
+        const reminderBtn = document.getElementById('coordReminderBtn');
+        if (reminderBtn) {
+            reminderBtn.addEventListener('click', () => {
+                const cCase = this.state.coordinationQueue.find(i => i.id === this.state.selectedCoordinationId);
+                if (cCase) {
+                    this.showToast(`SLA reminder sent to ${cCase.startup} & ${cCase.investor}.`, 'info');
+                }
+            });
+        }
+
+        const vdrBtn = document.getElementById('coordOpenVdrBtn');
+        if (vdrBtn) {
+            vdrBtn.addEventListener('click', () => {
+                const cCase = this.state.coordinationQueue.find(i => i.id === this.state.selectedCoordinationId);
+                if (cCase) {
+                    this.showToast(`Opening secure VDR for ${cCase.id} (${cCase.startup})...`, 'info');
+                }
+            });
+        }
+
         const exportCoordBtn = document.getElementById('exportCoordBtn');
         if (exportCoordBtn) {
             exportCoordBtn.addEventListener('click', () => {
-                const csvData = "Case ID,Entrepreneur,Investor,Stage,Last Action\n" + 
+                const csvData = "Case ID,Entrepreneur,Investor,Stage,Last Action\n" +
                     this.state.coordinationQueue.map(i => `${i.id},${i.startup},${i.investor},${i.status},${i.date}`).join("\n");
                 const blob = new Blob([csvData], { type: 'text/csv' });
                 const url = window.URL.createObjectURL(blob);
