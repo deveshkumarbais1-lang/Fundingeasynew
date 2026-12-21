@@ -2307,7 +2307,7 @@ export default class InvestorDashboardView extends AbstractView {
             main.innerHTML = '';
             rail.innerHTML = '';
             
-            const noRailTabs = ['home', 'watchlist', 'deals', 'vdr', 'portfolio', 'insights', 'meetings'];
+            const noRailTabs = ['home', 'watchlist', 'deals', 'vdr', 'portfolio', 'insights', 'meetings', 'profile', 'settings'];
             if (noRailTabs.includes(this.state.activeTab)) {
                 layout.classList.add('no-rail');
                 rail.style.display = 'none';
@@ -5485,7 +5485,7 @@ export default class InvestorDashboardView extends AbstractView {
             : `<span style="font-size:1.6rem;font-weight:700;color:#ffffff;">${a.initials || 'JD'}</span>`;
 
         return `
-            <div style="padding: 64px 32px 48px; max-width: 980px;">
+            <div style="padding: 64px 32px 48px; width: 100%; max-width: 1160px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
                     <div>
                         <h1 style="font-size:1.5rem; font-weight:700; color:var(--inv-text-primary); margin:0 0 4px 0;">Investor Profile</h1>
@@ -5663,7 +5663,7 @@ export default class InvestorDashboardView extends AbstractView {
             visibility: 'Admin-Mediated Intros Only'
         };
         return `
-            <div style="padding: 64px 32px 48px; max-width: 920px;">
+            <div style="padding: 64px 32px 48px; width: 100%; max-width: 1160px;">
                 <div style="margin-bottom:24px;">
                     <h1 style="font-size:1.5rem; font-weight:700; color:var(--inv-text-primary); margin:0 0 4px 0;">Account Settings</h1>
                     <p style="font-size:0.86rem; color:var(--inv-text-secondary); margin:0;">Configure security, deal notifications, privacy controls, and workspace preferences.</p>
