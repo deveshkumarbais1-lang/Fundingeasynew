@@ -30,6 +30,8 @@ export default class InvestorDashboardView extends AbstractView {
         SEARCH: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px; display:block;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
         BELL: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px; display:block;"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
         SETTINGS: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px; height:12px; display:inline-block; vertical-align:middle;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+        PROFILE: `<svg class="nav-svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px; vertical-align:middle; margin-right:8px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+        ACCOUNT: `<svg class="nav-svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px; vertical-align:middle; margin-right:8px;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
         INFO: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`
     };
 
@@ -659,7 +661,7 @@ export default class InvestorDashboardView extends AbstractView {
                                 <h2 id="invAccountName" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 4px;">${this.state.account.name}</h2>
                                 <span id="invAccountTier" class="text-xs flex items-center gap-1" style="color: #a7f3d0;"><span>★</span> ${this.state.account.tier} </span>
                             </div>
-                            <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; color: #ffffff;" title="User Initials"> ${this.state.account.initials} </div>
+                            <div id="invRailAvatar" style="width: 32px; height: 32px; border-radius: 6px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; color: #ffffff; overflow: hidden;" title="Profile Avatar">${this.state.account.avatarDataUrl ? `<img src="${this.state.account.avatarDataUrl}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">` : this.state.account.initials}</div>
                         </div>
                         <div class="flex justify-between items-center mb-2 inv-mandate-header">
                             <span class="text-xs text-muted" style="text-transform: uppercase; letter-spacing: 0.05em;">Mandate Filters</span>
@@ -697,13 +699,14 @@ export default class InvestorDashboardView extends AbstractView {
                             </div>
                         </div>
                         <div style="position: relative;">
-                            <button type="button" class="avatar-btn" id="avatarBtn" aria-label="Account menu">JD</button>
+                            <button type="button" class="avatar-btn" id="avatarBtn" aria-label="Account menu" style="overflow:hidden;padding:0;">${this.state.account.avatarDataUrl ? `<img src="${this.state.account.avatarDataUrl}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">` : (this.state.account.initials || 'JD')}</button>
                             <div class="avatar-dropdown" id="avatarDropdown">
-                                <div class="notif-header">Jane Sterling</div>
+                                <div class="notif-header" id="dropdownFullName">${this.state.account.fullName || 'Jane Sterling'}</div>
                                 <div class="notif-item"><div class="font-semibold text-sm">KYC Status</div><div class="text-xs text-success mt-1" style="color: var(--inv-success);">Verified (Tier 1)</div></div>
+                                <div class="notif-item" id="dropdownProfileBtn" style="cursor:pointer;"><div class="font-semibold text-sm">Investor Profile</div></div>
                                 <div class="notif-item" id="dropdownEditMandateBtn" style="cursor:pointer;"><div class="font-semibold text-sm">Edit Mandate</div></div>
-                                <div class="notif-item"><div class="font-semibold text-sm">Account Settings</div></div>
-                                <div class="notif-item" style="border: none;" data-signout><div class="font-semibold text-sm" style="color: var(--inv-error);">Log Out</div></div>
+                                <div class="notif-item" id="dropdownAccountSettingsBtn" style="cursor:pointer;"><div class="font-semibold text-sm">Account Settings</div></div>
+                                <div class="notif-item" style="border: none; cursor:pointer;" data-signout><div class="font-semibold text-sm" style="color: var(--inv-error);">Log Out</div></div>
                             </div>
                         </div>
                     </div>
@@ -1849,6 +1852,22 @@ export default class InvestorDashboardView extends AbstractView {
         };
         const editMandateBtn = document.getElementById('editMandateBtn');
         if (editMandateBtn) editMandateBtn.addEventListener('click', openMandateModal);
+        const dropdownProfileBtn = document.getElementById('dropdownProfileBtn');
+        if (dropdownProfileBtn) dropdownProfileBtn.addEventListener('click', () => {
+            const ad = document.getElementById('avatarDropdown');
+            if (ad) ad.classList.remove('active');
+            this.state.activeTab = 'profile';
+            this.renderContent();
+            this.renderNavigation();
+        });
+        const dropdownAccountSettingsBtn = document.getElementById('dropdownAccountSettingsBtn');
+        if (dropdownAccountSettingsBtn) dropdownAccountSettingsBtn.addEventListener('click', () => {
+            const ad = document.getElementById('avatarDropdown');
+            if (ad) ad.classList.remove('active');
+            this.state.activeTab = 'settings';
+            this.renderContent();
+            this.renderNavigation();
+        });
         const dropdownEditMandateBtn = document.getElementById('dropdownEditMandateBtn');
         if (dropdownEditMandateBtn) dropdownEditMandateBtn.addEventListener('click', () => {
             const ad = document.getElementById('avatarDropdown');
@@ -2325,6 +2344,12 @@ export default class InvestorDashboardView extends AbstractView {
             } else if (this.state.activeTab === 'meetings') {
                 main.innerHTML = this.getMeetingsHtml();
                 this.attachMeetingsListeners();
+            } else if (this.state.activeTab === 'profile') {
+                main.innerHTML = this.getInvestorProfileHtml();
+                this.attachProfileListeners();
+            } else if (this.state.activeTab === 'settings') {
+                main.innerHTML = this.getInvestorSettingsHtml();
+                this.attachSettingsListeners();
             }
         } catch (e) {
             console.error("Render error in InvestorDashboardView:", e);
@@ -2385,6 +2410,13 @@ export default class InvestorDashboardView extends AbstractView {
             </div>
             <div class="inv-nav-btn ${this.state.activeTab === 'insights' ? 'active' : ''}" data-tab="insights">
                 <span><span class="nav-icon">${this.getIcon('INSIGHTS')}</span>Insights</span>
+            </div>
+            <div class="nav-section" style="padding-top: 12px; border-top: 1px solid var(--inv-divider); margin-top: 12px;">Account</div>
+            <div class="inv-nav-btn ${this.state.activeTab === 'profile' ? 'active' : ''}" data-tab="profile">
+                <span><span class="nav-icon">${this.getIcon('PROFILE')}</span>Investor Profile</span>
+            </div>
+            <div class="inv-nav-btn ${this.state.activeTab === 'settings' ? 'active' : ''}" data-tab="settings">
+                <span><span class="nav-icon">${this.getIcon('ACCOUNT')}</span>Account Settings</span>
             </div>
         `;
         document.getElementById('navContainer').innerHTML = navHtml;
@@ -5435,6 +5467,287 @@ export default class InvestorDashboardView extends AbstractView {
         });
     });
 }
+
+    getInvestorProfileHtml() {
+        const a = this.state.account || {};
+        const p = a.profile || {};
+        const fullName = a.fullName || 'Jane Sterling';
+        const designation = p.designation || 'Managing Partner';
+        const email = p.email || 'investor@fundingeasy.in';
+        const phone = p.phone || '+91 98765 43210';
+        const linkedin = p.linkedin || 'https://linkedin.com/in/janesterling';
+        const geography = p.geography || 'India (Bengaluru, Mumbai, Delhi NCR)';
+        const investorType = p.investorType || 'Institutional VC';
+        const ticketSize = p.ticketSize || '₹50L – ₹5Cr';
+        const bio = p.bio || 'Backing category-defining Indian FinTech, AI/ML, and HealthTech founders from Pre-Seed through Series A with active diligence and governance support.';
+        const avatarHtml = a.avatarDataUrl
+            ? `<img src="${a.avatarDataUrl}" alt="Profile picture" style="width:100%;height:100%;object-fit:cover;">`
+            : `<span style="font-size:1.6rem;font-weight:700;color:#ffffff;">${a.initials || 'JD'}</span>`;
+
+        return `
+            <div style="padding: 28px 32px 48px; max-width: 980px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+                    <div>
+                        <h1 style="font-size:1.5rem; font-weight:700; color:var(--inv-text-primary); margin:0 0 4px 0;">Investor Profile</h1>
+                        <p style="font-size:0.86rem; color:var(--inv-text-secondary); margin:0;">Manage your fund identity, photo, investment thesis, and verified credentials.</p>
+                    </div>
+                    <span style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-size:0.78rem; font-weight:600;">✓ KYC Verified · Tier 1</span>
+                </div>
+
+                <div style="background:#ffffff; border:1px solid var(--inv-divider); border-radius:14px; padding:24px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px;">
+                    <div style="display:flex; align-items:center; gap:18px;">
+                        <div id="invProfileAvatarPreview" style="width:76px; height:76px; border-radius:16px; background:#1c4b3d; display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px solid #d1dfd8; flex-shrink:0;">
+                            ${avatarHtml}
+                        </div>
+                        <div>
+                            <div style="font-size:1.05rem; font-weight:700; color:var(--inv-text-primary);">${fullName}</div>
+                            <div style="font-size:0.85rem; color:var(--inv-text-secondary); margin-top:2px;">${designation} · ${a.name || 'Acme Ventures'}</div>
+                            <div style="font-size:0.76rem; color:#64748b; margin-top:4px;">PNG, JPG or WebP · Max 2 MB</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <input type="file" id="invAvatarFileInput" accept="image/png,image/jpeg,image/webp" style="display:none;">
+                        <button type="button" id="changeAvatarBtn" style="padding:9px 16px; border:none; border-radius:8px; background:#1c4b3d; color:#ffffff; font-size:0.84rem; font-weight:600; cursor:pointer;">Change Photo</button>
+                        <button type="button" id="removeAvatarBtn" style="padding:9px 14px; border:1px solid var(--inv-divider); border-radius:8px; background:#ffffff; color:var(--inv-text-primary); font-size:0.84rem; cursor:pointer;">Remove</button>
+                    </div>
+                </div>
+
+                <form id="investorProfileForm" style="background:#ffffff; border:1px solid var(--inv-divider); border-radius:14px; padding:26px;">
+                    <h2 style="font-size:1rem; font-weight:700; color:var(--inv-text-primary); margin:0 0 18px 0;">Investor &amp; Fund Details</h2>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-bottom:16px;">
+                        <div>
+                            <label for="profFullName" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Full Name</label>
+                            <input id="profFullName" type="text" value="${fullName}" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem;">
+                        </div>
+                        <div>
+                            <label for="profDesignation" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Designation / Title</label>
+                            <input id="profDesignation" type="text" value="${designation}" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem;">
+                        </div>
+                        <div>
+                            <label for="profFirmName" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Fund / Firm Name</label>
+                            <input id="profFirmName" type="text" value="${a.name || 'Acme Ventures'}" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem;">
+                        </div>
+                        <div>
+                            <label for="profEmail" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Official Email</label>
+                            <input id="profEmail" type="email" value="${email}" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem;">
+                        </div>
+                        <div>
+                            <label for="profPhone" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Phone / WhatsApp</label>
+                            <input id="profPhone" type="tel" value="${phone}" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem;">
+                        </div>
+                        <div>
+                            <label for="profLinkedin" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">LinkedIn Profile</label>
+                            <input id="profLinkedin" type="url" value="${linkedin}" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem;">
+                        </div>
+                        <div>
+                            <label for="profInvestorType" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Investor Category</label>
+                            <select id="profInvestorType" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem; background:#fff;">
+                                ${['Institutional VC', 'Family Office', 'Angel Investor', 'Syndicate Lead'].map(t => `<option value="${t}" ${investorType === t ? 'selected' : ''}>${t}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="profTicketSize" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Typical Ticket Size</label>
+                            <select id="profTicketSize" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem; background:#fff;">
+                                ${['₹10L – ₹50L', '₹50L – ₹5Cr', '₹5Cr – ₹25Cr', '₹25Cr+'].map(t => `<option value="${t}" ${ticketSize === t ? 'selected' : ''}>${t}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:16px;">
+                        <label for="profGeography" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Target Geography</label>
+                        <input id="profGeography" type="text" value="${geography}" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem;">
+                    </div>
+                    <div style="margin-bottom:20px;">
+                        <label for="profBio" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Investment Thesis &amp; Bio</label>
+                        <textarea id="profBio" rows="3" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem; resize:vertical;">${bio}</textarea>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end;">
+                        <button type="submit" id="saveInvestorProfileBtn" style="padding:10px 22px; border:none; border-radius:8px; background:#1c4b3d; color:#ffffff; font-size:0.88rem; font-weight:600; cursor:pointer;">Save Profile</button>
+                    </div>
+                </form>
+            </div>
+        `;
+    }
+
+    attachProfileListeners() {
+        const fileInput = document.getElementById('invAvatarFileInput');
+        const changeBtn = document.getElementById('changeAvatarBtn');
+        const removeBtn = document.getElementById('removeAvatarBtn');
+        const syncAvatarDom = () => {
+            const url = this.state.account.avatarDataUrl;
+            const initials = this.state.account.initials || 'JD';
+            const preview = document.getElementById('invProfileAvatarPreview');
+            const topBtn = document.getElementById('avatarBtn');
+            const railAvatar = document.getElementById('invRailAvatar');
+            if (preview) preview.innerHTML = url ? `<img src="${url}" alt="Profile picture" style="width:100%;height:100%;object-fit:cover;">` : `<span style="font-size:1.6rem;font-weight:700;color:#ffffff;">${initials}</span>`;
+            if (topBtn) topBtn.innerHTML = url ? `<img src="${url}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">` : initials;
+            if (railAvatar) railAvatar.innerHTML = url ? `<img src="${url}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">` : initials;
+        };
+
+        if (changeBtn && fileInput) {
+            changeBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+                    if (typeof this.showToast === 'function') this.showToast('Please select a PNG, JPG, or WebP image.', 'error');
+                    return;
+                }
+                if (file.size > 2 * 1024 * 1024) {
+                    if (typeof this.showToast === 'function') this.showToast('Profile image must be under 2 MB.', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    this.state.account.avatarDataUrl = reader.result;
+                    this.saveStateToLocalStorage();
+                    syncAvatarDom();
+                    if (typeof this.showToast === 'function') this.showToast('Profile picture updated.', 'success');
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (removeBtn) {
+            removeBtn.addEventListener('click', () => {
+                this.state.account.avatarDataUrl = null;
+                this.saveStateToLocalStorage();
+                syncAvatarDom();
+                if (typeof this.showToast === 'function') this.showToast('Profile picture removed.', 'info');
+            });
+        }
+
+        const form = document.getElementById('investorProfileForm');
+        if (form) {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const fullName = (document.getElementById('profFullName')?.value || '').trim();
+                const firmName = (document.getElementById('profFirmName')?.value || '').trim();
+                if (fullName) {
+                    this.state.account.fullName = fullName;
+                    const parts = fullName.split(/\s+/).filter(Boolean);
+                    this.state.account.initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : fullName.slice(0, 2).toUpperCase();
+                }
+                if (firmName) this.state.account.name = firmName;
+                this.state.account.profile = {
+                    designation: (document.getElementById('profDesignation')?.value || '').trim(),
+                    email: (document.getElementById('profEmail')?.value || '').trim(),
+                    phone: (document.getElementById('profPhone')?.value || '').trim(),
+                    linkedin: (document.getElementById('profLinkedin')?.value || '').trim(),
+                    investorType: document.getElementById('profInvestorType')?.value || 'Institutional VC',
+                    ticketSize: document.getElementById('profTicketSize')?.value || '₹50L – ₹5Cr',
+                    geography: (document.getElementById('profGeography')?.value || '').trim(),
+                    bio: (document.getElementById('profBio')?.value || '').trim()
+                };
+                this.saveStateToLocalStorage();
+                const nameEl = document.getElementById('invAccountName');
+                const ddName = document.getElementById('dropdownFullName');
+                if (nameEl) nameEl.textContent = this.state.account.name;
+                if (ddName) ddName.textContent = this.state.account.fullName;
+                syncAvatarDom();
+                if (typeof this.showToast === 'function') this.showToast('Investor profile saved.', 'success');
+            });
+        }
+    }
+
+    getInvestorSettingsHtml() {
+        const s = this.state.settings || {
+            dealAlerts: true,
+            weeklyDigest: true,
+            vdrAlerts: true,
+            meetingReminders: true,
+            ndaAutoEnforce: true,
+            visibility: 'Admin-Mediated Intros Only'
+        };
+        return `
+            <div style="padding: 28px 32px 48px; max-width: 920px;">
+                <div style="margin-bottom:24px;">
+                    <h1 style="font-size:1.5rem; font-weight:700; color:var(--inv-text-primary); margin:0 0 4px 0;">Account Settings</h1>
+                    <p style="font-size:0.86rem; color:var(--inv-text-secondary); margin:0;">Configure security, deal notifications, privacy controls, and workspace preferences.</p>
+                </div>
+
+                <div style="display:grid; gap:20px;">
+                    <div style="background:#ffffff; border:1px solid var(--inv-divider); border-radius:14px; padding:24px;">
+                        <h2 style="font-size:1rem; font-weight:700; color:var(--inv-text-primary); margin:0 0 14px 0;">Security &amp; Authentication</h2>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:12px 0; border-bottom:1px solid var(--inv-divider);">
+                            <div>
+                                <div style="font-size:0.88rem; font-weight:600; color:var(--inv-text-primary);">Two-Factor Authentication (2FA)</div>
+                                <div style="font-size:0.78rem; color:var(--inv-text-secondary);">Active on account sign-ins and VDR approvals</div>
+                            </div>
+                            <span style="padding:4px 10px; border-radius:999px; background:#ecfdf5; color:#065f46; font-size:0.75rem; font-weight:600;">Enabled</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:14px;">
+                            <div>
+                                <div style="font-size:0.88rem; font-weight:600; color:var(--inv-text-primary);">Password &amp; Session Control</div>
+                                <div style="font-size:0.78rem; color:var(--inv-text-secondary);">Reset your password or sign out of your current session</div>
+                            </div>
+                            <div style="display:flex; gap:10px;">
+                                <a href="/forgot-password" data-link style="padding:8px 14px; border:1px solid var(--inv-divider); border-radius:8px; background:#ffffff; color:var(--inv-text-primary); text-decoration:none; font-size:0.82rem; font-weight:600;">Reset Password</a>
+                                <button type="button" data-signout style="padding:8px 14px; border:1px solid #fecaca; border-radius:8px; background:#fef2f2; color:#991b1b; font-size:0.82rem; font-weight:600; cursor:pointer;">Sign Out</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#ffffff; border:1px solid var(--inv-divider); border-radius:14px; padding:24px;">
+                        <h2 style="font-size:1rem; font-weight:700; color:var(--inv-text-primary); margin:0 0 14px 0;">Notification &amp; Digest Preferences</h2>
+                        <label style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--inv-divider); cursor:pointer;">
+                            <span style="font-size:0.88rem; color:var(--inv-text-primary);">New KYC-Verified Pitch Alerts</span>
+                            <input type="checkbox" id="setDealAlerts" ${s.dealAlerts ? 'checked' : ''} style="width:16px;height:16px;accent-color:#1c4b3d;">
+                        </label>
+                        <label style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--inv-divider); cursor:pointer;">
+                            <span style="font-size:0.88rem; color:var(--inv-text-primary);">Weekly Mandate Digest</span>
+                            <input type="checkbox" id="setWeeklyDigest" ${s.weeklyDigest ? 'checked' : ''} style="width:16px;height:16px;accent-color:#1c4b3d;">
+                        </label>
+                        <label style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--inv-divider); cursor:pointer;">
+                            <span style="font-size:0.88rem; color:var(--inv-text-primary);">VDR Document Access Updates</span>
+                            <input type="checkbox" id="setVdrAlerts" ${s.vdrAlerts ? 'checked' : ''} style="width:16px;height:16px;accent-color:#1c4b3d;">
+                        </label>
+                        <label style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; cursor:pointer;">
+                            <span style="font-size:0.88rem; color:var(--inv-text-primary);">Scheduled Meeting Reminders</span>
+                            <input type="checkbox" id="setMeetingReminders" ${s.meetingReminders ? 'checked' : ''} style="width:16px;height:16px;accent-color:#1c4b3d;">
+                        </label>
+                    </div>
+
+                    <div style="background:#ffffff; border:1px solid var(--inv-divider); border-radius:14px; padding:24px;">
+                        <h2 style="font-size:1rem; font-weight:700; color:var(--inv-text-primary); margin:0 0 14px 0;">Privacy &amp; Confidentiality</h2>
+                        <div style="margin-bottom:14px;">
+                            <label for="setVisibility" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Investor Identity Visibility</label>
+                            <select id="setVisibility" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem; background:#fff;">
+                                ${['Admin-Mediated Intros Only', 'Verified Founders Only'].map(v => `<option value="${v}" ${s.visibility === v ? 'selected' : ''}>${v}</option>`).join('')}
+                            </select>
+                        </div>
+                        <label style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; cursor:pointer;">
+                            <span style="font-size:0.88rem; color:var(--inv-text-primary);">Auto-Enforce Mutual NDA Before VDR Access</span>
+                            <input type="checkbox" id="setNdaAutoEnforce" ${s.ndaAutoEnforce ? 'checked' : ''} style="width:16px;height:16px;accent-color:#1c4b3d;">
+                        </label>
+                        <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                            <div style="font-size:0.8rem; color:var(--inv-text-secondary);">
+                                <a href="/privacy" data-link style="color:#1c4b3d;font-weight:600;">Privacy Policy</a> · <a href="/grievance-redressal" data-link style="color:#1c4b3d;font-weight:600;">Grievance Redressal</a>
+                            </div>
+                            <button type="button" id="saveInvestorSettingsBtn" style="padding:10px 22px; border:none; border-radius:8px; background:#1c4b3d; color:#ffffff; font-size:0.88rem; font-weight:600; cursor:pointer;">Save Settings</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    attachSettingsListeners() {
+        const saveBtn = document.getElementById('saveInvestorSettingsBtn');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', () => {
+                this.state.settings = {
+                    dealAlerts: Boolean(document.getElementById('setDealAlerts')?.checked),
+                    weeklyDigest: Boolean(document.getElementById('setWeeklyDigest')?.checked),
+                    vdrAlerts: Boolean(document.getElementById('setVdrAlerts')?.checked),
+                    meetingReminders: Boolean(document.getElementById('setMeetingReminders')?.checked),
+                    ndaAutoEnforce: Boolean(document.getElementById('setNdaAutoEnforce')?.checked),
+                    visibility: document.getElementById('setVisibility')?.value || 'Admin-Mediated Intros Only'
+                };
+                this.saveStateToLocalStorage();
+                if (typeof this.showToast === 'function') this.showToast('Account settings saved.', 'success');
+            });
+        }
+    }
 }
     
 
