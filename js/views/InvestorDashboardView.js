@@ -519,9 +519,9 @@ export default class InvestorDashboardView extends AbstractView {
                 .wl-table td { padding: 16px; border-bottom: 1px solid var(--inv-divider); font-size: 0.875rem; vertical-align: middle; }
                 
                 /* Feed & Kanban */
-                .feed-scroller { height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; background: #eef4f1; }
-                .startup-snap-card { height: 100vh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; padding: 80px 20px 20px 20px; }
-                .startup-card-inner { width: 100%; max-width: 900px; height: calc(100vh - 120px); background: var(--inv-surface); border-radius: 12px; display: flex; overflow: hidden; border: 1px solid var(--inv-divider); transition: all 0.2s; opacity: 0.85; transform: scale(0.98); cursor: pointer; box-shadow: 0 8px 24px rgba(17,24,39,0.06); }
+                .feed-scroller { height: 100%; overflow-y: auto; scroll-snap-type: y proximity; scrollbar-width: none; background: #eef4f1; }
+                .startup-snap-card { min-height: 460px; scroll-snap-align: start; display: flex; align-items: flex-start; justify-content: center; padding: 20px 24px 28px 24px; }
+                .startup-card-inner { width: 100%; max-width: 900px; min-height: 440px; background: var(--inv-surface); border-radius: 12px; display: flex; overflow: hidden; border: 1px solid var(--inv-divider); transition: all 0.2s; opacity: 0.92; cursor: pointer; box-shadow: 0 8px 24px rgba(17,24,39,0.06); }
                 .startup-card-inner.selected { opacity: 1; transform: scale(1); border-color: var(--inv-accent); box-shadow: inset 0 0 0 1px var(--inv-accent), 0 18px 38px rgba(17,24,39,0.12); }
                 .video-section { flex: 0 0 320px; background: #1c2b26; position: relative; border-right: 1px solid var(--inv-divider); }
                 .video-thumbnail { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }

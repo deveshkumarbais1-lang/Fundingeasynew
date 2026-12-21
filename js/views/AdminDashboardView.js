@@ -245,8 +245,8 @@ export default class extends AbstractView {
                 /* UI Components */
                 .adm-card { background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 8px; box-shadow: 0 2px 10px rgba(17,24,39,0.04); }
                 .adm-table { width: 100%; border-collapse: collapse; text-align: left; }
-                .adm-table th { padding: 16px 24px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--adm-text-muted); border-bottom: 1px solid var(--adm-border); background: var(--bg-surface-2); white-space: nowrap; }
-                .adm-table td { padding: 16px 24px; font-size: 0.875rem; border-bottom: 1px solid var(--adm-border); vertical-align: middle; white-space: nowrap; color: var(--text-primary); }
+                .adm-table th { padding: 11px 14px; font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--adm-text-muted); border-bottom: 1px solid var(--adm-border); background: var(--bg-surface-2); white-space: nowrap; text-align: left; vertical-align: middle; }
+                .adm-table td { padding: 11px 14px; font-size: 0.84rem; border-bottom: 1px solid var(--adm-border); vertical-align: middle; text-align: left; white-space: nowrap; color: var(--text-primary); }
                 .adm-table tr:hover td { background: var(--bg-hover); cursor: pointer; }
                 .adm-badge { padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
                 .adm-badge.pending { background: var(--warning-soft); color: #9a5409; }
@@ -272,7 +272,8 @@ export default class extends AbstractView {
                 .adm-users-tab.active { color: var(--adm-accent); border-bottom-color: var(--adm-accent); font-weight: 600; }
                 .adm-users-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-shrink: 0; }
                 .adm-users-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; flex-shrink: 0; }
-                .adm-users-grid.with-profile { grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); }
+                .adm-users-grid > * { min-width: 0; }
+                .adm-users-grid.with-profile { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); }
                 .adm-analytics-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; flex-shrink: 0; }
                 .adm-analytics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; flex-shrink: 0; }
                 @media (max-width: 1100px) {
@@ -285,7 +286,7 @@ export default class extends AbstractView {
                     .adm-users-kpis { grid-template-columns: minmax(0, 1fr); }
                     .adm-analytics-kpis { grid-template-columns: minmax(0, 1fr); }
                 }
-                .adm-split-view > .adm-card { flex: 0 0 auto; }
+                .adm-split-view > .adm-card, .adm-card { min-width: 0; flex: 0 0 auto; }
                 .adm-drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
                 .adm-drawer-overlay.active { opacity: 1; pointer-events: auto; }
                 .adm-drawer { position: fixed; top: 0; right: 0; width: 500px; max-width: 90vw; height: 100vh; background: var(--adm-surface); box-shadow: -4px 0 24px rgba(0,0,0,0.2); z-index: 1001; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; overflow: hidden; border-left: 1px solid var(--adm-border); }
@@ -444,7 +445,7 @@ export default class extends AbstractView {
             </div>` : ''}
 
             <!-- Toast container -->
-            <div id="admToastContainer" style="position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 99999;"></div>
+            <div id="admToastContainer" style="position: fixed; top: 76px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 99999; pointer-events: none;"></div>
         `;
     }
 

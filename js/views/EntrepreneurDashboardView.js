@@ -688,7 +688,9 @@ export default class extends AbstractView {
                 .founder-header-row {
                     display: flex;
                     justify-content: space-between;
-                    align-items: flex-start;
+                    align-items: center;
+                    gap: 16px;
+                    flex-wrap: wrap;
                     margin-bottom: 24px;
                     padding-bottom: 20px;
                     border-bottom: 1px solid var(--border-subtle);
@@ -750,7 +752,7 @@ export default class extends AbstractView {
                 .founder-main {
                     flex: 1;
                     min-width: 0;
-                    padding: 36px 88px 80px 40px;
+                    padding: 32px 36px 72px 36px;
                     overflow-y: auto;
                     height: 100vh;
                     position: relative;
