@@ -370,17 +370,20 @@ class App {
 
         if (location.hash) {
             const targetHash = location.hash;
-            setTimeout(() => {
+            const scrollToHash = () => {
                 try {
                     const id = targetHash.startsWith('#') ? targetHash.substring(1) : targetHash;
                     const target = id ? document.getElementById(id) : null;
                     if (target) {
-                        target.scrollIntoView({ behavior: 'smooth' });
+                        const y = target.getBoundingClientRect().top + window.scrollY - 84;
+                        window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
                     }
                 } catch (e) {
                     console.error('Post-render hash scroll error:', e);
                 }
-            }, 80);
+            };
+            requestAnimationFrame(scrollToHash);
+            setTimeout(scrollToHash, 120);
         }
     }
 

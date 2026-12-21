@@ -86,8 +86,14 @@ export default function Footer() {
                 <div class="fe-shared-footer-grid">
                     <div class="fe-shared-footer-brand">
                         <div style="margin-bottom:14px;">
-                            <a href="/" data-link style="display:inline-block;">
-                                <img src="/images/logo-dark.png" alt="Funding Easy" style="height:40px;width:auto;display:block;border-radius:8px;">
+                            <a href="/" data-link aria-label="Funding Easy Home" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;">
+                                <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="flex-shrink:0;">
+                                    <path d="M7 22.5L15.2 10.2C16.2 8.7 17.9 7.8 19.7 7.8H30.5L26.2 13.8H18.4L13.4 21.2L7 22.5Z" fill="#e2c074"/>
+                                    <path d="M12.5 30.2V22.2L17.6 15.8H27.8L23.9 21.4H18.4V27.6L12.5 30.2Z" fill="#ffffff"/>
+                                </svg>
+                                <span style="font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:-0.025em;display:inline-flex;align-items:baseline;gap:4px;">
+                                    <span style="color:#ffffff;">Funding</span><span style="color:#e2c074;">Easy</span>
+                                </span>
                             </a>
                         </div>
                         <p>Private, KYC-verified capital matching for founders and mandate-fit investors.</p>
