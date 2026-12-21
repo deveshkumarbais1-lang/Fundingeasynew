@@ -5485,7 +5485,7 @@ export default class InvestorDashboardView extends AbstractView {
             : `<span style="font-size:1.6rem;font-weight:700;color:#ffffff;">${a.initials || 'JD'}</span>`;
 
         return `
-            <div style="padding: 28px 32px 48px; max-width: 980px;">
+            <div style="padding: 64px 32px 48px; max-width: 980px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
                     <div>
                         <h1 style="font-size:1.5rem; font-weight:700; color:var(--inv-text-primary); margin:0 0 4px 0;">Investor Profile</h1>
@@ -5500,8 +5500,8 @@ export default class InvestorDashboardView extends AbstractView {
                             ${avatarHtml}
                         </div>
                         <div>
-                            <div style="font-size:1.05rem; font-weight:700; color:var(--inv-text-primary);">${fullName}</div>
-                            <div style="font-size:0.85rem; color:var(--inv-text-secondary); margin-top:2px;">${designation} · ${a.name || 'Acme Ventures'}</div>
+                            <div id="invProfileDisplayName" style="font-size:1.05rem; font-weight:700; color:var(--inv-text-primary);">${fullName}</div>
+                            <div id="invProfileDisplaySub" style="font-size:0.85rem; color:var(--inv-text-secondary); margin-top:2px;">${designation} · ${a.name || 'Acme Ventures'}</div>
                             <div style="font-size:0.76rem; color:#64748b; margin-top:4px;">PNG, JPG or WebP · Max 2 MB</div>
                         </div>
                     </div>
@@ -5641,8 +5641,12 @@ export default class InvestorDashboardView extends AbstractView {
                 this.saveStateToLocalStorage();
                 const nameEl = document.getElementById('invAccountName');
                 const ddName = document.getElementById('dropdownFullName');
+                const dispName = document.getElementById('invProfileDisplayName');
+                const dispSub = document.getElementById('invProfileDisplaySub');
                 if (nameEl) nameEl.textContent = this.state.account.name;
                 if (ddName) ddName.textContent = this.state.account.fullName;
+                if (dispName) dispName.textContent = this.state.account.fullName;
+                if (dispSub) dispSub.textContent = `${this.state.account.profile.designation || 'Managing Partner'} · ${this.state.account.name}`;
                 syncAvatarDom();
                 if (typeof this.showToast === 'function') this.showToast('Investor profile saved.', 'success');
             });
@@ -5659,7 +5663,7 @@ export default class InvestorDashboardView extends AbstractView {
             visibility: 'Admin-Mediated Intros Only'
         };
         return `
-            <div style="padding: 28px 32px 48px; max-width: 920px;">
+            <div style="padding: 64px 32px 48px; max-width: 920px;">
                 <div style="margin-bottom:24px;">
                     <h1 style="font-size:1.5rem; font-weight:700; color:var(--inv-text-primary); margin:0 0 4px 0;">Account Settings</h1>
                     <p style="font-size:0.86rem; color:var(--inv-text-secondary); margin:0;">Configure security, deal notifications, privacy controls, and workspace preferences.</p>
