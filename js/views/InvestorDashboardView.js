@@ -5476,7 +5476,11 @@ export default class InvestorDashboardView extends AbstractView {
         const email = p.email || 'investor@fundingeasy.in';
         const phone = p.phone || '+91 98765 43210';
         const linkedin = p.linkedin || 'https://linkedin.com/in/janesterling';
-        const geography = p.geography || 'India (Bengaluru, Mumbai, Delhi NCR)';
+        const cityOptions = ['Bengaluru', 'Mumbai', 'Delhi NCR', 'Hyderabad', 'Pune', 'Chennai', 'Ahmedabad', 'Kolkata', 'Jaipur', 'Kochi', 'Chandigarh', 'Pan-India', 'Global / Cross-Border'];
+        const selectedCities = Array.isArray(p.geographies) && p.geographies.length
+            ? p.geographies
+            : (p.geography ? cityOptions.filter(c => p.geography.includes(c)) : ['Bengaluru', 'Mumbai', 'Delhi NCR']);
+        const geoSummaryText = selectedCities.length ? selectedCities.join(', ') : 'Select target cities...';
         const investorType = p.investorType || 'Institutional VC';
         const ticketSize = p.ticketSize || '₹50L – ₹5Cr';
         const bio = p.bio || 'Backing category-defining Indian FinTech, AI/ML, and HealthTech founders from Pre-Seed through Series A with active diligence and governance support.';
@@ -5552,9 +5556,25 @@ export default class InvestorDashboardView extends AbstractView {
                             </select>
                         </div>
                     </div>
-                    <div style="margin-bottom:16px;">
-                        <label for="profGeography" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Target Geography</label>
-                        <input id="profGeography" type="text" value="${geography}" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem;">
+                    <div style="margin-bottom:16px; position:relative;" id="profGeoWrap">
+                        <label for="profGeoDropdownBtn" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Target Geography (Cities)</label>
+                        <button type="button" id="profGeoDropdownBtn" aria-expanded="false" aria-haspopup="listbox" style="width:100%; padding:10px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem; background:#ffffff; color:var(--inv-text-primary); display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; text-align:left;">
+                            <span id="profGeoSummary" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${geoSummaryText}</span>
+                            <span style="font-size:0.75rem; color:var(--inv-text-secondary); flex-shrink:0;">▾</span>
+                        </button>
+                        <div id="profGeoDropdownMenu" style="display:none; position:absolute; left:0; right:0; top:calc(100% + 4px); background:#ffffff; border:1px solid var(--inv-divider); border-radius:10px; box-shadow:0 12px 28px rgba(15,23,42,0.12); padding:10px; z-index:120; max-height:240px; overflow-y:auto;">
+                            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px;">
+                                ${cityOptions.map((city, idx) => `
+                                    <label for="profGeoCity_${idx}" style="display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:6px; font-size:0.84rem; color:var(--inv-text-primary); cursor:pointer;">
+                                        <input id="profGeoCity_${idx}" type="checkbox" class="prof-geo-checkbox" value="${city}" ${selectedCities.includes(city) ? 'checked' : ''} style="width:15px; height:15px; accent-color:#1c4b3d;">
+                                        <span>${city}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div id="profGeoChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+                            ${selectedCities.map(c => `<span style="padding:3px 9px; border-radius:999px; background:#edf5f1; border:1px solid #cce0d6; color:#1c4b3d; font-size:0.75rem; font-weight:600;">${c}</span>`).join('')}
+                        </div>
                     </div>
                     <div style="margin-bottom:20px;">
                         <label for="profBio" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Investment Thesis &amp; Bio</label>
@@ -5616,6 +5636,35 @@ export default class InvestorDashboardView extends AbstractView {
             });
         }
 
+        const geoBtn = document.getElementById('profGeoDropdownBtn');
+        const geoMenu = document.getElementById('profGeoDropdownMenu');
+        const geoWrap = document.getElementById('profGeoWrap');
+        const updateGeoDisplay = () => {
+            const picked = Array.from(document.querySelectorAll('.prof-geo-checkbox:checked')).map(cb => cb.value);
+            const sumEl = document.getElementById('profGeoSummary');
+            const chipsEl = document.getElementById('profGeoChips');
+            if (sumEl) sumEl.textContent = picked.length ? picked.join(', ') : 'Select target cities...';
+            if (chipsEl) chipsEl.innerHTML = picked.map(c => `<span style="padding:3px 9px; border-radius:999px; background:#edf5f1; border:1px solid #cce0d6; color:#1c4b3d; font-size:0.75rem; font-weight:600;">${c}</span>`).join('');
+            return picked;
+        };
+        if (geoBtn && geoMenu) {
+            geoBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = geoMenu.style.display === 'block';
+                geoMenu.style.display = isOpen ? 'none' : 'block';
+                geoBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+            });
+            document.querySelectorAll('.prof-geo-checkbox').forEach(cb => {
+                cb.addEventListener('change', updateGeoDisplay);
+            });
+            document.addEventListener('click', (e) => {
+                if (geoWrap && !geoWrap.contains(e.target)) {
+                    geoMenu.style.display = 'none';
+                    geoBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
         const form = document.getElementById('investorProfileForm');
         if (form) {
             form.addEventListener('submit', (e) => {
@@ -5628,6 +5677,7 @@ export default class InvestorDashboardView extends AbstractView {
                     this.state.account.initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : fullName.slice(0, 2).toUpperCase();
                 }
                 if (firmName) this.state.account.name = firmName;
+                const pickedCities = Array.from(document.querySelectorAll('.prof-geo-checkbox:checked')).map(cb => cb.value);
                 this.state.account.profile = {
                     designation: (document.getElementById('profDesignation')?.value || '').trim(),
                     email: (document.getElementById('profEmail')?.value || '').trim(),
@@ -5635,7 +5685,8 @@ export default class InvestorDashboardView extends AbstractView {
                     linkedin: (document.getElementById('profLinkedin')?.value || '').trim(),
                     investorType: document.getElementById('profInvestorType')?.value || 'Institutional VC',
                     ticketSize: document.getElementById('profTicketSize')?.value || '₹50L – ₹5Cr',
-                    geography: (document.getElementById('profGeography')?.value || '').trim(),
+                    geographies: pickedCities,
+                    geography: pickedCities.join(', '),
                     bio: (document.getElementById('profBio')?.value || '').trim()
                 };
                 this.saveStateToLocalStorage();
