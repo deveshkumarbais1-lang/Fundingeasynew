@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 44" fill="none">
+  <path d="M4 28.5L15.8 11C17.1 9 19.3 7.8 21.8 7.8H37.5L31.6 16H20.5L13.3 26.6L4 28.5Z" fill="#ffffff"/>
+  <path d="M12.2 38.8V27.4L19.2 18.8H33.6L28.2 26.3H20.5V35.1L12.2 38.8Z" fill="#ffffff"/>
+  <rect x="47" y="9" width="1.6" height="26" fill="rgba(255,255,255,0.78)"/>
+  <text x="61" y="29" fill="#ffffff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Funding Easy</text>
+</svg>

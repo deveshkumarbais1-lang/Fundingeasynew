@@ -1,19 +1,11 @@
 const BRAND_LOGO_MARKUP = `
-    <span style="display:inline-flex;align-items:center;gap:10px;line-height:1;text-decoration:none;">
-        <svg width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="flex-shrink:0;">
-            <defs>
-                <linearGradient id="feLogoGold" x1="16" y1="6" x2="31" y2="14" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#ffffff"/>
-                    <stop offset="45%" stop-color="#f3ead7"/>
-                    <stop offset="100%" stop-color="#d4af37"/>
-                </linearGradient>
-            </defs>
-            <path d="M7 22.5L15.2 10.2C16.2 8.7 17.9 7.8 19.7 7.8H30.5L26.2 13.8H18.4L13.4 21.2L7 22.5Z" fill="url(#feLogoGold)"/>
-            <path d="M12.5 30.2V22.2L17.6 15.8H27.8L23.9 21.4H18.4V27.6L12.5 30.2Z" fill="#ffffff"/>
+    <span style="display:inline-flex;align-items:center;gap:11px;line-height:1;text-decoration:none;">
+        <svg width="26" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="flex-shrink:0;">
+            <path d="M5 23L14.2 9.4C15.2 7.9 16.9 7 18.8 7H31L26.4 13.4H17.8L12.2 21.6L5 23Z" fill="#ffffff"/>
+            <path d="M11.4 31V22.2L16.8 15.6H28L23.8 21.4H17.8V28.2L11.4 31Z" fill="#ffffff"/>
         </svg>
-        <span style="font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:1.22rem;font-weight:700;letter-spacing:-0.025em;display:inline-flex;align-items:baseline;gap:4px;">
-            <span style="color:#ffffff;">Funding</span><span style="color:#e2c074;">Easy</span>
-        </span>
+        <span style="width:1px;height:22px;background:rgba(255,255,255,0.75);display:inline-block;flex-shrink:0;" aria-hidden="true"></span>
+        <span style="font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:1.25rem;font-weight:700;letter-spacing:-0.02em;color:#ffffff;">Funding Easy</span>
     </span>
 `;
 
