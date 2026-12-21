@@ -1,7 +1,6 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
 import Footer from '../components/Footer.js';
-import { apiRequest } from '../utils/api.js';
 
 export default class extends AbstractView {
     constructor() {
@@ -19,1325 +18,1033 @@ export default class extends AbstractView {
                 margin: 0;
                 padding: 0;
             }
-
             .fe-home {
-                --bg-dark: #f9fbfa;
-                --bg-surface: #f1f6f3;
-                --bg-surface-2: #ffffff;
-                --bg-surface-3: #e6efe9;
-                --text-primary: #0f172a;
-                --text-secondary: #334155;
-                --text-muted: #52606d;
-                --accent: #1c4b3d;
-                --accent-hover: #153a2f;
-                --accent-soft: rgba(28,75,61,0.08);
-                --accent-glow: rgba(28,75,61,0.14);
-                --border: rgba(15,23,42,0.07);
-                --border-strong: rgba(15,23,42,0.14);
-                --radius: 16px;
-                --radius-sm: 10px;
-                --radius-xs: 6px;
-                --font: 'Inter', system-ui, -apple-system, sans-serif;
-                --shadow-card: 0 10px 32px -6px rgba(15,23,42,0.06), 0 2px 8px -2px rgba(15,23,42,0.04);
-                --shadow-glow: 0 10px 26px -4px rgba(28,75,61,0.26);
-                --transition: 220ms cubic-bezier(0.16,1,0.3,1);
-
-                font-family: var(--font);
-                background: var(--bg-dark);
-                color: var(--text-primary);
-                line-height: 1.6;
+                --bg-ivory: #FAF8F4;
+                --bg-stone: #F3EFE6;
+                --bg-white: #FFFFFF;
+                --ink-primary: #111827;
+                --ink-secondary: #475569;
+                --ink-muted: #64748B;
+                --emerald: #1C4B3D;
+                --emerald-dark: #13362C;
+                --gold: #B88933;
+                --gold-bright: #D4AF37;
+                --gold-soft: #F7F1E3;
+                --border: rgba(17, 24, 39, 0.09);
+                --shadow-sm: 0 4px 16px rgba(17, 24, 39, 0.04);
+                --shadow-md: 0 14px 36px rgba(17, 24, 39, 0.07);
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                color: var(--ink-primary);
+                background: var(--bg-ivory);
                 overflow-x: hidden;
-                -webkit-font-smoothing: antialiased;
             }
-
-            .fe-home section, .fe-home footer {
-                position: relative;
-                z-index: 1;
+            .fe-home h1, .fe-home h2.fe-serif {
+                font-family: 'Lora', Georgia, serif;
+                letter-spacing: -0.02em;
             }
-
             .fe-container {
-                max-width: 1160px;
+                max-width: 1180px;
                 margin: 0 auto;
                 padding: 0 24px;
             }
-
-            .fe-section-label {
-                font-size: 0.7rem;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.12em;
-                color: var(--accent);
-                margin-bottom: 10px;
+            .fe-section {
+                padding: 68px 0;
+                scroll-margin-top: 84px;
             }
-
+            .fe-section-stone {
+                background: var(--bg-stone);
+                border-top: 1px solid rgba(17, 24, 39, 0.05);
+                border-bottom: 1px solid rgba(17, 24, 39, 0.05);
+            }
             .fe-section-title {
-                font-size: clamp(1.85rem, 3.6vw, 2.45rem);
-                font-weight: 600;
-                letter-spacing: -0.025em;
-                line-height: 1.18;
-                color: var(--text-primary);
-                margin-bottom: 14px;
-            }
-
-            .fe-section-subtitle {
-                font-size: 1rem;
-                color: var(--text-secondary);
-                max-width: 580px;
-                line-height: 1.65;
-            }
-
-            /* Navbar (Deep Forest Emerald theme — distinct from black and off-white) */
-            .navbar {
-                position: sticky;
-                top: 0;
-                z-index: 100;
-                background: rgba(28, 75, 61, 0.96);
-                backdrop-filter: blur(16px);
-                -webkit-backdrop-filter: blur(16px);
-                border-bottom: 1px solid rgba(255,255,255,0.16);
-                padding: 0;
-            }
-
-            .navbar .container {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                height: 64px;
-                max-width: 1160px;
-                margin: 0 auto;
-                padding: 0 24px;
-            }
-
-            .btn-nav-filled {
-                padding: 7px 18px !important;
-                border: 1px solid #ffffff !important;
-                border-radius: 8px !important;
-                color: #1c4b3d !important;
-                background: #ffffff !important;
-                font-size: 0.85rem !important;
-                font-weight: 600 !important;
-                transition: 200ms ease !important;
-                text-decoration: none;
-            }
-
-            .btn-nav-filled:hover {
-                background: #e4f0ec !important;
-                border-color: #e4f0ec !important;
-                color: #153a2f !important;
-                box-shadow: 0 4px 16px rgba(0,0,0,0.15) !important;
-            }
-
-            @media (max-width: 768px) {
-                .navbar .nav-links.mobile-open {
-                    background: #1c4b3d !important;
-                    border-bottom: 1px solid rgba(255,255,255,0.16);
-                    box-shadow: 0 12px 28px rgba(0,0,0,0.28);
-                }
+                text-align: center;
+                font-size: clamp(1.75rem, 3vw, 2.35rem);
+                font-weight: 500;
+                color: var(--ink-primary);
+                margin-bottom: 40px;
             }
 
             /* Hero */
             .fe-hero {
-                padding: 56px 0 84px;
-                position: relative;
-                overflow: hidden;
-                background: linear-gradient(135deg, #f7faf8 0%, #edf4f0 60%, #e4efe9 100%);
+                padding: 44px 0 56px;
+                background: radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.08), transparent 45%), var(--bg-ivory);
             }
-
-            .fe-hero::before {
-                content: '';
-                position: absolute;
-                top: -200px;
-                right: -150px;
-                width: 680px;
-                height: 680px;
-                background: radial-gradient(circle, var(--accent-glow) 0%, transparent 65%);
-                pointer-events: none;
-                opacity: 0.35;
-            }
-
             .fe-hero-grid {
                 display: grid;
                 grid-template-columns: 1.05fr 0.95fr;
-                gap: 48px;
+                gap: 44px;
                 align-items: center;
             }
-
-            .fe-hero-portrait-wrap {
-                position: relative;
-                border-radius: 24px;
-                overflow: hidden;
-                background: linear-gradient(145deg, #eaf2ee 0%, #dceae3 100%);
-                border: 1px solid rgba(15,23,42,0.07);
-                box-shadow: 0 24px 60px -14px rgba(19,53,43,0.16), 0 4px 16px -4px rgba(15,23,42,0.06);
-                aspect-ratio: 4 / 4.05;
-                max-height: 465px;
-                width: 100%;
-            }
-
-            .fe-hero-portrait-img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                object-position: center top;
-                display: block;
-            }
-
-            .fe-hero-float-badge {
-                position: absolute;
-                right: 20px;
-                bottom: 20px;
-                background: rgba(255,255,255,0.92);
-                backdrop-filter: blur(14px);
-                -webkit-backdrop-filter: blur(14px);
-                border: 1px solid rgba(255,255,255,0.8);
-                border-radius: 14px;
-                padding: 12px 18px;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                box-shadow: 0 12px 32px -6px rgba(15,23,42,0.14);
-            }
-
-            .fe-hero-float-icon {
-                width: 34px;
-                height: 34px;
-                border-radius: 8px;
-                background: var(--accent-soft);
-                color: var(--accent);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                flex-shrink: 0;
-            }
-
-            .fe-hero-float-text {
-                font-size: 0.78rem;
-                font-weight: 700;
-                line-height: 1.3;
-                color: var(--text-primary);
-            }
-
-            /* Floating 4-Column Value Bar */
-            .fe-value-bar-section {
-                position: relative;
-                z-index: 3;
-                margin-top: -42px;
-                margin-bottom: 36px;
-            }
-
-            .fe-value-bar {
-                background: #ffffff;
-                border: 1px solid rgba(15,23,42,0.07);
-                border-radius: 18px;
-                box-shadow: 0 16px 40px -10px rgba(15,23,42,0.08);
-                display: grid;
-                grid-template-columns: repeat(4, 1fr);
-                padding: 20px 10px;
-            }
-
-            .fe-value-item {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                text-align: center;
-                padding: 6px 16px;
-                border-right: 1px solid var(--border);
-            }
-
-            .fe-value-item:last-child {
-                border-right: none;
-            }
-
-            .fe-value-icon {
-                width: 36px;
-                height: 36px;
-                border-radius: 10px;
-                background: var(--accent-soft);
-                color: var(--accent);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                margin-bottom: 10px;
-            }
-
-            .fe-value-title {
-                font-size: 0.92rem;
-                font-weight: 700;
-                color: var(--text-primary);
-                margin-bottom: 2px;
-            }
-
-            .fe-value-sub {
-                font-size: 0.78rem;
-                color: var(--text-muted);
-            }
-
-            /* Bifurcation Cards (For Entrepreneurs vs For Investors) */
-            .fe-bifurcation {
-                padding: 20px 0 64px;
-            }
-
-            .fe-bif-grid {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 24px;
-            }
-
-            .fe-bif-card {
-                border-radius: 20px;
-                padding: 34px 0 0 34px;
-                display: grid;
-                grid-template-columns: 1.15fr 0.85fr;
-                align-items: end;
-                gap: 12px;
-                overflow: hidden;
-                border: 1px solid rgba(15,23,42,0.07);
-                box-shadow: var(--shadow-card);
-                min-height: 296px;
-                transition: transform var(--transition), box-shadow var(--transition);
-            }
-
-            .fe-bif-card:hover {
-                transform: translateY(-4px);
-                box-shadow: 0 20px 44px -10px rgba(15,23,42,0.11);
-            }
-
-            .fe-bif-card.entrepreneur {
-                background: linear-gradient(135deg, #f1f5f9 0%, #e5ecf4 100%);
-            }
-
-            .fe-bif-card.investor {
-                background: linear-gradient(135deg, #eef6f1 0%, #e1efe7 100%);
-            }
-
-            .fe-bif-content {
-                padding-bottom: 34px;
-                display: flex;
-                flex-direction: column;
-                align-items: flex-start;
-                justify-content: center;
-                height: 100%;
-            }
-
-            .fe-bif-pill {
-                display: inline-block;
-                font-size: 0.72rem;
-                font-weight: 700;
-                letter-spacing: 0.02em;
-                padding: 5px 13px;
-                border-radius: 999px;
-                margin-bottom: 14px;
-            }
-
-            .fe-bif-card.entrepreneur .fe-bif-pill {
-                background: rgba(15,23,42,0.07);
-                color: #1e293b;
-            }
-
-            .fe-bif-card.investor .fe-bif-pill {
-                background: rgba(28,75,61,0.10);
-                color: #1c4b3d;
-            }
-
-            .fe-bif-title {
-                font-size: 1.5rem;
-                font-weight: 700;
-                line-height: 1.2;
-                letter-spacing: -0.02em;
-                color: var(--text-primary);
-                margin-bottom: 10px;
-            }
-
-            .fe-bif-desc {
-                font-size: 0.88rem;
-                color: var(--text-secondary);
-                line-height: 1.55;
-                margin-bottom: 20px;
-            }
-
-            .fe-bif-media {
-                height: 100%;
-                display: flex;
-                align-items: flex-end;
-                justify-content: flex-end;
-            }
-
-            .fe-bif-img {
-                width: 100%;
-                height: 250px;
-                object-fit: cover;
-                object-position: center top;
-                border-top-left-radius: 14px;
-                display: block;
-            }
-
-            .fe-cta-banner-section {
-                padding: 20px 0 12px;
-            }
-
-            .fe-cta-banner {
-                background: linear-gradient(135deg, #13352b 0%, #1c4b3d 65%, #245c4b 100%);
-                color: #ffffff;
-                border-radius: 16px;
-                padding: 36px 40px;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 24px;
-                flex-wrap: wrap;
-                box-shadow: 0 14px 34px rgba(19,53,43,0.22);
-            }
-
-            .fe-cta-banner h3 {
-                font-size: 1.55rem;
-                font-weight: 700;
-                margin-bottom: 6px;
-                color: #ffffff;
-            }
-
-            .fe-cta-banner p {
-                font-size: 0.92rem;
-                color: #cfe4dc;
-                margin: 0;
-            }
-
-            .fe-cta-banner-btn {
-                background: #ffffff;
-                color: #13352b;
-                padding: 13px 24px;
-                border-radius: 8px;
-                font-weight: 700;
-                font-size: 0.9rem;
-                text-decoration: none;
+            .fe-pill {
                 display: inline-flex;
                 align-items: center;
+                gap: 7px;
+                padding: 6px 13px;
+                border-radius: 999px;
+                background: var(--gold-soft);
+                border: 1px solid rgba(184, 137, 51, 0.28);
+                color: #8A641E;
+                font-size: 0.7rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                margin-bottom: 20px;
+            }
+            .fe-hero h1 {
+                font-size: clamp(2.45rem, 4.4vw, 3.6rem);
+                line-height: 1.08;
+                font-weight: 500;
+                color: var(--ink-primary);
+                margin-bottom: 18px;
+            }
+            .fe-hero h1 .fe-gold-text {
+                color: var(--gold);
+            }
+            .fe-hero-sub {
+                font-size: 1.02rem;
+                line-height: 1.65;
+                color: var(--ink-secondary);
+                max-width: 500px;
+                margin-bottom: 26px;
+            }
+            .fe-hero-ctas {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                margin-bottom: 22px;
+            }
+            .fe-btn-emerald {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 13px 24px;
+                border-radius: 8px;
+                background: var(--emerald);
+                color: #FFFFFF !important;
+                font-size: 0.92rem;
+                font-weight: 600;
+                text-decoration: none;
+                border: 1px solid var(--emerald);
+                transition: background 0.18s ease, transform 0.18s ease;
+            }
+            .fe-btn-emerald:hover {
+                background: var(--emerald-dark);
+                transform: translateY(-1px);
+            }
+            .fe-btn-outline {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 13px 24px;
+                border-radius: 8px;
+                background: #FFFFFF;
+                color: var(--ink-primary) !important;
+                font-size: 0.92rem;
+                font-weight: 600;
+                text-decoration: none;
+                border: 1px solid rgba(17, 24, 39, 0.18);
+                transition: border-color 0.18s ease, transform 0.18s ease;
+            }
+            .fe-btn-outline:hover {
+                border-color: var(--emerald);
+                transform: translateY(-1px);
+            }
+            .fe-hero-trust {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 0.82rem;
+                color: var(--ink-secondary);
+            }
+            .fe-hero-visual {
+                position: relative;
+                border-radius: 18px;
+                overflow: hidden;
+                background: #E9E4D8;
+                border: 1px solid rgba(17, 24, 39, 0.08);
+                box-shadow: var(--shadow-md);
+                min-height: 410px;
+            }
+            .fe-hero-visual img {
+                width: 100%;
+                height: 430px;
+                object-fit: cover;
+                object-position: center top;
+                display: block;
+            }
+            .fe-float-card {
+                position: absolute;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(17, 24, 39, 0.08);
+                border-radius: 12px;
+                box-shadow: 0 10px 26px rgba(17, 24, 39, 0.12);
+                padding: 12px 14px;
+            }
+            .fe-float-chart {
+                left: 16px;
+                bottom: 18px;
+                width: 188px;
+            }
+            .fe-float-badges {
+                right: 16px;
+                bottom: 18px;
+                display: flex;
+                flex-direction: column;
                 gap: 8px;
-                transition: transform var(--transition), box-shadow var(--transition);
+                align-items: flex-end;
+            }
+            .fe-float-mini {
+                background: rgba(255, 255, 255, 0.95);
+                border: 1px solid rgba(17, 24, 39, 0.08);
+                border-radius: 10px;
+                padding: 8px 12px;
+                font-size: 0.76rem;
+                font-weight: 600;
+                color: var(--ink-primary);
+                box-shadow: 0 8px 20px rgba(17, 24, 39, 0.1);
+                display: flex;
+                align-items: center;
+                gap: 8px;
             }
 
-            .fe-cta-banner-btn:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+            /* 4-Card Value Strip */
+            .fe-grid-4 {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 18px;
+            }
+            .fe-value-card {
+                background: var(--bg-white);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 22px 20px;
+                box-shadow: var(--shadow-sm);
+            }
+            .fe-num-badge {
+                display: inline-block;
+                font-size: 0.7rem;
+                font-weight: 700;
+                color: var(--gold);
+                background: var(--gold-soft);
+                padding: 3px 8px;
+                border-radius: 6px;
+                margin-bottom: 12px;
+            }
+            .fe-value-card h3 {
+                font-size: 1rem;
+                font-weight: 600;
+                margin-bottom: 6px;
+                color: var(--ink-primary);
+            }
+            .fe-value-card p {
+                font-size: 0.84rem;
+                color: var(--ink-secondary);
+                line-height: 1.5;
             }
 
-            .fe-hero-eyebrow {
+            /* Bifurcation Cards */
+            .fe-bif-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 24px;
+            }
+            .fe-bif-card {
+                border-radius: 16px;
+                padding: 30px 28px 0 28px;
+                display: grid;
+                grid-template-columns: 1.1fr 0.9fr;
+                gap: 16px;
+                align-items: end;
+                border: 1px solid var(--border);
+                box-shadow: var(--shadow-sm);
+                overflow: hidden;
+                min-height: 270px;
+            }
+            .fe-bif-card.founders {
+                background: linear-gradient(135deg, #EEF3F1 0%, #E3ECE8 100%);
+            }
+            .fe-bif-card.investors {
+                background: linear-gradient(135deg, #FBF9F4 0%, #F3ECDC 100%);
+            }
+            .fe-bif-copy {
+                padding-bottom: 28px;
+            }
+            .fe-bif-tag {
+                display: inline-block;
                 font-size: 0.7rem;
                 font-weight: 700;
                 text-transform: uppercase;
-                letter-spacing: 0.14em;
-                color: var(--accent);
+                letter-spacing: 0.06em;
+                padding: 4px 9px;
+                border-radius: 6px;
+                margin-bottom: 12px;
+                background: rgba(255, 255, 255, 0.78);
+                color: var(--emerald);
+            }
+            .fe-bif-copy h2 {
+                font-family: 'Lora', Georgia, serif;
+                font-size: 1.55rem;
+                font-weight: 500;
+                line-height: 1.22;
+                margin-bottom: 10px;
+                color: var(--ink-primary);
+            }
+            .fe-bif-copy p {
+                font-size: 0.87rem;
+                line-height: 1.55;
+                color: var(--ink-secondary);
                 margin-bottom: 18px;
+            }
+            .fe-bif-media {
+                position: relative;
                 display: flex;
-                align-items: center;
-                gap: 8px;
-            }
-
-            .fe-hero-eyebrow::before {
-                content: '';
-                width: 24px;
-                height: 1px;
-                background: var(--accent);
-            }
-
-            .fe-hero-headline {
-                font-size: clamp(2.4rem, 4.6vw, 3.35rem);
-                font-weight: 700;
-                letter-spacing: -0.03em;
-                line-height: 1.08;
-                margin-bottom: 20px;
-                color: var(--text-primary);
-            }
-
-            .fe-hero-headline em {
-                font-style: normal;
-                color: var(--accent);
-            }
-
-            .fe-hero-desc {
-                font-size: 1.05rem;
-                color: var(--text-secondary);
-                line-height: 1.7;
-                margin-bottom: 32px;
-                max-width: 500px;
-            }
-
-            .fe-hero-ctas {
-                display: flex;
-                gap: 14px;
-                margin-bottom: 18px;
-                flex-wrap: wrap;
-            }
-
-            .fe-btn {
-                display: inline-flex;
-                align-items: center;
                 justify-content: center;
-                padding: 13px 26px;
-                border-radius: var(--radius-sm);
-                font-size: 0.92rem;
+                align-items: flex-end;
+            }
+            .fe-bif-media img {
+                width: 100%;
+                height: 225px;
+                object-fit: cover;
+                object-position: center top;
+                border-radius: 12px 12px 0 0;
+                display: block;
+            }
+            .fe-bif-pill {
+                position: absolute;
+                bottom: 12px;
+                left: 10px;
+                right: 10px;
+                background: rgba(19, 54, 44, 0.92);
+                color: #FFFFFF;
+                padding: 7px 10px;
+                border-radius: 8px;
+                font-size: 0.74rem;
                 font-weight: 600;
-                text-decoration: none;
-                transition: all var(--transition);
-                cursor: pointer;
-                border: 1px solid transparent;
-                gap: 8px;
+                text-align: center;
             }
 
-            .fe-btn-primary {
-                background: var(--accent);
-                color: #fff;
-                border-color: var(--accent);
+            /* 4-Step Process */
+            .fe-steps-line {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 20px;
+                position: relative;
             }
-
-            .fe-btn-primary:hover {
-                background: var(--accent-hover);
-                box-shadow: var(--shadow-glow);
-                transform: translateY(-2px);
-            }
-
-            .fe-btn-secondary {
-                background: #ffffff;
-                color: var(--text-primary);
-                border-color: var(--border-strong);
-            }
-
-            .fe-btn-secondary:hover {
-                border-color: var(--accent);
-                color: var(--accent);
-                background: var(--accent-soft);
-            }
-
-            .fe-hero-microcopy {
-                font-size: 0.8rem;
-                color: var(--text-muted);
-                margin-bottom: 32px;
-            }
-
-            .fe-hero-pillars {
-                display: flex;
-                gap: 28px;
-                flex-wrap: wrap;
-                padding-top: 24px;
-                border-top: 1px solid var(--border);
-            }
-
-            .fe-hero-pillar {
+            .fe-step-col {
                 display: flex;
                 flex-direction: column;
+                align-items: center;
+                text-align: center;
             }
-
-            .fe-hero-pillar-title {
-                font-size: 0.95rem;
-                font-weight: 600;
-                color: var(--text-primary);
-            }
-
-            .fe-hero-pillar-sub {
-                font-size: 0.75rem;
-                color: var(--text-muted);
-            }
-
-            /* Hero product mockup */
-            .fe-hero-mockup { position: relative; }
-            .fe-mockup-glow {
-                position: absolute;
-                inset: -32px;
-                background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 70%);
-                opacity: 0.35;
-                pointer-events: none;
+            .fe-step-circle {
+                width: 38px;
+                height: 38px;
                 border-radius: 50%;
-            }
-            .fe-mockup-card {
-                position: relative;
-                background: var(--bg-surface);
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                overflow: hidden;
-                box-shadow: var(--shadow-card);
-            }
-            .fe-mockup-header {
-                padding: 14px 20px;
-                border-bottom: 1px solid var(--border);
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-            }
-            .fe-mockup-dots { display: flex; gap: 6px; }
-            .fe-mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
-            .fe-mockup-body { padding: 20px; }
-            .fe-match-card {
-                background: #f4f7f5;
-                border: 1px solid var(--border);
-                border-radius: var(--radius-sm);
-                padding: 18px;
-                margin-bottom: 12px;
-            }
-            .fe-match-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 12px;
-            }
-            .fe-match-name { font-weight: 600; font-size: 0.95rem; color: var(--text-primary); }
-            .fe-match-badge {
-                font-size: 0.65rem;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.08em;
-                padding: 3px 10px;
-                border-radius: var(--radius-xs);
-            }
-            .fe-badge-accepted { background: rgba(22,101,52,0.12); color: #166534; }
-            .fe-badge-reviewing { background: rgba(180,105,14,0.12); color: #9a5409; }
-            .fe-match-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-            .fe-match-detail { font-size: 0.78rem; }
-            .fe-match-detail-label { color: var(--text-muted); }
-            .fe-match-detail-value { color: var(--text-secondary); font-weight: 500; }
-            .fe-mockup-notification {
-                background: var(--accent-soft);
-                border: 1px solid rgba(58,117,99,0.2);
-                border-radius: var(--radius-sm);
-                padding: 12px 14px;
-                display: flex;
-                align-items: center;
-                gap: 12px;
+                background: var(--gold-soft);
+                border: 1px solid rgba(184, 137, 51, 0.35);
+                color: #8A641E;
                 font-size: 0.82rem;
-            }
-            .fe-notif-icon {
-                width: 30px;
-                height: 30px;
-                border-radius: 50%;
-                background: var(--accent);
+                font-weight: 700;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                flex-shrink: 0;
+                margin-bottom: 14px;
             }
-            .fe-notif-icon svg { width: 15px; height: 15px; color: #fff; }
-            .fe-notif-text { color: var(--text-secondary); line-height: 1.4; }
-            .fe-notif-text strong { color: var(--text-primary); }
+            .fe-step-col h3 {
+                font-size: 0.98rem;
+                font-weight: 600;
+                margin-bottom: 6px;
+            }
+            .fe-step-col p {
+                font-size: 0.82rem;
+                color: var(--ink-secondary);
+                line-height: 1.5;
+                margin-bottom: 14px;
+            }
+            .fe-step-mock {
+                width: 100%;
+                background: #FFFFFF;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 12px;
+                text-align: left;
+                box-shadow: var(--shadow-sm);
+                min-height: 92px;
+            }
+            .fe-mock-title {
+                font-size: 0.72rem;
+                font-weight: 700;
+                color: var(--ink-primary);
+                margin-bottom: 8px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .fe-mock-bar {
+                height: 8px;
+                border-radius: 4px;
+                background: #EDF2EF;
+                margin-bottom: 6px;
+            }
+            .fe-mock-bar.accent {
+                background: var(--emerald);
+                width: 68%;
+            }
 
-            /* How It Works (clean 4-column single row) */
-            .fe-how {
-                padding: 64px 0;
-                background: var(--bg-surface);
-                border-top: 1px solid var(--border);
-                border-bottom: 1px solid var(--border);
-            }
-            .fe-section-header-centered {
-                text-align: center;
-                margin-bottom: 40px;
-            }
-            .fe-section-header-centered .fe-section-subtitle {
-                margin: 0 auto;
-            }
-            .fe-steps {
+            /* 3-Card Signal Grid */
+            .fe-grid-3 {
                 display: grid;
-                grid-template-columns: repeat(4, 1fr);
+                grid-template-columns: repeat(3, minmax(0, 1fr));
                 gap: 20px;
             }
-            .fe-step {
-                background: var(--bg-surface-2);
+            .fe-signal-card {
+                background: #FFFFFF;
                 border: 1px solid var(--border);
-                border-radius: var(--radius);
-                padding: 28px 22px;
-                transition: all var(--transition);
+                border-radius: 12px;
+                padding: 24px 22px;
+                box-shadow: var(--shadow-sm);
             }
-            .fe-step:hover {
-                border-color: var(--accent);
-                transform: translateY(-3px);
+            .fe-signal-icon {
+                width: 36px;
+                height: 36px;
+                border-radius: 8px;
+                background: var(--gold-soft);
+                color: var(--gold);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 14px;
             }
-            .fe-step-number {
-                font-size: 0.65rem;
-                font-weight: 800;
-                text-transform: uppercase;
-                letter-spacing: 0.12em;
-                color: var(--accent);
-                margin-bottom: 16px;
+            .fe-signal-card h3 {
+                font-size: 1rem;
+                font-weight: 600;
+                margin-bottom: 6px;
+            }
+            .fe-signal-card p {
+                font-size: 0.84rem;
+                color: var(--ink-secondary);
+                line-height: 1.55;
+            }
+
+            /* Security Split */
+            .fe-sec-split {
+                display: grid;
+                grid-template-columns: 0.95fr 1.05fr;
+                gap: 40px;
+                align-items: center;
+            }
+            .fe-sec-points {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+                margin-top: 24px;
+            }
+            .fe-sec-point {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            .fe-sec-frame {
+                background: #FFFFFF;
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                box-shadow: var(--shadow-md);
+                overflow: hidden;
+                display: grid;
+                grid-template-columns: 130px 1fr;
+                min-height: 230px;
+            }
+            .fe-sec-sidebar {
+                background: var(--emerald-dark);
+                padding: 16px 12px;
+                color: #D1E3DC;
+                font-size: 0.72rem;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            .fe-sec-main {
+                padding: 18px;
+                background: #F9FBFA;
+            }
+
+            /* Testimonials */
+            .fe-quote-card {
+                background: #FFFFFF;
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 24px;
+                box-shadow: var(--shadow-sm);
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 18px;
+            }
+            .fe-quote-mark {
+                font-family: 'Lora', Georgia, serif;
+                font-size: 2rem;
+                line-height: 1;
+                color: var(--gold);
+            }
+            .fe-quote-author {
                 display: flex;
                 align-items: center;
                 gap: 10px;
             }
-            .fe-step-number::after {
-                content: '';
-                flex: 1;
-                height: 1px;
-                background: var(--border);
-            }
-            .fe-step-icon {
-                width: 40px;
-                height: 40px;
-                border-radius: 10px;
-                background: var(--accent-soft);
+            .fe-avatar-circle {
+                width: 34px;
+                height: 34px;
+                border-radius: 50%;
+                background: var(--emerald);
+                color: #FFFFFF;
+                font-size: 0.75rem;
+                font-weight: 700;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                margin-bottom: 16px;
+                flex-shrink: 0;
             }
-            .fe-step-icon svg { width: 20px; height: 20px; color: var(--accent); stroke-width: 1.6; }
-            .fe-step-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; color: var(--text-primary); }
-            .fe-step-desc { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55; }
 
-            /* Why Funding Easy (3 clean compact cards) */
-            .fe-benefits {
-                padding: 64px 0;
-            }
-            .fe-benefits-grid {
+            /* Pricing */
+            .fe-pricing-grid {
                 display: grid;
-                grid-template-columns: repeat(3, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 24px;
-            }
-            .fe-benefit-card {
-                background: var(--bg-surface-2);
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                padding: 32px 26px;
-                box-shadow: 0 2px 12px rgba(17,24,39,0.035);
-                transition: all var(--transition);
-            }
-            .fe-benefit-card:hover {
-                border-color: var(--border-strong);
-                transform: translateY(-2px);
-                box-shadow: var(--shadow-card);
-            }
-            .fe-benefit-kicker {
-                font-size: 0.72rem;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.08em;
-                color: var(--accent);
-                margin-bottom: 12px;
-            }
-            .fe-benefit-title {
-                font-size: 1.15rem;
-                font-weight: 600;
-                color: var(--text-primary);
-                margin-bottom: 10px;
-                line-height: 1.3;
-            }
-            .fe-benefit-desc {
-                font-size: 0.9rem;
-                color: var(--text-secondary);
-                line-height: 1.6;
-            }
-
-            /* Trust & Access (Verified Participants & Permission-Based Access) */
-            .fe-security {
-                padding: 64px 0;
-                background: var(--bg-surface);
-                border-top: 1px solid var(--border);
-                border-bottom: 1px solid var(--border);
-            }
-            .fe-security-features {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 20px;
-                max-width: 840px;
+                max-width: 860px;
                 margin: 0 auto;
             }
-            .fe-sec-feature {
-                background: var(--bg-surface-2);
+            .fe-price-card {
+                background: #FFFFFF;
                 border: 1px solid var(--border);
-                border-radius: var(--radius);
-                padding: 26px 24px;
-            }
-            .fe-sec-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
-            .fe-sec-desc { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.55; }
-
-            /* Testimonials (single 3-card row) */
-            .fe-traction { padding: 64px 0; }
-            .fe-testimonials-row {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 24px;
-            }
-            .fe-testimonial {
-                background: var(--bg-surface-2);
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
+                border-radius: 14px;
                 padding: 28px;
-                box-shadow: 0 2px 12px rgba(17,24,39,0.035);
+                box-shadow: var(--shadow-sm);
+                position: relative;
                 display: flex;
                 flex-direction: column;
                 justify-content: space-between;
             }
-            .fe-testimonial-quote {
-                font-size: 0.94rem;
-                color: var(--text-secondary);
-                line-height: 1.65;
-                margin-bottom: 22px;
+            .fe-price-card.featured {
+                border: 1.5px solid var(--emerald);
+                box-shadow: var(--shadow-md);
             }
-            .fe-testimonial-author { display: flex; align-items: center; gap: 12px; }
-            .fe-testimonial-avatar {
-                width: 40px;
-                height: 40px;
-                border-radius: 50%;
-                background: var(--accent-soft);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 0.88rem;
-                font-weight: 700;
-                color: var(--accent);
-                flex-shrink: 0;
-            }
-            .fe-testimonial-name { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
-            .fe-testimonial-role { font-size: 0.78rem; color: var(--text-muted); }
-
-            /* Pricing */
-            .fe-pricing {
-                padding: 64px 0;
-                background: var(--bg-surface);
-                border-top: 1px solid var(--border);
-                border-bottom: 1px solid var(--border);
-            }
-            .fe-pricing-grid {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 24px;
-                max-width: 880px;
-                margin: 0 auto;
-            }
-            .fe-pricing-card {
-                background: var(--bg-surface-2);
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                padding: 36px 30px;
-                display: flex;
-                flex-direction: column;
-                transition: all var(--transition);
-                position: relative;
-            }
-            .fe-pricing-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-card); }
-            .fe-pricing-card.featured { border-color: var(--accent); }
-            .fe-pricing-popular {
+            .fe-price-badge {
                 position: absolute;
                 top: -12px;
                 left: 50%;
                 transform: translateX(-50%);
-                font-size: 0.65rem;
+                background: var(--emerald);
+                color: #FFFFFF;
+                font-size: 0.7rem;
                 font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.1em;
-                padding: 4px 14px;
-                border-radius: var(--radius-xs);
-                background: var(--accent);
-                color: #fff;
+                padding: 4px 12px;
+                border-radius: 999px;
                 white-space: nowrap;
             }
-            .fe-pricing-plan { font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
-            .fe-pricing-model {
-                font-size: 0.88rem;
-                color: var(--text-muted);
-                margin-bottom: 24px;
-                padding-bottom: 24px;
-                border-bottom: 1px solid var(--border);
-                min-height: 68px;
-            }
-            .fe-pricing-features {
+            .fe-price-list {
                 list-style: none;
+                margin: 18px 0 24px;
                 display: flex;
                 flex-direction: column;
-                gap: 12px;
-                margin-bottom: 28px;
-                flex-grow: 1;
-            }
-            .fe-pricing-features li {
-                font-size: 0.88rem;
-                color: var(--text-secondary);
-                display: flex;
-                align-items: flex-start;
                 gap: 10px;
-                line-height: 1.45;
+                font-size: 0.85rem;
+                color: var(--ink-secondary);
             }
-            .fe-check { width: 16px; height: 16px; color: var(--accent); flex-shrink: 0; margin-top: 2px; }
 
-            /* Compact Newsletter Strip */
-            .fe-newsletter-section {
-                padding: 64px 0;
-                text-align: center;
+            /* Bottom CTA + Newsletter */
+            .fe-cta-banner {
+                background: linear-gradient(135deg, #13362C 0%, #1C4B3D 100%);
+                color: #FFFFFF;
+                padding: 44px 0;
             }
-            .fe-newsletter {
-                max-width: 520px;
-                margin: 0 auto;
-            }
-            .fe-newsletter-title { font-size: 1.15rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
-            .fe-newsletter-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px; }
-            .fe-newsletter-form { display: flex; gap: 10px; }
-            .fe-newsletter-input {
-                flex: 1;
-                padding: 12px 16px;
-                background: #ffffff;
-                border: 1px solid var(--border-strong);
-                border-radius: var(--radius-sm);
-                color: var(--text-primary);
-                font-family: var(--font);
-                font-size: 0.88rem;
-            }
-            .fe-newsletter-input:focus { outline: none; border-color: var(--accent); }
-            .fe-newsletter-btn {
-                padding: 12px 24px;
-                background: var(--accent);
-                color: #fff;
-                border: none;
-                border-radius: var(--radius-sm);
-                font-weight: 600;
-                font-size: 0.88rem;
-                cursor: pointer;
-                transition: all var(--transition);
-                font-family: var(--font);
-            }
-            .fe-newsletter-btn:hover { background: var(--accent-hover); }
-
-            /* Footer (Deep Forest Emerald anchor matching header) */
-            .fe-footer {
-                padding: 64px 0 36px;
-                border-top: 1px solid rgba(17,24,39,0.12);
-                background: #1c4b3d;
-                color: #ecf4f1;
-            }
-            .fe-footer-grid {
-                display: grid;
-                grid-template-columns: 2fr 1fr 1fr 1fr;
-                gap: 40px;
-                margin-bottom: 44px;
-            }
-            .fe-footer-brand p { font-size: 0.85rem; color: #c7dcd5; line-height: 1.6; margin-bottom: 6px; max-width: 320px; }
-            .fe-footer-heading { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #ffffff; margin-bottom: 16px; }
-            .fe-footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-            .fe-footer-links a { font-size: 0.85rem; color: #d5e5df; text-decoration: none; transition: color var(--transition); }
-            .fe-footer-links a:hover { color: #ffffff; }
-            .fe-footer-bottom {
-                padding-top: 24px;
-                border-top: 1px solid rgba(255,255,255,0.16);
+            .fe-cta-flex {
                 display: flex;
-                justify-content: space-between;
                 align-items: center;
+                justify-content: space-between;
                 flex-wrap: wrap;
-                gap: 12px;
-                font-size: 0.78rem;
-                color: #c7dcd5;
+                gap: 24px;
+            }
+            .fe-btn-gold {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 13px 26px;
+                border-radius: 8px;
+                background: var(--gold-bright);
+                color: #111827 !important;
+                font-size: 0.92rem;
+                font-weight: 700;
+                text-decoration: none;
+            }
+            .fe-newsletter-band {
+                background: var(--bg-stone);
+                padding: 36px 0;
+                border-top: 1px solid var(--border);
+            }
+            .fe-newsletter-wrap {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+            .fe-newsletter-form {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .fe-newsletter-input {
+                padding: 11px 14px;
+                border-radius: 8px;
+                border: 1px solid rgba(17, 24, 39, 0.16);
+                background: #FFFFFF;
+                font-size: 0.88rem;
+                min-width: 240px;
+                color: var(--ink-primary);
+            }
+            .fe-newsletter-btn {
+                padding: 11px 20px;
+                border-radius: 8px;
+                border: none;
+                background: var(--emerald);
+                color: #FFFFFF;
+                font-size: 0.88rem;
+                font-weight: 600;
+                cursor: pointer;
             }
 
-            /* Responsive */
-            @media (max-width: 1024px) {
-                .fe-hero-grid {
-                    grid-template-columns: 1fr;
-                    gap: 36px;
-                }
-                .fe-hero-portrait-wrap { max-width: 480px; margin: 0 auto; }
-                .fe-value-bar { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-                .fe-value-item:nth-child(2n) { border-right: none; }
-                .fe-bif-grid { grid-template-columns: 1fr; }
-                .fe-steps { grid-template-columns: repeat(2, 1fr); }
-                .fe-benefits-grid,
-                .fe-testimonials-row { grid-template-columns: 1fr; }
-                .fe-footer-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
-            }
-
-            @media (max-width: 768px) {
-                .fe-hero { padding: 40px 0 64px; }
-                .fe-value-bar-section { margin-top: -28px; }
-                .fe-value-bar { grid-template-columns: 1fr; }
-                .fe-value-item { border-right: none; border-bottom: 1px solid var(--border); padding: 12px 8px; }
-                .fe-value-item:last-child { border-bottom: none; }
-                .fe-bif-card { grid-template-columns: 1fr; padding: 24px 24px 0 24px; }
-                .fe-bif-content { padding-bottom: 12px; }
-                .fe-bif-img { height: 220px; border-radius: 12px 12px 0 0; }
-                .fe-cta-banner { padding: 28px 24px; }
-                .fe-how, .fe-benefits, .fe-security, .fe-traction, .fe-pricing { padding: 48px 0; }
-                .fe-hero-ctas { flex-direction: column; align-items: stretch; }
-                .fe-steps,
-                .fe-pricing-grid,
-                .fe-security-features,
-                .fe-footer-grid { grid-template-columns: 1fr; }
-                .fe-newsletter-form { flex-direction: column; }
-                .fe-footer-bottom { flex-direction: column; text-align: center; }
-            }
-
-            .fe-home section[id] {
-                scroll-margin-top: 84px;
-            }
+            /* Reveal visibility pre-scroll */
             .fe-reveal {
                 opacity: 1;
                 transform: translateY(0);
-                transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
             }
-            .fe-reveal.fe-visible { opacity: 1; transform: translateY(0); }
+
+            @media (max-width: 980px) {
+                .fe-hero-grid,
+                .fe-bif-grid,
+                .fe-sec-split,
+                .fe-pricing-grid {
+                    grid-template-columns: 1fr;
+                }
+                .fe-grid-4,
+                .fe-steps-line {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+                .fe-grid-3 {
+                    grid-template-columns: 1fr;
+                }
+            }
+            @media (max-width: 600px) {
+                .fe-section { padding: 48px 0; }
+                .fe-grid-4,
+                .fe-steps-line,
+                .fe-bif-card,
+                .fe-sec-points,
+                .fe-sec-frame {
+                    grid-template-columns: 1fr;
+                }
+                .fe-bif-card { padding: 24px 20px 20px; }
+                .fe-bif-copy { padding-bottom: 8px; }
+                .fe-hero-visual img { height: 340px; }
+                .fe-newsletter-input { width: 100%; min-width: 0; }
+            }
             </style>
 
             <main class="fe-home" id="main">
-
-            <!-- SECTION 1: HERO -->
-            <section class="fe-hero" id="hero">
-                <div class="fe-container">
-                    <div class="fe-hero-grid">
-                        <div class="fe-hero-content">
-                            <div class="fe-hero-eyebrow">KYC-Verified Private Capital Matching</div>
-                            <h1 class="fe-hero-headline">Funding Easy.<br><em>Clear the path to growth.</em></h1>
-                            <p class="fe-hero-desc">For entrepreneurs, access verified capital. For investors, discover vetted opportunities in a controlled, double opt-in workspace.</p>
-                            <div class="fe-hero-ctas">
-                                <a href="/signup?role=founder" class="fe-btn fe-btn-primary" data-link>I'm an Entrepreneur &rarr;</a>
-                                <a href="/signup?role=investor" class="fe-btn fe-btn-secondary" data-link>I'm an Investor &rarr;</a>
-                            </div>
-                            <div class="fe-hero-microcopy">Free to apply · Private by default · No public profiles</div>
-                        </div>
-
-                        <div class="fe-hero-portrait-wrap">
-                            <img src="/images/hero-founder.jpg" alt="Indian startup founder on Funding Easy" class="fe-hero-portrait-img">
-                            <div class="fe-hero-float-badge">
-                                <div class="fe-hero-float-icon">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-                                </div>
-                                <div class="fe-hero-float-text">Fueling Dreams.<br>Building Tomorrow.</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 1B: 4-COLUMN VALUE BAR -->
-            <section class="fe-value-bar-section">
-                <div class="fe-container">
-                    <div class="fe-value-bar">
-                        <div class="fe-value-item">
-                            <div class="fe-value-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                            </div>
-                            <div class="fe-value-title">Fast &amp; Simple</div>
-                            <div class="fe-value-sub">Get started in minutes</div>
-                        </div>
-                        <div class="fe-value-item">
-                            <div class="fe-value-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                            </div>
-                            <div class="fe-value-title">Trusted Platform</div>
-                            <div class="fe-value-sub">KYC-verified &amp; transparent</div>
-                        </div>
-                        <div class="fe-value-item">
-                            <div class="fe-value-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                            </div>
-                            <div class="fe-value-title">Curated Opportunities</div>
-                            <div class="fe-value-sub">Quality over quantity</div>
-                        </div>
-                        <div class="fe-value-item">
-                            <div class="fe-value-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/></svg>
-                            </div>
-                            <div class="fe-value-title">Mutual Growth</div>
-                            <div class="fe-value-sub">For a stronger ecosystem</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 1C: BIFURCATION CARDS (ENTREPRENEURS vs INVESTORS) -->
-            <section class="fe-bifurcation">
-                <div class="fe-container">
-                    <div class="fe-bif-grid">
-                        <div class="fe-bif-card entrepreneur fe-reveal">
-                            <div class="fe-bif-content">
-                                <span class="fe-bif-pill">For Entrepreneurs</span>
-                                <h2 class="fe-bif-title">Raise Capital with Confidence</h2>
-                                <p class="fe-bif-desc">Upload your 9:16 founder pitch, connect with mandate-fit investors, and accelerate your business growth.</p>
-                                <a href="/signup?role=founder" class="fe-btn fe-btn-primary" style="background:#0f172a;border-color:#0f172a;" data-link>Explore Opportunities &rarr;</a>
-                            </div>
-                            <div class="fe-bif-media">
-                                <img src="/images/card-entrepreneur.jpg" alt="Entrepreneur raising capital" class="fe-bif-img">
-                            </div>
-                        </div>
-
-                        <div class="fe-bif-card investor fe-reveal">
-                            <div class="fe-bif-content">
-                                <span class="fe-bif-pill">For Investors</span>
-                                <h2 class="fe-bif-title">Discover Promising Opportunities</h2>
-                                <p class="fe-bif-desc">Explore KYC-verified startups with structured diligence rooms and invest in high-conviction founders.</p>
-                                <a href="/signup?role=investor" class="fe-btn fe-btn-primary" data-link>Explore Startups &rarr;</a>
-                            </div>
-                            <div class="fe-bif-media">
-                                <img src="/images/card-investor.jpg" alt="Investor exploring startups" class="fe-bif-img">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 2: HOW IT WORKS (4-column balanced row) -->
-            <section class="fe-how" id="how-it-works">
-                <div class="fe-container">
-                    <div class="fe-section-header-centered fe-reveal">
-                        <div class="fe-section-label">How It Works</div>
-                        <h2 class="fe-section-title">Four steps from verification to diligence</h2>
-                        <p class="fe-section-subtitle">A structured workflow that protects founder confidentiality while giving investors pre-vetted deal flow.</p>
-                    </div>
-                    <div class="fe-steps">
-                        <div class="fe-step fe-reveal">
-                            <div class="fe-step-number">Step 01</div>
-                            <div class="fe-step-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                            </div>
-                            <h3 class="fe-step-title">Verify & Onboard</h3>
-                            <p class="fe-step-desc">Complete KYC/AML screening and define your round details or investment mandate.</p>
-                        </div>
-                        <div class="fe-step fe-reveal">
-                            <div class="fe-step-number">Step 02</div>
-                            <div class="fe-step-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                            </div>
-                            <h3 class="fe-step-title">Prepare Data Room</h3>
-                            <p class="fe-step-desc">Upload your required 9:16 founder pitch video and mandatory diligence documents.</p>
-                        </div>
-                        <div class="fe-step fe-reveal">
-                            <div class="fe-step-number">Step 03</div>
-                            <div class="fe-step-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            </div>
-                            <h3 class="fe-step-title">Blind Mandate Match</h3>
-                            <p class="fe-step-desc">Matched on stage, sector, ticket size, and geography before any identity is disclosed.</p>
-                        </div>
-                        <div class="fe-step fe-reveal">
-                            <div class="fe-step-number">Step 04</div>
-                            <div class="fe-step-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                            </div>
-                            <h3 class="fe-step-title">Opt-In & Connect</h3>
-                            <p class="fe-step-desc">Once both parties confirm interest, introductions and shared vault documents unlock.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 3: WORKFLOW ADVANTAGES -->
-            <section class="fe-benefits" id="benefits">
-                <div class="fe-container">
-                    <div class="fe-section-header-centered fe-reveal">
-                        <div class="fe-section-label">Why Funding Easy</div>
-                        <h2 class="fe-section-title">Built for signal over noise</h2>
-                        <p class="fe-section-subtitle">Focused workflows for founders protecting their cap table and investors filtering for thesis alignment.</p>
-                    </div>
-                    <div class="fe-benefits-grid">
-                        <div class="fe-benefit-card fe-reveal">
-                            <div class="fe-benefit-kicker">Mandate Precision</div>
-                            <h3 class="fe-benefit-title">No Off-Mandate Cold Decks</h3>
-                            <p class="fe-benefit-desc">Structured profiles ensure investors only review startups inside their stage, sector, cheque, and regional criteria.</p>
-                        </div>
-                        <div class="fe-benefit-card fe-reveal">
-                            <div class="fe-benefit-kicker">Confidentiality First</div>
-                            <h3 class="fe-benefit-title">No Public Founder Directory</h3>
-                            <p class="fe-benefit-desc">Personal contact details stay masked until both sides explicitly opt in to a mediated introduction.</p>
-                        </div>
-                        <div class="fe-benefit-card fe-reveal">
-                            <div class="fe-benefit-kicker">Single Workspace</div>
-                            <h3 class="fe-benefit-title">Pipeline, Meetings & Vault</h3>
-                            <p class="fe-benefit-desc">Manage investor interest, coordinated intro calls, and document permissions from one centralized dashboard.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 4: ACCESS & CONFIDENTIALITY (Verified Participants & Permission-Based Access only) -->
-            <section class="fe-security" id="security">
-                <div class="fe-container">
-                    <div class="fe-section-header-centered fe-reveal">
-                        <div class="fe-section-label">Access & Confidentiality</div>
-                        <h2 class="fe-section-title">Verified participants and permission-based access</h2>
-                        <p class="fe-section-subtitle">Sensitive raise materials are shared strictly through mutual opt-in between vetted parties.</p>
-                    </div>
-                    <div class="fe-security-features fe-reveal">
-                        <div class="fe-sec-feature">
-                            <div class="fe-sec-title">Verified Participants</div>
-                            <div class="fe-sec-desc">Founders and investors complete identity verification before participating in matching.</div>
-                        </div>
-                        <div class="fe-sec-feature">
-                            <div class="fe-sec-title">Permission-Based Access</div>
-                            <div class="fe-sec-desc">Control who views your profile and diligence materials—shared only after mutual opt-in.</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 5: TESTIMONIALS -->
-            <section class="fe-traction" id="traction">
-                <div class="fe-container">
-                    <div class="fe-section-header-centered fe-reveal">
-                        <div class="fe-section-label">Network Perspectives</div>
-                        <h2 class="fe-section-title">What founders and investors value</h2>
-                    </div>
-                    <div class="fe-testimonials-row fe-reveal">
-                        <div class="fe-testimonial">
-                            <p class="fe-testimonial-quote">"Double opt-in meant every investor we spoke with had already confirmed mandate fit. Zero wasted meetings during our seed raise."</p>
-                            <div class="fe-testimonial-author">
-                                <div class="fe-testimonial-avatar">RK</div>
-                                <div>
-                                    <div class="fe-testimonial-name">Ravi Krishnan</div>
-                                    <div class="fe-testimonial-role">Co-founder & CEO, NovaPay · Bangalore</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="fe-testimonial">
-                            <p class="fe-testimonial-quote">"Every founder profile is structured around traction, burn, and round goals. Our team saves hours of manual screening every week."</p>
-                            <div class="fe-testimonial-author">
-                                <div class="fe-testimonial-avatar">SL</div>
-                                <div>
-                                    <div class="fe-testimonial-name">Sarah Lim</div>
-                                    <div class="fe-testimonial-role">Partner, Horizon Ventures · Singapore</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="fe-testimonial">
-                            <p class="fe-testimonial-quote">"Granular vault permissions gave us peace of mind sharing our cap table and financials only with investors actively in diligence."</p>
-                            <div class="fe-testimonial-author">
-                                <div class="fe-testimonial-avatar">AP</div>
-                                <div>
-                                    <div class="fe-testimonial-name">Arjun Patel</div>
-                                    <div class="fe-testimonial-role">CTO, HealthStack · Pre-Seed</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 6: PRICING -->
-            <section class="fe-pricing" id="pricing">
-                <div class="fe-container">
-                    <div class="fe-section-header-centered fe-reveal">
-                        <div class="fe-section-label">Pricing</div>
-                        <h2 class="fe-section-title">Transparent, outcome-aligned access</h2>
-                        <p class="fe-section-subtitle">Founders apply free with written fee terms disclosed upfront. Investors join under verified mandate access.</p>
-                    </div>
-
-                    <div class="fe-pricing-grid fe-reveal">
-                        <div class="fe-pricing-card featured">
-                            <div class="fe-pricing-popular">For Founders</div>
-                            <div class="fe-pricing-plan">Founder Access</div>
-                            <div class="fe-pricing-model">Free to apply. Success fee applies only upon committed capital from a platform introduction, disclosed in writing before acceptance.</div>
-                            <ul class="fe-pricing-features">
-                                <li><svg class="fe-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> KYC verification & private profile</li>
-                                <li><svg class="fe-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Mandate-fit investor matching</li>
-                                <li><svg class="fe-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Permissioned diligence vault</li>
-                                <li><svg class="fe-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Double opt-in introductions & pipeline</li>
-                            </ul>
-                            <a href="/signup?role=founder" class="fe-btn fe-btn-primary" data-link style="width:100%">Apply as Founder</a>
-                        </div>
-
-                        <div class="fe-pricing-card">
-                            <div class="fe-pricing-plan">Investor Access</div>
-                            <div class="fe-pricing-model">Eligibility thresholds, pricing, and verification terms are provided upon application review. Accredited & institutional investors only.</div>
-                            <ul class="fe-pricing-features">
-                                <li><svg class="fe-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Verified founder deal flow</li>
-                                <li><svg class="fe-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Stage, sector & ticket filters</li>
-                                <li><svg class="fe-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Controlled diligence workspace</li>
-                                <li><svg class="fe-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Private review until you opt in</li>
-                            </ul>
-                            <a href="/signup?role=investor" class="fe-btn fe-btn-secondary" data-link style="width:100%">Apply as Investor</a>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 6B: READY CTA BANNER -->
-            <section class="fe-cta-banner-section">
-                <div class="fe-container">
-                    <div class="fe-cta-banner fe-reveal">
+                <!-- 1. HERO SECTION -->
+                <section class="fe-hero">
+                    <div class="fe-container fe-hero-grid">
                         <div>
-                            <h3>Ready to take the next step?</h3>
-                            <p>Join verified founders and mandate-fit investors on Funding Easy today.</p>
+                            <div class="fe-pill">✦ Institutional-Grade Private Capital Platform</div>
+                            <h1>Funding Easy.<br>Clear the <span class="fe-gold-text">path to growth.</span></h1>
+                            <p class="fe-hero-sub">The trusted gateway connecting ambitious founders with verified, value-aligned institutional investors and strategic capital.</p>
+                            <div class="fe-hero-ctas">
+                                <a href="/signup?role=entrepreneur" class="fe-btn-emerald" data-link>Apply as Founder</a>
+                                <a href="/signup?role=investor" class="fe-btn-outline" data-link>Apply as Investor</a>
+                            </div>
+                            <div class="fe-hero-trust">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B88933" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                                <span>Mandatory KYC verification &amp; 1:1 mediated introductions across India.</span>
+                            </div>
                         </div>
-                        <a href="/signup" class="fe-cta-banner-btn" data-link>Get Started &rarr;</a>
+                        <div class="fe-hero-visual">
+                            <img src="/images/hero-founder.jpg" alt="Verified Founder presenting on Funding Easy">
+                            <div class="fe-float-card fe-float-chart">
+                                <div style="font-size:0.68rem;color:#64748B;font-weight:600;margin-bottom:2px;">Deal Flow Readiness</div>
+                                <div style="font-size:1.15rem;font-weight:700;color:#111827;margin-bottom:6px;">100% KYC-Gated</div>
+                                <svg width="100%" height="28" viewBox="0 0 160 28" fill="none" aria-hidden="true">
+                                    <path d="M2 24 C 30 22, 48 14, 72 16 C 96 18, 122 8, 158 3" stroke="#B88933" stroke-width="2.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div class="fe-float-badges">
+                                <div class="fe-float-mini">
+                                    <span style="color:#B88933;">✓</span> Verified Institutional Access
+                                </div>
+                                <div class="fe-float-mini">
+                                    <span style="color:#1C4B3D;">●</span> Curated Investor Network
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </section>
+                </section>
 
-            <!-- SECTION 7: NEWSLETTER -->
-            <section class="fe-newsletter-section">
-                <div class="fe-container">
-                    <div class="fe-newsletter fe-reveal">
-                        <div class="fe-newsletter-title">Monthly Private-Market Brief</div>
-                        <div class="fe-newsletter-desc">Active investor themes and fundraising notes—no spam.</div>
-                        <form class="fe-newsletter-form" id="homeNewsletterForm" novalidate>
-                            <input type="email" id="homeNewsletterEmail" class="fe-newsletter-input" placeholder="Work email address" required aria-label="Email address">
-                            <button type="submit" id="homeNewsletterBtn" class="fe-newsletter-btn">Subscribe</button>
-                        </form>
-                        <div id="homeNewsletterMsg" style="margin-top: 10px; font-size: 0.85rem; min-height: 20px;" role="status" aria-live="polite"></div>
+                <!-- 2. 4-CARD VALUE STRIP -->
+                <section style="padding: 0 0 56px;">
+                    <div class="fe-container fe-grid-4">
+                        <div class="fe-value-card fe-reveal">
+                            <span class="fe-num-badge">01</span>
+                            <h3>Fast &amp; Reliable</h3>
+                            <p>Structured 9:16 video pitch intake and clear readiness milestones.</p>
+                        </div>
+                        <div class="fe-value-card fe-reveal">
+                            <span class="fe-num-badge">02</span>
+                            <h3>Trusted Platform</h3>
+                            <p>Every founder and investor completes identity and entity KYC.</p>
+                        </div>
+                        <div class="fe-value-card fe-reveal">
+                            <span class="fe-num-badge">03</span>
+                            <h3>Curated Opportunities</h3>
+                            <p>Mandate-matched introductions instead of cold mass outreach.</p>
+                        </div>
+                        <div class="fe-value-card fe-reveal">
+                            <span class="fe-num-badge">04</span>
+                            <h3>Mutual Growth</h3>
+                            <p>Aligned incentives with zero upfront onboarding fees for founders.</p>
+                        </div>
                     </div>
-                </div>
-            </section>
+                </section>
 
+                <!-- 3. BIFURCATION CARDS -->
+                <section class="fe-section fe-section-stone">
+                    <div class="fe-container fe-bif-grid">
+                        <div class="fe-bif-card founders fe-reveal">
+                            <div class="fe-bif-copy">
+                                <span class="fe-bif-tag">For Founders</span>
+                                <h2>Raise Capital with Confidence</h2>
+                                <p>Complete verification, upload your 9:16 pitch video, and connect with mandate-fit investors when ready.</p>
+                                <a href="/signup?role=entrepreneur" class="fe-btn-emerald" data-link>Apply as Founder</a>
+                            </div>
+                            <div class="fe-bif-media">
+                                <img src="/images/card-entrepreneur.jpg" alt="Founder pitching on Funding Easy">
+                                <div class="fe-bif-pill">₹0 Upfront Onboarding</div>
+                            </div>
+                        </div>
+                        <div class="fe-bif-card investors fe-reveal">
+                            <div class="fe-bif-copy">
+                                <span class="fe-bif-tag" style="color:#8A641E;">For Investors</span>
+                                <h2>Discover Promising Opportunities</h2>
+                                <p>Review verified 9:16 founder pitches, shortlist startups, and enter permission-gated data rooms.</p>
+                                <a href="/signup?role=investor" class="fe-btn-outline" data-link>Apply as Investor</a>
+                            </div>
+                            <div class="fe-bif-media">
+                                <img src="/images/card-investor.jpg" alt="Institutional investor reviewing deal flow">
+                                <div class="fe-bif-pill" style="background:rgba(138,100,30,0.92);">Direct Deal Room Access</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. FOUR STEPS -->
+                <section id="how-it-works" class="fe-section">
+                    <div class="fe-container">
+                        <h2 class="fe-serif fe-section-title fe-reveal">Four steps from verification to diligence</h2>
+                        <div class="fe-steps-line">
+                            <div class="fe-step-col fe-reveal">
+                                <div class="fe-step-circle">01</div>
+                                <h3>Apply &amp; Onboard</h3>
+                                <p>Complete founder or investor registration and submit KYC verification.</p>
+                                <div class="fe-step-mock">
+                                    <div class="fe-mock-title"><span>Identity &amp; Entity</span><span style="color:#1C4B3D;">✓</span></div>
+                                    <div class="fe-mock-bar accent"></div>
+                                    <div class="fe-mock-bar" style="width:90%;"></div>
+                                </div>
+                            </div>
+                            <div class="fe-step-col fe-reveal">
+                                <div class="fe-step-circle">02</div>
+                                <h3>Upload 9:16 Pitch</h3>
+                                <p>Add your 9:16 elevator pitch video and supporting diligence documents.</p>
+                                <div class="fe-step-mock">
+                                    <div class="fe-mock-title"><span>Pitch Readiness</span><span style="color:#B88933;">9:16</span></div>
+                                    <div class="fe-mock-bar" style="width:82%;background:#D4AF37;"></div>
+                                    <div class="fe-mock-bar" style="width:60%;"></div>
+                                </div>
+                            </div>
+                            <div class="fe-step-col fe-reveal">
+                                <div class="fe-step-circle">03</div>
+                                <h3>Diligence Review</h3>
+                                <p>Verified investors evaluate pitches and request controlled data room access.</p>
+                                <div class="fe-step-mock">
+                                    <div class="fe-mock-title"><span>Investor Feed</span><span style="color:#1C4B3D;">Active</span></div>
+                                    <div class="fe-mock-bar accent" style="width:76%;"></div>
+                                    <div class="fe-mock-bar" style="width:55%;"></div>
+                                </div>
+                            </div>
+                            <div class="fe-step-col fe-reveal">
+                                <div class="fe-step-circle">04</div>
+                                <h3>Close &amp; Connect</h3>
+                                <p>Mutual opt-in unlocks mediated introductions and term-sheet coordination.</p>
+                                <div class="fe-step-mock">
+                                    <div class="fe-mock-title"><span>1:1 Introduction</span><span style="color:#1C4B3D;">Approved</span></div>
+                                    <div class="fe-mock-bar accent" style="width:92%;"></div>
+                                    <div class="fe-mock-bar" style="width:70%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. BUILT FOR SIGNAL OVER NOISE -->
+                <section class="fe-section fe-section-stone">
+                    <div class="fe-container">
+                        <h2 class="fe-serif fe-section-title fe-reveal">Built for signal over noise</h2>
+                        <div class="fe-grid-3">
+                            <div class="fe-signal-card fe-reveal">
+                                <div class="fe-signal-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                </div>
+                                <h3>High-Signal Deal Flow</h3>
+                                <p>Only 100% readiness-complete, KYC-verified startups with uploaded video pitches go live to investors.</p>
+                            </div>
+                            <div class="fe-signal-card fe-reveal">
+                                <div class="fe-signal-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                                </div>
+                                <h3>No Public Founder Directory</h3>
+                                <p>Confidential company details stay unlisted from search engines and unverified visitors.</p>
+                            </div>
+                            <div class="fe-signal-card fe-reveal">
+                                <div class="fe-signal-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                </div>
+                                <h3>Structured Diligence</h3>
+                                <p>Keep pitch videos, financial models, and NDA-gated documents organized in one workspace.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. VERIFIED PARTICIPANTS & PERMISSION-BASED ACCESS -->
+                <section id="security" class="fe-section">
+                    <div class="fe-container fe-sec-split">
+                        <div class="fe-reveal">
+                            <h2 class="fe-serif" style="font-size:clamp(1.75rem,3vw,2.3rem);font-weight:500;line-height:1.18;margin-bottom:14px;">Verified participants and permission-based access</h2>
+                            <p style="font-size:0.95rem;color:var(--ink-secondary);line-height:1.65;">Every participant passes mandatory verification before entering the marketplace, and founders retain clear permission control over who views their materials.</p>
+                            <div class="fe-sec-points">
+                                <div class="fe-sec-point">
+                                    <span style="color:var(--gold);font-weight:700;">✓</span>
+                                    <div>
+                                        <div style="font-size:0.88rem;font-weight:600;">Verified Participants</div>
+                                        <div style="font-size:0.8rem;color:var(--ink-secondary);">Identity &amp; entity checks</div>
+                                    </div>
+                                </div>
+                                <div class="fe-sec-point">
+                                    <span style="color:var(--gold);font-weight:700;">✓</span>
+                                    <div>
+                                        <div style="font-size:0.88rem;font-weight:600;">Permission-Based Access</div>
+                                        <div style="font-size:0.8rem;color:var(--ink-secondary);">Controlled deal rooms</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fe-sec-frame fe-reveal">
+                            <div class="fe-sec-sidebar">
+                                <div style="font-weight:700;color:#FFFFFF;margin-bottom:6px;">Funding Easy</div>
+                                <div style="background:rgba(255,255,255,0.12);padding:5px 8px;border-radius:5px;color:#FFFFFF;">Pitch Center</div>
+                                <div style="padding:4px 8px;">Readiness</div>
+                                <div style="padding:4px 8px;">Data Room</div>
+                                <div style="padding:4px 8px;">Pipeline</div>
+                            </div>
+                            <div class="fe-sec-main">
+                                <div style="font-size:0.84rem;font-weight:700;margin-bottom:10px;">Controlled Diligence Workspace</div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                                    <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:8px;padding:10px;">
+                                        <div style="font-size:0.68rem;color:#64748B;">KYC Status</div>
+                                        <div style="font-size:0.88rem;font-weight:700;color:#1C4B3D;">Verified</div>
+                                    </div>
+                                    <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:8px;padding:10px;">
+                                        <div style="font-size:0.68rem;color:#64748B;">Data Room</div>
+                                        <div style="font-size:0.88rem;font-weight:700;color:#111827;">Permissioned</div>
+                                    </div>
+                                </div>
+                                <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:0.76rem;color:#475569;">
+                                    9:16 video pitches publish only after KYC &amp; 100% readiness approval.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. TESTIMONIALS -->
+                <section class="fe-section fe-section-stone">
+                    <div class="fe-container">
+                        <h2 class="fe-serif fe-section-title fe-reveal">What founders and investors value</h2>
+                        <div class="fe-grid-3">
+                            <div class="fe-quote-card fe-reveal">
+                                <div>
+                                    <div class="fe-quote-mark">“</div>
+                                    <p style="font-size:0.88rem;color:var(--ink-secondary);line-height:1.6;">Funding Easy saved months of cold outreach by connecting us directly with mandate-aligned institutional investors.</p>
+                                </div>
+                                <div class="fe-quote-author">
+                                    <div class="fe-avatar-circle">SJ</div>
+                                    <div>
+                                        <div style="font-size:0.84rem;font-weight:600;">Sarah Jenkins</div>
+                                        <div style="font-size:0.76rem;color:var(--ink-muted);">CEO, Nexus Health</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="fe-quote-card fe-reveal">
+                                <div>
+                                    <div class="fe-quote-mark">“</div>
+                                    <p style="font-size:0.88rem;color:var(--ink-secondary);line-height:1.6;">Having verified founders and 9:16 pitches in one structured feed makes initial deal screening remarkably efficient.</p>
+                                </div>
+                                <div class="fe-quote-author">
+                                    <div class="fe-avatar-circle">SL</div>
+                                    <div>
+                                        <div style="font-size:0.84rem;font-weight:600;">Sarah Lim</div>
+                                        <div style="font-size:0.76rem;color:var(--ink-muted);">Partner, Horizon Ventures</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="fe-quote-card fe-reveal">
+                                <div>
+                                    <div class="fe-quote-mark">“</div>
+                                    <p style="font-size:0.88rem;color:var(--ink-secondary);line-height:1.6;">Permission-based data rooms ensured our financial models stayed confidential until mutual investor interest.</p>
+                                </div>
+                                <div class="fe-quote-author">
+                                    <div class="fe-avatar-circle">RM</div>
+                                    <div>
+                                        <div style="font-size:0.84rem;font-weight:600;">Rohan Mehta</div>
+                                        <div style="font-size:0.76rem;color:var(--ink-muted);">Founder, Aeris Climate</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. PRICING -->
+                <section id="pricing" class="fe-section">
+                    <div class="fe-container">
+                        <h2 class="fe-serif fe-section-title fe-reveal">Transparent, outcome-aligned access</h2>
+                        <div class="fe-pricing-grid">
+                            <div class="fe-price-card featured fe-reveal">
+                                <span class="fe-price-badge">₹0 Upfront</span>
+                                <div>
+                                    <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:6px;">Founder Access</h3>
+                                    <p style="font-size:0.85rem;color:var(--ink-secondary);">₹0 upfront onboarding. 5–7% success fee strictly upon closed capital.</p>
+                                    <ul class="fe-price-list">
+                                        <li>✓ KYC &amp; readiness verification</li>
+                                        <li>✓ 9:16 elevator pitch video hosting</li>
+                                        <li>✓ Controlled diligence workspace</li>
+                                        <li>✓ 1:1 mediated investor introductions</li>
+                                    </ul>
+                                </div>
+                                <a href="/signup?role=entrepreneur" class="fe-btn-emerald" data-link>Apply as Founder</a>
+                            </div>
+                            <div class="fe-price-card fe-reveal">
+                                <div>
+                                    <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:6px;">Investor Access</h3>
+                                    <p style="font-size:0.85rem;color:var(--ink-secondary);">Complimentary initial mandate evaluation with Controlled Diligence Workspace access.</p>
+                                    <ul class="fe-price-list">
+                                        <li>✓ Verified startup pitch feed</li>
+                                        <li>✓ Mandate-based filtering &amp; watchlist</li>
+                                        <li>✓ Permission-gated VDR requests</li>
+                                        <li>✓ Dedicated admin deal coordination</li>
+                                    </ul>
+                                </div>
+                                <a href="/pricing" class="fe-btn-outline" data-link>View Pricing Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. BOTTOM CONVERSION BANNER -->
+                <section class="fe-cta-banner">
+                    <div class="fe-container fe-cta-flex">
+                        <div>
+                            <h2 class="fe-serif" style="font-size:clamp(1.6rem,2.8vw,2.1rem);font-weight:500;margin-bottom:6px;color:#FFFFFF;">Ready to take the next step?</h2>
+                            <p style="font-size:0.92rem;color:#D1E3DC;">Connect with KYC-verified founders and institutional investors today.</p>
+                        </div>
+                        <a href="/signup" class="fe-btn-gold" data-link>Get Started →</a>
+                    </div>
+                </section>
+
+                <!-- 10. NEWSLETTER -->
+                <section class="fe-newsletter-band">
+                    <div class="fe-container fe-newsletter-wrap">
+                        <div>
+                            <div style="font-size:1rem;font-weight:700;color:var(--ink-primary);">Monthly Private-Market Brief</div>
+                            <div style="font-size:0.84rem;color:var(--ink-secondary);">Curated sector notes and verified deal-flow insights.</div>
+                        </div>
+                        <div>
+                            <form id="homeNewsletterForm" class="fe-newsletter-form" novalidate>
+                                <input type="email" id="homeNewsletterEmail" class="fe-newsletter-input" placeholder="Work email address" required aria-label="Email address">
+                                <button type="submit" id="homeNewsletterBtn" class="fe-newsletter-btn">Subscribe</button>
+                            </form>
+                            <div id="homeNewsletterMsg" style="margin-top:8px;font-size:0.82rem;min-height:18px;" role="status" aria-live="polite"></div>
+                        </div>
+                    </div>
+                </section>
             </main>
 
-            <!-- SECTION 8: FOOTER -->
             ${Footer()}
         `;
     }
 
     init() {
-        const reveals = document.querySelectorAll('.fe-reveal');
-        if (reveals.length && 'IntersectionObserver' in window) {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach((entry, i) => {
-                    if (entry.isIntersecting) {
-                        setTimeout(() => {
-                            entry.target.classList.add('fe-visible');
-                        }, i * 60);
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-
-            reveals.forEach(el => observer.observe(el));
-        } else {
-            reveals.forEach(el => el.classList.add('fe-visible'));
-        }
-
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', (e) => {
-                const id = anchor.getAttribute('href').substring(1);
-                const target = document.getElementById(id);
-                if (target) {
-                    e.preventDefault();
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            });
-        });
-
-        const newsletterForm = document.getElementById('homeNewsletterForm');
-        const newsletterBtn = document.getElementById('homeNewsletterBtn');
-        const newsletterEmail = document.getElementById('homeNewsletterEmail');
-        const newsletterMsg = document.getElementById('homeNewsletterMsg');
-        if (newsletterForm && newsletterBtn) {
-            newsletterForm.addEventListener('submit', async (e) => {
+        const form = document.getElementById('homeNewsletterForm');
+        const emailInput = document.getElementById('homeNewsletterEmail');
+        const submitBtn = document.getElementById('homeNewsletterBtn');
+        const msgEl = document.getElementById('homeNewsletterMsg');
+        if (form && emailInput && submitBtn) {
+            form.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const emailVal = newsletterEmail ? newsletterEmail.value.trim().toLowerCase() : '';
-                if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(emailVal)) {
-                    if (newsletterMsg) {
-                        newsletterMsg.textContent = 'Please enter a valid work email address (e.g. name@company.com).';
-                        newsletterMsg.style.color = '#b91c1c';
+                const email = emailInput.value.trim();
+                const validEmail = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email);
+                if (!validEmail) {
+                    if (msgEl) {
+                        msgEl.style.color = '#991b1b';
+                        msgEl.textContent = 'Please enter a valid work email address (e.g. name@company.com).';
                     }
+                    emailInput.focus();
                     return;
                 }
-                newsletterBtn.disabled = true;
-                newsletterBtn.textContent = 'Subscribing...';
-                if (newsletterMsg) newsletterMsg.textContent = '';
-                const res = await apiRequest('/api/newsletter', {
-                    method: 'POST',
-                    body: JSON.stringify({ email: emailVal })
-                });
-                if (res && res.ok) {
-                    newsletterBtn.textContent = 'Subscribed ✓';
-                    newsletterBtn.style.background = '#2e5e50';
-                    if (newsletterEmail) newsletterEmail.value = '';
-                    if (newsletterMsg) {
-                        newsletterMsg.textContent = 'Subscribed to the Monthly Private-Market Brief.';
-                        newsletterMsg.style.color = '#15803d';
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Subscribing...';
+                if (msgEl) msgEl.textContent = '';
+
+                try {
+                    const res = await fetch('/api/newsletter', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'FundingEasy-SPA'
+                        },
+                        body: JSON.stringify({ email, source: 'homepage' })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok && data.ok) {
+                        submitBtn.textContent = 'Subscribed';
+                        emailInput.value = '';
+                        if (msgEl) {
+                            msgEl.style.color = '#1c4b3d';
+                            msgEl.textContent = '✓ Subscribed to the Monthly Private-Market Brief.';
+                        }
+                    } else {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Subscribe';
+                        if (msgEl) {
+                            msgEl.style.color = '#991b1b';
+                            msgEl.textContent = data.error || 'Could not subscribe right now. Please try again.';
+                        }
                     }
-                } else {
-                    newsletterBtn.disabled = false;
-                    newsletterBtn.textContent = 'Subscribe';
-                    if (newsletterMsg) {
-                        newsletterMsg.textContent = (res && res.data && res.data.error) || 'Unable to subscribe right now. Please try again.';
-                        newsletterMsg.style.color = '#b91c1c';
+                } catch {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Subscribe';
+                    if (msgEl) {
+                        msgEl.style.color = '#991b1b';
+                        msgEl.textContent = 'Network error. Please try again.';
                     }
                 }
             });
