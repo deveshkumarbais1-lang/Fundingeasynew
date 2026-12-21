@@ -1,11 +1,11 @@
 const BRAND_LOGO_MARKUP = `
     <span style="display:inline-flex;align-items:center;gap:11px;line-height:1;text-decoration:none;">
         <svg width="26" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="flex-shrink:0;">
-            <path d="M5 23L14.2 9.4C15.2 7.9 16.9 7 18.8 7H31L26.4 13.4H17.8L12.2 21.6L5 23Z" fill="#ffffff"/>
-            <path d="M11.4 31V22.2L16.8 15.6H28L23.8 21.4H17.8V28.2L11.4 31Z" fill="#ffffff"/>
+            <path d="M5 23L14.2 9.4C15.2 7.9 16.9 7 18.8 7H31L26.4 13.4H17.8L12.2 21.6L5 23Z" fill="#1c4b3d"/>
+            <path d="M11.4 31V22.2L16.8 15.6H28L23.8 21.4H17.8V28.2L11.4 31Z" fill="#1c4b3d"/>
         </svg>
-        <span style="width:1px;height:22px;background:rgba(255,255,255,0.75);display:inline-block;flex-shrink:0;" aria-hidden="true"></span>
-        <span style="font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:1.25rem;font-weight:700;letter-spacing:-0.02em;color:#ffffff;">Funding Easy</span>
+        <span style="width:1px;height:22px;background:rgba(17,24,39,0.28);display:inline-block;flex-shrink:0;" aria-hidden="true"></span>
+        <span style="font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:1.25rem;font-weight:700;letter-spacing:-0.02em;color:#111827;">Funding Easy</span>
     </span>
 `;
 
@@ -51,7 +51,7 @@ export default function Navbar(options = {}) {
                     <a href="/faq" class="nav-link" data-link>FAQ</a>
                     ${dashboardHref
                         ? `<a href="${dashboardHref}" class="btn btn-nav-filled" data-link>Dashboard</a>
-                           <button type="button" class="nav-link" data-signout style="background:none;border:none;cursor:pointer;font-family:inherit;font-size:inherit;color:#ffffff;">Sign out</button>`
+                           <button type="button" class="nav-link" data-signout style="background:none;border:none;cursor:pointer;font-family:inherit;font-size:inherit;color:#111827;">Sign out</button>`
                         : `<a href="/login" class="nav-link" data-link>Log in</a>
                            <a href="/signup" class="btn btn-nav-filled" data-link>Sign up</a>`
                     }

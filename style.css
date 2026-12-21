@@ -147,52 +147,56 @@ body.fe-light-theme {
 }
 
 body.fe-light-theme .navbar {
-  background: rgba(28, 75, 61, 0.96);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(250, 248, 244, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(17, 24, 39, 0.08);
 }
 
 body.fe-light-theme .navbar.auth-variant {
-  background: rgba(28, 75, 61, 0.98) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(250, 248, 244, 0.86) !important;
+  border-bottom: 1px solid rgba(17, 24, 39, 0.08) !important;
 }
 
 body.fe-light-theme .navbar .logo,
 body.fe-light-theme .navbar .logo-text,
 body.fe-light-theme .navbar .logo-wordmark-primary,
 body.fe-light-theme .navbar .logo-wordmark-secondary {
-  color: #ffffff;
+  color: #111827;
+}
+
+body.fe-light-theme .navbar .nav-toggle {
+  color: #111827;
 }
 
 body.fe-light-theme .navbar .nav-link {
-  color: #e2efea;
+  color: #334155;
 }
 
 body.fe-light-theme .navbar .nav-link:hover,
 body.fe-light-theme .navbar .nav-link.active {
-  color: #ffffff;
+  color: #111827;
 }
 
 body.fe-light-theme .navbar .btn-nav-filled {
-  background: #ffffff !important;
-  border: 1px solid #ffffff !important;
-  color: #1c4b3d !important;
+  background: #1c4b3d !important;
+  border: 1px solid #1c4b3d !important;
+  color: #ffffff !important;
   border-radius: 8px !important;
   font-weight: 600 !important;
 }
 
 body.fe-light-theme .navbar .btn-nav-filled:hover {
-  background: #e4f0ec !important;
-  border-color: #e4f0ec !important;
-  color: #153a2f !important;
+  background: #14372d !important;
+  border-color: #14372d !important;
+  color: #ffffff !important;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   body.fe-light-theme .navbar .nav-links.mobile-open {
-    background: #1c4b3d !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    background: rgba(250, 248, 244, 0.98) !important;
+    border-bottom: 1px solid rgba(17, 24, 39, 0.12) !important;
+    box-shadow: 0 12px 28px rgba(17, 24, 39, 0.12);
   }
   body.fe-light-theme .navbar.auth-variant .nav-links {
     display: flex;
