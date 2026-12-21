@@ -530,16 +530,16 @@ export default class extends AbstractView {
         const navItems = document.querySelectorAll('.adm-nav-item');
         navItems.forEach(item => {
             item.addEventListener('click', (e) => {
+                closeAdmMobileNav();
                 this.state.activeModule = e.currentTarget.dataset.module;
                 this.renderModule();
-                closeAdmMobileNav();
             });
             item.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
+                    closeAdmMobileNav();
                     this.state.activeModule = item.dataset.module;
                     this.renderModule();
-                    closeAdmMobileNav();
                 }
             });
         });

@@ -15,7 +15,7 @@ export default class extends AbstractView {
                 <article style="max-width: 780px; margin: 0 auto; background: #ffffff; border: 1px solid #d1dfd8; border-radius: 14px; padding: 40px 36px; line-height: 1.75;">
                     <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #b45309; margin-bottom: 8px;">Important Private-Market Notice</div>
                     <h1 style="font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; color: #0f172a;">Private-Market Risk Disclosure</h1>
-                    <p style="font-size: 0.88rem; color: #64748b; margin: 0 0 28px 0;">Last updated: June 3, 2026 · Funding Easy Technologies Pvt Ltd</p>
+                    <p style="font-size: 0.88rem; color: #64748b; margin: 0 0 28px 0;">Last updated: 3 June 2026 · Funding Easy Technologies Pvt Ltd</p>
 
                     <div style="background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 6px; margin-bottom: 24px; font-size: 0.92rem; color: #78350f;">
                         <strong>No SEBI-Registered Investment Advice:</strong> Funding Easy is a private capital matching and diligence infrastructure provider. It is <strong>not</strong> a SEBI-registered investment advisor, broker-dealer, merchant banker, or recognized stock exchange. Nothing on this platform constitutes an offer to sell, solicitation to buy, or recommendation of any security.

@@ -21,7 +21,7 @@ export default class extends AbstractView {
                         <h2 style="font-size: 1.1rem; color: #1c4b3d; margin: 0 0 10px 0;">Designated Grievance Officer</h2>
                         <p style="margin: 0 0 6px 0; color: #0f172a;"><strong>Name:</strong> Aarav Sharma, Head of Compliance &amp; Grievance Redressal</p>
                         <p style="margin: 0 0 6px 0; color: #334155;"><strong>Email:</strong> <a href="mailto:support@fundingeasy.in" style="color:#1c4b3d; font-weight:600;">support@fundingeasy.in</a> (Subject: <em>Grievance Escalation</em>)</p>
-                        <p style="margin: 0 0 6px 0; color: #334155;"><strong>Entity:</strong> Funding Easy Technologies Pvt Ltd, Bengaluru, Karnataka, India</p>
+                        <p style="margin: 0 0 6px 0; color: #334155;"><strong>Entity:</strong> Funding Easy Technologies Pvt Ltd, Level 12, Tower B, Cyber City, Gurugram, Haryana 122002, India</p>
                         <p style="margin: 0; color: #334155;"><strong>Support Hours:</strong> Monday – Friday, 9:30 AM – 6:30 PM IST</p>
                     </div>
 

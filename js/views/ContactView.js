@@ -281,8 +281,8 @@ export default class extends AbstractView {
                             <div class="contact-method-card">
                                 <svg class="method-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                                 <div class="method-content">
-                                    <h3>Headquarters</h3>
-                                    <p>Level 12, Tower B, Cyber City<br>Gurugram, Haryana 122002, India</p>
+                                    <h3>Registered Office</h3>
+                                    <p>Funding Easy Technologies Pvt Ltd<br>Level 12, Tower B, Cyber City<br>Gurugram, Haryana 122002, India</p>
                                 </div>
                             </div>
                             
@@ -300,7 +300,7 @@ export default class extends AbstractView {
                                 <svg class="method-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                                 <div class="method-content">
                                     <h3>Business Hours</h3>
-                                    <p>Monday - Friday<br>9:00 AM - 6:00 PM (IST)</p>
+                                    <p>Monday – Friday<br>9:30 AM – 6:30 PM IST</p>
                                 </div>
                             </div>
                         </div>
@@ -344,6 +344,7 @@ export default class extends AbstractView {
                                     <textarea id="message" placeholder="How can we help?" required></textarea>
                                 </div>
                                 
+                                <div id="contactServerError" role="alert" style="display:none; margin-bottom:14px; padding:10px 12px; border-radius:8px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-size:0.85rem;"></div>
                                 <button type="submit" id="submitBtn" class="submit-btn">
                                     <span class="spinner" id="btnSpinner"></span>
                                     <span id="btnText">Send message</span>
@@ -352,7 +353,7 @@ export default class extends AbstractView {
                                 <div class="form-footer">
                                     <p>We typically respond within one business day.</p>
                                     <div class="legal-links">
-                                        <a href="/privacy" data-link>Privacy Policy</a> &middot; <a href="/terms" data-link>Terms of Use</a>
+                                        <a href="/privacy" data-link>Privacy Policy</a> &middot; <a href="/terms" data-link>Terms of Service</a>
                                     </div>
                                 </div>
                             </form>
@@ -413,7 +414,14 @@ export default class extends AbstractView {
                 const lastName = document.getElementById('lastName')?.value.trim() || '';
                 const email = emailInput.value.trim();
                 
+                const serverErr = document.getElementById('contactServerError');
+                if (serverErr) { serverErr.style.display = 'none'; serverErr.textContent = ''; }
+
                 if(!isEmailValid || !subject || !message || !firstName) {
+                    if (serverErr) {
+                        serverErr.textContent = 'Please complete all required fields with a valid email address.';
+                        serverErr.style.display = 'block';
+                    }
                     return;
                 }
 
@@ -427,29 +435,21 @@ export default class extends AbstractView {
                     body: { firstName, lastName, email, subject, message }
                 });
 
-                if (!apiRes.fallbackToLocal) {
-                    submitBtn.disabled = false;
-                    btnSpinner.style.display = 'none';
-                    btnText.textContent = 'Send message';
-                    if (apiRes.ok) {
-                        formWrapper.style.display = 'none';
-                        successState.style.display = 'block';
-                        form.reset();
-                    }
+                submitBtn.disabled = false;
+                btnSpinner.style.display = 'none';
+                btnText.textContent = 'Send message';
+
+                if (apiRes.ok) {
+                    formWrapper.style.display = 'none';
+                    successState.style.display = 'block';
+                    form.reset();
                     return;
                 }
 
-                // Local static fallback
-                setTimeout(() => {
-                    submitBtn.disabled = false;
-                    btnSpinner.style.display = 'none';
-                    btnText.textContent = 'Send message';
-                    
-                    formWrapper.style.display = 'none';
-                    successState.style.display = 'block';
-                    
-                    form.reset();
-                }, 400);
+                if (serverErr) {
+                    serverErr.textContent = (apiRes.data && apiRes.data.error) || 'Unable to send message right now. Please email support@fundingeasy.in.';
+                    serverErr.style.display = 'block';
+                }
             });
             
             resetBtn.addEventListener('click', () => {

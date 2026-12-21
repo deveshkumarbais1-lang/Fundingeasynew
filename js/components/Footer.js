@@ -74,6 +74,11 @@ export default function Footer() {
                     grid-template-columns: 1fr;
                     gap: 24px;
                 }
+                .fe-shared-footer-links a {
+                    display: inline-flex;
+                    align-items: center;
+                    min-height: 44px;
+                }
             }
         </style>
         <footer class="fe-shared-footer">

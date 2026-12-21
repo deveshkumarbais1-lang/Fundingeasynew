@@ -100,7 +100,15 @@ module.exports = async function handler(req, res) {
         saveStore();
         appendAuditLog('SEC_EVENT_CREDENTIALS_VERIFIED', email, 'auth', 'allowed');
 
-        const nextStep = body.deviceTrusted ? 'TWO_FACTOR' : 'DEVICE_VERIFICATION';
+        const cookieHeader = (req.headers && req.headers.cookie) || '';
+        const trustMatch = cookieHeader.match(/(?:^|;\s*)fe_device_trust=([^;]+)/);
+        const trustToken = trustMatch ? verifyToken(decodeURIComponent(trustMatch[1])) : null;
+        const hasValidServerDeviceTrust = Boolean(
+            trustToken &&
+            trustToken.type === 'device_trust' &&
+            String(trustToken.email || '').toLowerCase() === email
+        );
+        const nextStep = hasValidServerDeviceTrust ? 'TWO_FACTOR' : 'DEVICE_VERIFICATION';
         const challengeToken = signToken({
             type: nextStep === 'DEVICE_VERIFICATION' ? 'device_pending' : 'mfa_pending',
             sub: user.id,
@@ -136,6 +144,12 @@ module.exports = async function handler(req, res) {
 
         revokeJti(challenge.jti, challenge.exp);
         appendAuditLog('SEC_EVENT_DEVICE_APPROVED', challenge.email, 'auth', 'allowed');
+        const deviceTrustToken = signToken({
+            type: 'device_trust',
+            email: challenge.email
+        }, 30 * 24 * 60 * 60);
+        const isHttps = (req.headers && req.headers['x-forwarded-proto'] === 'https') || process.env.NODE_ENV === 'production';
+        res.setHeader('Set-Cookie', `fe_device_trust=${encodeURIComponent(deviceTrustToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${30 * 24 * 60 * 60}${isHttps ? '; Secure' : ''}`);
         const nextChallenge = signToken({
             type: 'mfa_pending',
             sub: challenge.sub,

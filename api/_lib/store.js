@@ -438,7 +438,7 @@ function validatePitchUpload({ name, type, size, headerBase64 }) {
     return { ok: true, safeName };
 }
 
-function validateDocumentUpload({ name, size }) {
+function validateDocumentUpload({ name, size, contentBase64, dataUrl }) {
     const allowedExts = ['pdf', 'xlsx', 'csv', 'zip'];
     const safeName = sanitizeFilename(name);
     const ext = (safeName.split('.').pop() || '').toLowerCase();
@@ -451,6 +451,31 @@ function validateDocumentUpload({ name, size }) {
     if (!Number.isFinite(byteSize) || byteSize <= 0 || byteSize > maxBytes) {
         return { ok: false, error: 'Invalid document size. Must be under 100MB.' };
     }
+
+    const rawB64 = typeof contentBase64 === 'string' && contentBase64.trim()
+        ? contentBase64.trim()
+        : (typeof dataUrl === 'string' && dataUrl.includes(',') ? dataUrl.split(',')[1].trim() : '');
+    if (rawB64) {
+        let buf;
+        try {
+            buf = Buffer.from(rawB64, 'base64');
+        } catch {
+            return { ok: false, error: 'Corrupt document payload.' };
+        }
+        if (!buf || buf.length === 0) {
+            return { ok: false, error: 'Empty document payload is not allowed.' };
+        }
+        if (ext === 'pdf' && buf.subarray(0, 5).toString('ascii') !== '%PDF-') {
+            return { ok: false, error: 'Invalid PDF signature. File header does not match PDF.' };
+        }
+        if ((ext === 'zip' || ext === 'xlsx') && !(buf[0] === 0x50 && buf[1] === 0x4b)) {
+            return { ok: false, error: `Invalid ${ext.toUpperCase()} signature.` };
+        }
+        if (ext === 'csv' && buf.includes(0x00)) {
+            return { ok: false, error: 'Invalid CSV file: binary content detected.' };
+        }
+    }
+
     return { ok: true, ext, safeName };
 }
 

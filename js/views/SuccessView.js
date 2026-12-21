@@ -26,7 +26,7 @@ export default class extends AbstractView {
                             <p style="font-size: 1.05rem; color: #111827; line-height: 1.6; font-style: italic; margin-bottom: 22px;">"Funding Easy cut our seed round timeline from 6 months to just 6 weeks. The quality of intros we received were exactly aligned with our sector and ticket size requirements. It's the most efficient way to raise capital today."</p>
                             <div>
                                 <div style="font-weight: 600; color: #111827;">Sarah Jenkins</div>
-                                <div style="font-size: 0.85rem; color: #52606d;">CEO, Nexus Health (Raised $2.5M Seed)</div>
+                                <div style="font-size: 0.85rem; color: #52606d;">CEO, Nexus Health (Raised ₹20 Cr Seed)</div>
                             </div>
                         </div>
                     </div>

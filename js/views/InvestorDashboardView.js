@@ -1035,7 +1035,7 @@ export default class InvestorDashboardView extends AbstractView {
                     sector: 'FinTech', stage: 'Seed', ask: '$1.5M Equity', revenue: '$10k MRR',
                     match: 92, kyc: 'KYC Verified', thesis: 'API-first compliance automation for mid-market banks.',
                     evidence: 'Eliminates 80% of manual KYC overhead.',
-                    thumb: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    thumb: '/images/card-entrepreneur.jpg',
                     dur: '01:45', viewed: 'Viewed 45s', status: 'discover', updates: [],
                     whyMatch: {
                         mandateFit: "Direct Sector & Stage Match",
@@ -1089,7 +1089,7 @@ export default class InvestorDashboardView extends AbstractView {
                     sector: 'Cybersecurity', stage: 'Series A', ask: '$6M Equity', revenue: '$150k ARR',
                     match: 94, kyc: 'Verified', thesis: 'Quantum-resistant encryption for healthcare data.',
                     evidence: 'Pilot running in 3 major hospital networks. Full data room opened.',
-                    thumb: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    thumb: '/images/card-entrepreneur.jpg',
                     dur: '03:45', viewed: 'Watched full', status: 'diligence', updates: ['Data Room access granted'],
                     whyMatch: {
                         mandateFit: "Strong Security Fit",
@@ -1145,7 +1145,7 @@ export default class InvestorDashboardView extends AbstractView {
                     sector: 'SaaS', stage: 'Seed', ask: '$2M SAFE', revenue: '$5k MRR',
                     match: 88, kyc: 'KYC Verified', thesis: 'Generative AI wrappers for legacy enterprise software.',
                     evidence: 'Fast integration layer that gives 1990s ERP systems a conversational interface.',
-                    thumb: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    thumb: '/images/card-entrepreneur.jpg',
                     dur: '01:20', viewed: 'Not watched', status: 'interest_sent', updates: [],
                     whyMatch: {
                         mandateFit: "AI Wrapper Fit",
@@ -1199,7 +1199,7 @@ export default class InvestorDashboardView extends AbstractView {
                     sector: 'HealthTech', stage: 'Series A', ask: '$4M Equity', revenue: '$85k MRR',
                     match: 78, kyc: 'KYC Verified', thesis: 'AI triaging for overwhelmed public health clinics.',
                     evidence: 'Deployed in 12 NHS trusts. Saves 4 physician hours per week.',
-                    thumb: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    thumb: '/images/card-entrepreneur.jpg',
                     dur: '03:15', viewed: 'Viewed 10s', status: 'watchlist', updates: ['Deck updated 2 hrs ago'],
                     whyMatch: {
                         mandateFit: "Moderate Fit",
@@ -1253,7 +1253,7 @@ export default class InvestorDashboardView extends AbstractView {
                     sector: 'ClimateTech', stage: 'Series A', ask: '$5M Equity', revenue: '$120k ARR',
                     match: 65, kyc: 'Verified', thesis: 'Satellite-based carbon accounting verification.',
                     evidence: 'Proprietary models processing Sentinel-2 data to audit carbon offset claims globally.',
-                    thumb: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    thumb: '/images/card-entrepreneur.jpg',
                     dur: '02:50', viewed: 'Watched full', status: 'intro_review', updates: ['Founder accepted interest'],
                     whyMatch: {
                         mandateFit: "Climate Mandate Fit",
@@ -1307,7 +1307,7 @@ export default class InvestorDashboardView extends AbstractView {
                     sector: 'ClimateTech', stage: 'Seed', ask: '$2.0M SAFE', revenue: '$12k MRR',
                     match: 91, kyc: 'KYC Verified', thesis: 'AI-driven crop yield optimization using high-resolution hyperspectral satellite imagery.',
                     evidence: 'Working with 3 major cooperative farms in Washington state, increasing yield by 14%.',
-                    thumb: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    thumb: '/images/card-entrepreneur.jpg',
                     dur: '02:10', viewed: 'Not watched', status: 'discover', updates: [],
                     whyMatch: {
                         mandateFit: "Direct Climate & Agriculture Match",
@@ -1358,7 +1358,7 @@ export default class InvestorDashboardView extends AbstractView {
                     sector: 'HealthTech', stage: 'Series A', ask: '$5.0M Equity', revenue: '$90k MRR',
                     match: 95, kyc: 'KYC Verified', thesis: 'Automated intake screening and triage utilizing clinical conversational models.',
                     evidence: 'Integrated with 5 regional health networks, reducing clinic waiting times by 35%.',
-                    thumb: 'https://images.unsplash.com/photo-1530026405186-ed1ea0ac7a63?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    thumb: '/images/card-entrepreneur.jpg',
                     dur: '03:05', viewed: 'Watched 1m', status: 'discover', updates: [],
                     whyMatch: {
                         mandateFit: "Premium HealthTech Target",
@@ -1410,7 +1410,7 @@ export default class InvestorDashboardView extends AbstractView {
                     sector: 'Cybersecurity', stage: 'Seed', ask: '$1.8M Equity', revenue: '$15k MRR',
                     match: 89, kyc: 'KYC Verified', thesis: 'Decentralized zero-trust key management networks for Edge computing networks.',
                     evidence: 'Working with 10 early design partners in defense and industrial manufacturing.',
-                    thumb: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    thumb: '/images/card-entrepreneur.jpg',
                     dur: '01:50', viewed: 'Not watched', status: 'discover', updates: [],
                     whyMatch: {
                         mandateFit: "High-Priority Security Target",
@@ -1461,7 +1461,7 @@ export default class InvestorDashboardView extends AbstractView {
                     sector: 'ClimateTech', stage: 'Series A', ask: '$8.0M Equity', revenue: '$210k ARR',
                     match: 93, kyc: 'Verified', thesis: 'High-efficiency thin-film solar coatings for industrial warehouse facades.',
                     evidence: 'First pilot coating applied to a 10,000 sqm logistics center in Bavaria.',
-                    thumb: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    thumb: '/images/card-entrepreneur.jpg',
                     dur: '02:40', viewed: 'Not watched', status: 'discover', updates: [],
                     whyMatch: {
                         mandateFit: "Strong Climate/DeepTech Match",
@@ -1513,7 +1513,7 @@ export default class InvestorDashboardView extends AbstractView {
                     sector: 'FinTech', stage: 'Seed', ask: '$1.2M SAFE', revenue: '$8k MRR',
                     match: 87, kyc: 'KYC Verified', thesis: 'Multi-currency cross-border settlement rails for Southeast Asian SMEs.',
                     evidence: '50 active SME merchants routing $500k monthly transaction volume.',
-                    thumb: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    thumb: '/images/card-entrepreneur.jpg',
                     dur: '01:30', viewed: 'Not watched', status: 'discover', updates: [],
                     whyMatch: {
                         mandateFit: "APAC FinTech Match",
@@ -1564,7 +1564,7 @@ export default class InvestorDashboardView extends AbstractView {
                     sector: 'SaaS', stage: 'Series A', ask: '$4.5M Equity', revenue: '$110k MRR',
                     match: 94, kyc: 'KYC Verified', thesis: 'Collaborative AI workspace for corporate legal teams to co-draft complex contracts.',
                     evidence: 'Active trials in 15 top-tier US corporate law firms.',
-                    thumb: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                    thumb: '/images/card-entrepreneur.jpg',
                     dur: '02:25', viewed: 'Not watched', status: 'discover', updates: [],
                     whyMatch: {
                         mandateFit: "Premium Enterprise SaaS Fit",

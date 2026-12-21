@@ -15,7 +15,7 @@ export default class extends AbstractView {
                 <article style="max-width: 780px; margin: 0 auto; background: #ffffff; border: 1px solid #d1dfd8; border-radius: 14px; padding: 40px 36px; line-height: 1.75;">
                     <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #1c4b3d; margin-bottom: 8px;">Legal &amp; Billing Policy</div>
                     <h1 style="font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; color: #0f172a;">Refund &amp; Cancellation Policy</h1>
-                    <p style="font-size: 0.88rem; color: #64748b; margin: 0 0 28px 0;">Last updated: June 3, 2026 · Funding Easy Technologies Pvt Ltd</p>
+                    <p style="font-size: 0.88rem; color: #64748b; margin: 0 0 28px 0;">Last updated: 3 June 2026 · Funding Easy Technologies Pvt Ltd</p>
 
                     <h2 style="font-size: 1.2rem; color: #1c4b3d; margin: 24px 0 8px 0;">1. Founder Onboarding &amp; Success Fees</h2>
                     <p style="color: #334155;">Founder registration, KYC verification, Readiness Center access, and pitch video uploads carry <strong>no upfront listing fee</strong>. A success-aligned facilitation fee applies strictly post-closing once committed capital clears. If a fundraising round does not close, no facilitation fee is charged.</p>

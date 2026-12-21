@@ -94,7 +94,7 @@ export default class extends AbstractView {
                 }
             </style>
             ${Navbar()}
-            <div class="editorial-doc">
+            <main class="editorial-doc" id="main">
                 <div class="doc-layout">
                     <!-- Table of Contents Sidebar -->
                     <aside class="doc-sidebar">
@@ -320,7 +320,7 @@ export default class extends AbstractView {
                         </div>
                     </div>
                 </div>
-            </div>
+            </main>
             ${Footer()}
         `;
     }

@@ -58,39 +58,39 @@ export default class extends AbstractView {
                         <!-- Common Fields -->
                         <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <div style="margin-bottom: 24px;">
-                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Full Name</label>
-                                <input type="text" name="name" autocomplete="name" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
+                                <label for="signupNameInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Full Name</label>
+                                <input id="signupNameInput" type="text" name="name" autocomplete="name" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
                             </div>
                             <div style="margin-bottom: 24px;">
-                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Phone Number</label>
-                                <input type="tel" name="phone" autocomplete="tel" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
-                            </div>
-                        </div>
-
-                        <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                            <div style="margin-bottom: 24px;">
-                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Personal Email</label>
-                                <input type="email" name="email" autocomplete="email" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
-                            </div>
-                            <div style="margin-bottom: 24px;">
-                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Official Email ID</label>
-                                <input type="email" name="work-email" autocomplete="email" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                <label for="signupPhoneInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Phone Number</label>
+                                <input id="signupPhoneInput" type="tel" name="phone" autocomplete="tel" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
                             </div>
                         </div>
 
                         <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <div style="margin-bottom: 24px;">
-                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Company / Brand Name <span id="companyOptional" style="color: var(--text-muted); font-weight: 400; display: none;">(Optional)</span></label>
+                                <label for="signupEmailInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Personal Email</label>
+                                <input id="signupEmailInput" type="email" name="email" autocomplete="email" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
+                            </div>
+                            <div style="margin-bottom: 24px;">
+                                <label for="signupWorkEmailInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Official Email ID</label>
+                                <input id="signupWorkEmailInput" type="email" name="work-email" autocomplete="email" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                            </div>
+                        </div>
+
+                        <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div style="margin-bottom: 24px;">
+                                <label for="companyInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Company / Brand Name <span id="companyOptional" style="color: var(--text-muted); font-weight: 400; display: none;">(Optional)</span></label>
                                 <input type="text" name="company" autocomplete="organization" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required id="companyInput">
                             </div>
                             <div style="margin-bottom: 24px;">
-                                <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">LinkedIn Profile URL</label>
+                                <label for="linkedinInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">LinkedIn Profile URL</label>
                                 <input type="url" name="linkedinUrl" id="linkedinInput" placeholder="https://linkedin.com/in/your-profile" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                             </div>
                         </div>
 
                         <div style="margin-bottom: 32px;">
-                            <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Password</label>
+                            <label for="passwordInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Password</label>
                             <div style="position: relative;">
                                 <input id="passwordInput" type="password" name="password" autocomplete="new-password" style="width: 100%; padding: 12px 68px 12px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); outline: none;" required>
                                 <button type="button" id="toggleSignupPasswordBtn" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #1c4b3d; font-size: 0.8rem; font-weight: 600; cursor: pointer; padding: 4px 6px;">Show</button>
@@ -123,21 +123,21 @@ export default class extends AbstractView {
                             <div style="margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border-subtle);">
                                 <h4 style="font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 16px;">Startup Details</h4>
                                 <div style="margin-bottom: 16px;">
-                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Legal Entity Name</label>
+                                    <label for="legalEntityInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Legal Entity Name</label>
                                     <input type="text" name="legalEntityName" id="legalEntityInput" placeholder="e.g., Acme Technologies Private Limited" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
                                 </div>
                                 <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                                     <div style="margin-bottom: 16px;">
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Designation</label>
-                                        <select style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                        <label for="founderDesignationSelect" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Designation</label>
+                                        <select id="founderDesignationSelect" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                             <option>Founder</option>
                                             <option>Co-Founder</option>
                                             <option>CEO</option>
                                         </select>
                                     </div>
                                     <div style="margin-bottom: 16px;">
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Company Type</label>
-                                        <select style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                        <label for="companyTypeSelect" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Company Type</label>
+                                        <select id="companyTypeSelect" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                             <option>Product</option>
                                             <option>Service</option>
                                             <option>SaaS</option>
@@ -148,8 +148,8 @@ export default class extends AbstractView {
                                     </div>
                                 </div>
                                 <div style="margin-bottom: 16px;">
-                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Expected Investment</label>
-                                    <select style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                    <label for="expectedInvestmentSelect" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Expected Investment</label>
+                                    <select id="expectedInvestmentSelect" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                         <option>₹50L – ₹1Cr</option>
                                         <option>₹1Cr – ₹5Cr</option>
                                         <option>₹5Cr – ₹10Cr</option>
@@ -157,7 +157,7 @@ export default class extends AbstractView {
                                     </select>
                                 </div>
                                 <div style="margin-bottom: 16px;">
-                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Funding Status</label>
+                                    <div style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Funding Status</div>
                                     <div style="display: flex; gap: 16px;">
                                         <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="radio" name="fundingStatus" checked> Looking for Funding</label>
                                         <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="radio" name="fundingStatus"> Already Funded</label>
@@ -172,8 +172,8 @@ export default class extends AbstractView {
                                 <h4 style="font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 16px;">Investment Mandate</h4>
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                                     <div style="margin-bottom: 16px;">
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Designation</label>
-                                        <select style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                        <label for="investorDesignationSelect" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Designation</label>
+                                        <select id="investorDesignationSelect" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                             <option>Angel Investor</option>
                                             <option>Partner (VC)</option>
                                             <option>Syndicate Lead</option>
@@ -181,8 +181,8 @@ export default class extends AbstractView {
                                         </select>
                                     </div>
                                     <div style="margin-bottom: 16px;">
-                                        <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Preferred Stage</label>
-                                        <select style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                        <label for="preferredStageSelect" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Preferred Stage</label>
+                                        <select id="preferredStageSelect" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                             <option>Pre-seed</option>
                                             <option>Seed</option>
                                             <option>Pre-Series A</option>
@@ -191,8 +191,8 @@ export default class extends AbstractView {
                                     </div>
                                 </div>
                                 <div style="margin-bottom: 16px;">
-                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Ticket Size Range</label>
-                                    <select style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                                    <label for="ticketSizeSelect" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Ticket Size Range</label>
+                                    <select id="ticketSizeSelect" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                                         <option>₹10L – ₹50L</option>
                                         <option>₹50L – ₹2Cr</option>
                                         <option>₹2Cr – ₹10Cr</option>
@@ -200,7 +200,7 @@ export default class extends AbstractView {
                                     </select>
                                 </div>
                                 <div style="margin-bottom: 16px;">
-                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Preferred Geography</label>
+                                    <div style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Preferred Geography</div>
                                     <div style="display: flex; gap: 16px; flex-wrap: wrap;">
                                         <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="checkbox" checked> India</label>
                                         <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="checkbox"> South Asia</label>
@@ -208,7 +208,7 @@ export default class extends AbstractView {
                                     </div>
                                 </div>
                                 <div style="margin-bottom: 16px;">
-                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Digest Frequency</label>
+                                    <div style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Digest Frequency</div>
                                     <div style="display: flex; gap: 16px;">
                                         <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="radio" name="digest" checked> Weekly</label>
                                         <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="radio" name="digest"> Daily</label>
@@ -218,7 +218,7 @@ export default class extends AbstractView {
                         </div>
 
                         <div style="margin-top: 24px; padding: 14px 16px; background: #f8faf9; border: 1px solid rgba(17,24,39,0.09); border-radius: 8px;">
-                            <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+                            <label for="termsConsentCheckbox" style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
                                 <input type="checkbox" id="termsConsentCheckbox" required style="margin-top: 3px; accent-color: #1c4b3d; width: 16px; height: 16px; flex-shrink: 0;">
                                 <span>I agree to the <a href="/terms" data-link style="color: #1c4b3d; font-weight: 600; text-decoration: underline;">Terms of Service</a>, <a href="/privacy" data-link style="color: #1c4b3d; font-weight: 600; text-decoration: underline;">Privacy Policy</a>, and <a href="/risk-disclosure" data-link style="color: #1c4b3d; font-weight: 600; text-decoration: underline;">Risk Disclosure</a>.</span>
                             </label>

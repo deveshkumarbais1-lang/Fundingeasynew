@@ -8,7 +8,7 @@ export default class extends AbstractView {
         this.setTitle("Terms of Service | Funding Easy");
         this.docMetadata = {
             version: "2.0",
-            lastUpdated: "2026-06-03"
+            lastUpdated: "3 June 2026"
         };
     }
 
@@ -83,7 +83,7 @@ export default class extends AbstractView {
                 }
             </style>
             ${Navbar()}
-            <div class="editorial-doc">
+            <main class="editorial-doc" id="main">
                 <div class="doc-layout">
                     <!-- Table of Contents Sidebar -->
                     <aside class="doc-sidebar">
@@ -165,7 +165,7 @@ export default class extends AbstractView {
                         <p style="color: #555A57; margin-bottom: 24px;">Funding Easy may suspend or terminate your account at any time, with or without notice, for violation of these Terms, fraudulent activity, suspicious behavior, failure to complete verification, or any other reason at Funding Easy's sole discretion. Suspended accounts may be reactivated upon review. Terminated accounts are subject to data retention policies as described above. Users may terminate their account at any time through the platform settings.</p>
 
                         <h2 id="disputes" style="font-size: 1.5rem; margin-top: 32px; scroll-margin-top: 100px;">17. Dispute Resolution and Governing Law</h2>
-                        <p style="color: #555A57; margin-bottom: 24px;">These Terms are governed by the laws of India. Any disputes arising under or in connection with these Terms shall be resolved through binding arbitration in the jurisdiction of the user's primary place of business, or alternatively in New Delhi, India, under the rules of a recognized arbitration institution. Neither party may bring a class action or representative proceeding. This section does not preclude either party from seeking injunctive relief in a court of competent jurisdiction.</p>
+                        <p style="color: #555A57; margin-bottom: 24px;">These Terms are governed by the laws of India. Any disputes arising under or in connection with these Terms shall be resolved through binding arbitration in Gurugram, Haryana, India, under the rules of a recognized arbitration institution. Neither party may bring a class action or representative proceeding. This section does not preclude either party from seeking injunctive relief in a court of competent jurisdiction.</p>
 
                         <h2 id="changes" style="font-size: 1.5rem; margin-top: 32px; scroll-margin-top: 100px;">18. Changes to Terms</h2>
                         <p style="color: #555A57; margin-bottom: 24px;">Funding Easy may update these Terms at any time. Material changes will be communicated via email or in-platform notification at least 14 days prior to taking effect, except for changes required by law or for urgent security purposes. Your continued use of the platform after changes take effect constitutes acceptance of the updated Terms.</p>
@@ -184,7 +184,7 @@ export default class extends AbstractView {
                         </div>
                     </div>
                 </div>
-            </div>
+            </main>
             ${Footer()}
         `;
     }

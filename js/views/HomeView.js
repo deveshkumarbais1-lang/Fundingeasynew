@@ -966,7 +966,7 @@ export default class extends AbstractView {
             .fe-reveal.fe-visible { opacity: 1; transform: translateY(0); }
             </style>
 
-            <div class="fe-home" id="main">
+            <main class="fe-home" id="main">
 
             <!-- SECTION 1: HERO -->
             <section class="fe-hero" id="hero">
@@ -1265,10 +1265,10 @@ export default class extends AbstractView {
                 </div>
             </section>
 
+            </main>
+
             <!-- SECTION 8: FOOTER -->
             ${Footer()}
-
-            </div>
         `;
     }
 

@@ -10,6 +10,9 @@ module.exports = async function handler(req, res) {
     if (!session) {
         return sendJson(res, 401, { ok: false, error: 'Authentication required.' });
     }
+    if (session.role !== 'entrepreneur' && session.role !== 'admin') {
+        return sendJson(res, 403, { ok: false, error: 'Forbidden: Founder role required.' });
+    }
 
     const originCheck = verifySameOriginRequest(req);
     if (!originCheck.ok) {

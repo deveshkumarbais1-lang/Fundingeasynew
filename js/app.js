@@ -317,9 +317,10 @@ class App {
         document.body.classList.add('fe-light-theme');
 
         let ViewClass = routes[path];
-        
+        const isNotFound = !ViewClass;
+
         // Default to 404 if not found
-        if (!ViewClass) {
+        if (isNotFound) {
             ViewClass = NotFoundView;
         }
 
@@ -346,7 +347,7 @@ class App {
 
         // Initialize view
         const view = new ViewClass();
-        this.updateSeoMeta(path);
+        this.updateSeoMeta(path, isNotFound);
         
         // If there's an existing view, clean up
         if (this.currentView && this.currentView.cleanup) {
@@ -366,9 +367,23 @@ class App {
                 console.error('Error during view.init:', e);
             }
         }
+
+        if (location.hash) {
+            requestAnimationFrame(() => {
+                try {
+                    const id = location.hash.startsWith('#') ? location.hash.substring(1) : location.hash;
+                    const target = id ? document.getElementById(id) : null;
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth' });
+                    }
+                } catch (e) {
+                    console.error('Post-render hash scroll error:', e);
+                }
+            });
+        }
     }
 
-    updateSeoMeta(path) {
+    updateSeoMeta(path, isNotFound = false) {
         const cleanPath = path === '/' ? '/' : path.replace(/\/+$/, '');
         const canonicalUrl = `https://www.fundingeasy.in${cleanPath}`;
         const desc = ROUTE_DESCRIPTIONS[cleanPath] || 'Funding Easy is a private, trust-first, KYC-verified fundraising matchmaking platform connecting entrepreneurs and investors.';
@@ -378,11 +393,31 @@ class App {
             const el = document.querySelector(selector);
             if (el) el.setAttribute(attr, val);
         };
-        setMeta('link[rel="canonical"]', 'href', canonicalUrl);
+
+        let robotsEl = document.querySelector('meta[name="robots"]');
+        if (!robotsEl) {
+            robotsEl = document.createElement('meta');
+            robotsEl.setAttribute('name', 'robots');
+            document.head.appendChild(robotsEl);
+        }
+        robotsEl.setAttribute('content', isNotFound ? 'noindex, nofollow' : 'index, follow');
+
+        let canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (isNotFound) {
+            if (canonicalEl) canonicalEl.remove();
+        } else {
+            if (!canonicalEl) {
+                canonicalEl = document.createElement('link');
+                canonicalEl.setAttribute('rel', 'canonical');
+                document.head.appendChild(canonicalEl);
+            }
+            canonicalEl.setAttribute('href', canonicalUrl);
+        }
+
         setMeta('meta[name="description"]', 'content', desc);
         setMeta('meta[property="og:title"]', 'content', title);
         setMeta('meta[property="og:description"]', 'content', desc);
-        setMeta('meta[property="og:url"]', 'content', canonicalUrl);
+        setMeta('meta[property="og:url"]', 'content', isNotFound ? 'https://www.fundingeasy.in/' : canonicalUrl);
         setMeta('meta[name="twitter:title"]', 'content', title);
         setMeta('meta[name="twitter:description"]', 'content', desc);
     }

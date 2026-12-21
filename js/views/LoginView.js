@@ -390,7 +390,7 @@ export default class extends AbstractView {
                             </p>
                             
                             <p class="support-path" style="margin-top: 12px; font-size: 0.75rem;">
-                                <a href="/privacy" data-link>Privacy Policy</a> &middot; <a href="/terms" data-link>Terms of Use</a>
+                                <a href="/privacy" data-link>Privacy Policy</a> &middot; <a href="/terms" data-link>Terms of Service</a>
                             </p>
                         </div>
                     </form>
@@ -432,36 +432,14 @@ export default class extends AbstractView {
                     togglePasswordBtn.textContent = isPassword ? 'Hide' : 'Show';
                 });
 
-                                // Social login mock handlers
+                // Social login unavailability notice (no infinite redirect stub)
                 const handleSocialLogin = (btnId, providerName) => {
                     const btn = document.getElementById(btnId);
                     if (!btn) return;
-                    
                     btn.addEventListener('click', () => {
-                        const originalHtml = btn.innerHTML;
-                        btn.disabled = true;
-                        btn.style.opacity = '0.7';
-                        btn.innerHTML = '<span class="spinner" style="display:inline-block; margin-right:8px; border-top-color:var(--text-primary);"></span> Redirecting to ' + providerName + '...';
-                        
-                        submitBtn.disabled = true;
-                        if(btnId === 'googleBtn') document.getElementById('linkedInBtn').disabled = true;
-                        if(btnId === 'linkedInBtn') document.getElementById('googleBtn').disabled = true;
-                        
-                        stateAlert.style.display = 'none';
-
-                        setTimeout(() => {
-                            btn.disabled = false;
-                            btn.style.opacity = '1';
-                            btn.innerHTML = originalHtml;
-                            
-                            submitBtn.disabled = false;
-                            document.getElementById('googleBtn').disabled = false;
-                            document.getElementById('linkedInBtn').disabled = false;
-                            
-                            stateAlert.className = 'state-alert error';
-                            stateAlert.style.display = 'flex';
-                            stateAlert.textContent = 'We couldn’t complete sign-in with ' + providerName + '. Please try again or use email.';
-                        }, 1500);
+                        stateAlert.className = 'state-alert error';
+                        stateAlert.style.display = 'flex';
+                        stateAlert.textContent = providerName + ' single sign-on is not enabled yet. Please sign in with your registered email and password.';
                     });
                 };
                 
@@ -588,7 +566,7 @@ export default class extends AbstractView {
                             </p>
                             
                             <p class="support-path" style="margin-top: 12px; font-size: 0.75rem;">
-                                <a href="/privacy" data-link>Privacy Policy</a> &middot; <a href="/terms" data-link>Terms of Use</a>
+                                <a href="/privacy" data-link>Privacy Policy</a> &middot; <a href="/terms" data-link>Terms of Service</a>
                             </p>
                         </div>
                     </form>
@@ -697,7 +675,7 @@ export default class extends AbstractView {
                             </p>
                             
                             <p class="support-path" style="margin-top: 12px; font-size: 0.75rem;">
-                                <a href="/privacy" data-link>Privacy Policy</a> &middot; <a href="/terms" data-link>Terms of Use</a>
+                                <a href="/privacy" data-link>Privacy Policy</a> &middot; <a href="/terms" data-link>Terms of Service</a>
                             </p>
                         </div>
                     </form>
