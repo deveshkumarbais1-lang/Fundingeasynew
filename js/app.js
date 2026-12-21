@@ -369,9 +369,10 @@ class App {
         }
 
         if (location.hash) {
-            requestAnimationFrame(() => {
+            const targetHash = location.hash;
+            setTimeout(() => {
                 try {
-                    const id = location.hash.startsWith('#') ? location.hash.substring(1) : location.hash;
+                    const id = targetHash.startsWith('#') ? targetHash.substring(1) : targetHash;
                     const target = id ? document.getElementById(id) : null;
                     if (target) {
                         target.scrollIntoView({ behavior: 'smooth' });
@@ -379,7 +380,7 @@ class App {
                 } catch (e) {
                     console.error('Post-render hash scroll error:', e);
                 }
-            });
+            }, 80);
         }
     }
 

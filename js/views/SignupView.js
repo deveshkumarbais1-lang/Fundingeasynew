@@ -159,8 +159,8 @@ export default class extends AbstractView {
                                 <div style="margin-bottom: 16px;">
                                     <div style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Funding Status</div>
                                     <div style="display: flex; gap: 16px;">
-                                        <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="radio" name="fundingStatus" checked> Looking for Funding</label>
-                                        <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="radio" name="fundingStatus"> Already Funded</label>
+                                        <label for="fundingStatusLooking" style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input id="fundingStatusLooking" type="radio" name="fundingStatus" checked> Looking for Funding</label>
+                                        <label for="fundingStatusFunded" style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input id="fundingStatusFunded" type="radio" name="fundingStatus"> Already Funded</label>
                                     </div>
                                 </div>
                             </div>
@@ -202,16 +202,16 @@ export default class extends AbstractView {
                                 <div style="margin-bottom: 16px;">
                                     <div style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Preferred Geography</div>
                                     <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-                                        <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="checkbox" checked> India</label>
-                                        <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="checkbox"> South Asia</label>
-                                        <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="checkbox"> Global</label>
+                                        <label for="geoIndia" style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input id="geoIndia" type="checkbox" checked> India</label>
+                                        <label for="geoSouthAsia" style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input id="geoSouthAsia" type="checkbox"> South Asia</label>
+                                        <label for="geoGlobal" style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input id="geoGlobal" type="checkbox"> Global</label>
                                     </div>
                                 </div>
                                 <div style="margin-bottom: 16px;">
                                     <div style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Digest Frequency</div>
                                     <div style="display: flex; gap: 16px;">
-                                        <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="radio" name="digest" checked> Weekly</label>
-                                        <label style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input type="radio" name="digest"> Daily</label>
+                                        <label for="digestWeekly" style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input id="digestWeekly" type="radio" name="digest" checked> Weekly</label>
+                                        <label for="digestDaily" style="display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 0.875rem;"><input id="digestDaily" type="radio" name="digest"> Daily</label>
                                     </div>
                                 </div>
                             </div>
