@@ -1857,16 +1857,16 @@ export default class InvestorDashboardView extends AbstractView {
             const ad = document.getElementById('avatarDropdown');
             if (ad) ad.classList.remove('active');
             this.state.activeTab = 'profile';
-            this.renderContent();
-            this.renderNavigation();
+            this.saveStateToLocalStorage();
+            this.render();
         });
         const dropdownAccountSettingsBtn = document.getElementById('dropdownAccountSettingsBtn');
         if (dropdownAccountSettingsBtn) dropdownAccountSettingsBtn.addEventListener('click', () => {
             const ad = document.getElementById('avatarDropdown');
             if (ad) ad.classList.remove('active');
             this.state.activeTab = 'settings';
-            this.renderContent();
-            this.renderNavigation();
+            this.saveStateToLocalStorage();
+            this.render();
         });
         const dropdownEditMandateBtn = document.getElementById('dropdownEditMandateBtn');
         if (dropdownEditMandateBtn) dropdownEditMandateBtn.addEventListener('click', () => {
