@@ -51,7 +51,7 @@ export default function Navbar(options = {}) {
                     <a href="/faq" class="nav-link" data-link>FAQ</a>
                     ${dashboardHref
                         ? `<a href="${dashboardHref}" class="btn btn-nav-filled" data-link>Dashboard</a>
-                           <button type="button" class="nav-link" data-signout style="background:none;border:none;cursor:pointer;font-family:inherit;font-size:inherit;color:inherit;">Sign out</button>`
+                           <button type="button" class="nav-link" data-signout style="background:none;border:none;cursor:pointer;font-family:inherit;font-size:inherit;color:#ffffff;">Sign out</button>`
                         : `<a href="/login" class="nav-link" data-link>Log in</a>
                            <a href="/signup" class="btn btn-nav-filled" data-link>Sign up</a>`
                     }
