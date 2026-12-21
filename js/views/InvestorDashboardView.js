@@ -471,12 +471,24 @@ export default class InvestorDashboardView extends AbstractView {
 
                 /* Collapsed overrides */
                 .collapsed-nav .inv-left-rail { width: 72px; }
-                .collapsed-nav .account-identity h2, .collapsed-nav .account-identity .text-xs, .collapsed-nav .mandate-chip { display: none; }
-                .collapsed-nav .account-identity { padding: 24px 16px; }
-                .collapsed-nav .inv-nav-btn span:not(.nav-icon), .collapsed-nav .nav-badge { display: none; }
-                .collapsed-nav .nav-section { visibility: hidden; margin: 16px 0; }
-                .collapsed-nav .inv-nav-btn { padding: 12px 16px; justify-content: center; }
-                .collapsed-nav .nav-icon { margin-right: 0; font-size: 1.25rem; }
+                .collapsed-nav .inv-logo-full { display: none !important; }
+                .collapsed-nav .inv-logo-compact { display: inline-flex !important; }
+                .collapsed-nav .inv-brand-bar { flex-direction: column; align-items: center !important; justify-content: center !important; gap: 10px; padding: 14px 8px !important; }
+                .collapsed-nav .sidebar-toggle { position: static; margin: 0 auto; }
+                .collapsed-nav .account-identity { padding: 14px 8px; }
+                .collapsed-nav .account-identity > div:first-child { justify-content: center !important; margin-bottom: 0 !important; }
+                .collapsed-nav .account-identity > div:first-child > div:first-child,
+                .collapsed-nav .account-identity h2,
+                .collapsed-nav .account-identity .text-xs,
+                .collapsed-nav .inv-mandate-header,
+                .collapsed-nav #mandateTags,
+                .collapsed-nav .mandate-chip { display: none !important; }
+                .collapsed-nav .nav-section,
+                .collapsed-nav .inv-avail-wrap,
+                .collapsed-nav .nav-badge { display: none !important; }
+                .collapsed-nav .inv-nav-btn { padding: 12px 0; justify-content: center; border-left-width: 3px; }
+                .collapsed-nav .inv-nav-btn > span:first-child { font-size: 0; display: inline-flex; align-items: center; justify-content: center; }
+                .collapsed-nav .nav-icon { margin-right: 0; font-size: 1.15rem; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; }
 
                 /* Main Content */
                 .inv-center { flex: 1; min-width: 0; position: relative; height: 100vh; display: flex; flex-direction: column; background: var(--inv-bg); overflow-y: auto; overflow-x: hidden; }
@@ -630,21 +642,27 @@ export default class InvestorDashboardView extends AbstractView {
                 <div class="inv-mobile-backdrop" id="invMobileBackdrop"></div>
                 <!-- DYNAMIC SHELL: LEFT RAIL -->
                 <aside class="inv-left-rail" id="invLeftRail">
-                    <div class="sidebar-toggle" id="sidebarToggle" role="button" tabindex="0" aria-label="Toggle sidebar">≡</div>
-                    <div style="padding: 0 2px 12px 2px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 14px;">
-                        <a href="/dashboard/investor" data-link aria-label="Investor Dashboard Overview" style="display:block; text-decoration:none;"><img src="/images/logo-white.svg" alt="Funding Easy" style="height:28px; width:auto; display:block;"></a>
+                    <div class="inv-brand-bar" style="display:flex; align-items:center; justify-content:space-between; padding: 16px 14px 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.12);">
+                        <a href="/dashboard/investor" data-link aria-label="Investor Dashboard Overview" style="display:inline-flex; align-items:center; text-decoration:none;">
+                            <img src="/images/logo-white.svg" alt="Funding Easy" class="inv-logo-full" style="height:26px; width:auto; display:block;">
+                            <svg class="inv-logo-compact" width="24" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none; flex-shrink:0;">
+                                <path d="M5 23L14.2 9.4C15.2 7.9 16.9 7 18.8 7H31L26.4 13.4H17.8L12.2 21.6L5 23Z" fill="#ffffff"/>
+                                <path d="M11.4 31V22.2L16.8 15.6H28L23.8 21.4H17.8V28.2L11.4 31Z" fill="#ffffff"/>
+                            </svg>
+                        </a>
+                        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" style="position:static; background:none; border:none; font-size:1.15rem;">≡</button>
                     </div>
                     <div class="account-identity">
                         <div class="flex justify-between items-start mb-4" style="gap: 12px;">
                             <div>
-                                <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 4px;">${this.state.account.name}</h2>
-                                <span class="text-xs flex items-center gap-1" style="color: #a7f3d0;"><span>★</span> ${this.state.account.tier} </span>
+                                <h2 id="invAccountName" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 4px;">${this.state.account.name}</h2>
+                                <span id="invAccountTier" class="text-xs flex items-center gap-1" style="color: #a7f3d0;"><span>★</span> ${this.state.account.tier} </span>
                             </div>
                             <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; color: #ffffff;" title="User Initials"> ${this.state.account.initials} </div>
                         </div>
-                        <div class="flex justify-between items-center mb-2">
+                        <div class="flex justify-between items-center mb-2 inv-mandate-header">
                             <span class="text-xs text-muted" style="text-transform: uppercase; letter-spacing: 0.05em;">Mandate Filters</span>
-                            <span style="font-size: 0.75rem; color: #a7f3d0; cursor: pointer;" id="editMandateBtn" title="Edit Mandates">${this.getIcon('SETTINGS')} Edit</span>
+                            <button type="button" id="editMandateBtn" title="Edit Mandates" style="background:none; border:none; padding:2px 4px; font-size: 0.75rem; color: #a7f3d0; cursor: pointer; display:inline-flex; align-items:center; gap:4px; font-family:inherit;">${this.getIcon('SETTINGS')} Edit</button>
                         </div>
                         <div class="flex flex-wrap" id="mandateTags" style="gap: 6px;">
                             ${this.state.account.mandates.map(m => `<span class="mandate-chip ${m.active ? 'active' : ''}">✦ ${m.name}</span>`).join(' ')}
@@ -682,7 +700,7 @@ export default class InvestorDashboardView extends AbstractView {
                             <div class="avatar-dropdown" id="avatarDropdown">
                                 <div class="notif-header">Jane Sterling</div>
                                 <div class="notif-item"><div class="font-semibold text-sm">KYC Status</div><div class="text-xs text-success mt-1" style="color: var(--inv-success);">Verified (Tier 1)</div></div>
-                                <div class="notif-item"><div class="font-semibold text-sm">Edit Mandate</div></div>
+                                <div class="notif-item" id="dropdownEditMandateBtn" style="cursor:pointer;"><div class="font-semibold text-sm">Edit Mandate</div></div>
                                 <div class="notif-item"><div class="font-semibold text-sm">Account Settings</div></div>
                                 <div class="notif-item" style="border: none;" data-signout><div class="font-semibold text-sm" style="color: var(--inv-error);">Log Out</div></div>
                             </div>
@@ -707,6 +725,34 @@ export default class InvestorDashboardView extends AbstractView {
                             <div class="cmd-res-item" data-tab="deals" data-id="stripe"><span class="icon">🏢</span><div><div class="font-semibold">Stripe Financials Q4</div><div class="text-xs text-muted">Portfolio > Document Room</div></div></div>
                             <div class="cmd-res-item" data-tab="deals" data-id="omega"><span class="icon">👤</span><div><div class="font-semibold">Sarah K. (Omega Shield)</div><div class="text-xs text-muted">Founder Profile</div></div></div>
                             <div class="cmd-res-item" data-tab="insights"><span class="icon">📈</span><div><div class="font-semibold">LatAm SaaS Trends 2026</div><div class="text-xs text-muted">Insights > Sector Analysis</div></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EDIT MANDATE MODAL -->
+                <div class="cmd-modal-overlay" id="editMandateModalOverlay">
+                    <div class="cmd-modal" style="max-width: 480px; padding: 24px;" role="dialog" aria-modal="true" aria-labelledby="editMandateModalTitle">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                            <h3 id="editMandateModalTitle" style="margin:0; font-size:1.1rem; font-weight:700; color:var(--inv-text-primary);">Edit Investment Mandate</h3>
+                            <button type="button" id="closeMandateModalBtn" aria-label="Close modal" style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--inv-text-secondary);">&times;</button>
+                        </div>
+                        <div style="margin-bottom:14px;">
+                            <label for="mandateFundInput" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Fund / Entity Name</label>
+                            <input type="text" id="mandateFundInput" value="${this.state.account.name}" style="width:100%; padding:9px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem;">
+                        </div>
+                        <div style="margin-bottom:14px;">
+                            <label for="mandateStageSelect" style="display:block; font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:6px;">Primary Stage Focus</label>
+                            <select id="mandateStageSelect" style="width:100%; padding:9px 12px; border:1px solid var(--inv-divider); border-radius:8px; font-size:0.88rem; background:#fff;">
+                                ${['Pre-Seed', 'Seed', 'Series A', 'Series B'].map(s => `<option value="${s}" ${this.state.account.tier === s ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div style="margin-bottom:18px;">
+                            <div style="font-size:0.78rem; font-weight:600; color:var(--inv-text-secondary); margin-bottom:8px;">Sector Mandates</div>
+                            <div id="mandateSectorCheckboxes" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" id="cancelMandateBtn" style="padding:8px 16px; border:1px solid var(--inv-divider); border-radius:8px; background:#fff; color:var(--inv-text-primary); font-size:0.85rem; cursor:pointer;">Cancel</button>
+                            <button type="button" id="saveMandateBtn" style="padding:8px 18px; border:none; border-radius:8px; background:#1c4b3d; color:#fff; font-size:0.85rem; font-weight:600; cursor:pointer;">Save Mandate</button>
                         </div>
                     </div>
                 </div>
@@ -1765,11 +1811,77 @@ export default class InvestorDashboardView extends AbstractView {
             else layout.classList.remove('collapsed-nav');
         });
 
-        // Mandate Chips Toggle
-        document.querySelectorAll('.mandate-chip').forEach(chip => {
-            chip.addEventListener('click', (e) => {
-                e.currentTarget.classList.toggle('active');
+        // Mandate Chips Toggle & Edit Mandate Modal
+        const bindMandateChips = () => {
+            document.querySelectorAll('.mandate-chip').forEach(chip => {
+                chip.addEventListener('click', (e) => {
+                    e.currentTarget.classList.toggle('active');
+                    const name = e.currentTarget.textContent.replace('✦', '').trim();
+                    const item = this.state.account.mandates.find(m => m.name === name);
+                    if (item) item.active = e.currentTarget.classList.contains('active');
+                });
             });
+        };
+        bindMandateChips();
+
+        const mandateModal = document.getElementById('editMandateModalOverlay');
+        const openMandateModal = () => {
+            if (!mandateModal) return;
+            const sectors = ['FinTech', 'AI/ML', 'HealthTech', 'SaaS', 'ClimateTech', 'DeepTech', 'EdTech'];
+            const existingNames = new Set(this.state.account.mandates.map(m => m.name));
+            this.state.account.mandates.forEach(m => { if (!sectors.includes(m.name)) sectors.push(m.name); });
+            const box = document.getElementById('mandateSectorCheckboxes');
+            if (box) {
+                box.innerHTML = sectors.map(sec => {
+                    const checked = existingNames.has(sec);
+                    return `<label style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--inv-divider);border-radius:6px;font-size:0.8rem;cursor:pointer;"><input type="checkbox" value="${sec}" ${checked ? 'checked' : ''}> ${sec}</label>`;
+                }).join('');
+            }
+            const fundIn = document.getElementById('mandateFundInput');
+            const stageSel = document.getElementById('mandateStageSelect');
+            if (fundIn) fundIn.value = this.state.account.name;
+            if (stageSel) stageSel.value = this.state.account.tier;
+            mandateModal.classList.add('active');
+        };
+        const closeMandateModal = () => {
+            if (mandateModal) mandateModal.classList.remove('active');
+        };
+        const editMandateBtn = document.getElementById('editMandateBtn');
+        if (editMandateBtn) editMandateBtn.addEventListener('click', openMandateModal);
+        const dropdownEditMandateBtn = document.getElementById('dropdownEditMandateBtn');
+        if (dropdownEditMandateBtn) dropdownEditMandateBtn.addEventListener('click', () => {
+            const ad = document.getElementById('avatarDropdown');
+            if (ad) ad.classList.remove('active');
+            openMandateModal();
+        });
+        const closeMandateModalBtn = document.getElementById('closeMandateModalBtn');
+        if (closeMandateModalBtn) closeMandateModalBtn.addEventListener('click', closeMandateModal);
+        const cancelMandateBtn = document.getElementById('cancelMandateBtn');
+        if (cancelMandateBtn) cancelMandateBtn.addEventListener('click', closeMandateModal);
+        if (mandateModal) mandateModal.addEventListener('click', (e) => { if (e.target === mandateModal) closeMandateModal(); });
+        const saveMandateBtn = document.getElementById('saveMandateBtn');
+        if (saveMandateBtn) saveMandateBtn.addEventListener('click', () => {
+            const fundVal = (document.getElementById('mandateFundInput')?.value || '').trim();
+            const stageVal = document.getElementById('mandateStageSelect')?.value || this.state.account.tier;
+            const checked = Array.from(document.querySelectorAll('#mandateSectorCheckboxes input[type="checkbox"]:checked')).map(cb => cb.value);
+            if (fundVal) this.state.account.name = fundVal;
+            this.state.account.tier = stageVal;
+            if (checked.length > 0) {
+                const prevActive = new Map(this.state.account.mandates.map(m => [m.name, m.active]));
+                this.state.account.mandates = checked.map(name => ({ name, active: prevActive.has(name) ? prevActive.get(name) : true }));
+            }
+            const nameEl = document.getElementById('invAccountName');
+            const tierEl = document.getElementById('invAccountTier');
+            const tagsEl = document.getElementById('mandateTags');
+            if (nameEl) nameEl.textContent = this.state.account.name;
+            if (tierEl) tierEl.innerHTML = `<span>★</span> ${this.state.account.tier}`;
+            if (tagsEl) {
+                tagsEl.innerHTML = this.state.account.mandates.map(m => `<span class="mandate-chip ${m.active ? 'active' : ''}">✦ ${m.name}</span>`).join(' ');
+                bindMandateChips();
+            }
+            try { localStorage.setItem('invAccountMandate', JSON.stringify(this.state.account)); } catch (_) {}
+            closeMandateModal();
+            if (typeof this.showToast === 'function') this.showToast('Investment mandate updated.', 'success');
         });
 
         // Command Palette Cmd+K
@@ -2265,7 +2377,7 @@ export default class InvestorDashboardView extends AbstractView {
                 <span><span class="nav-icon">${this.getIcon('PORTFOLIO')}</span>Portfolio</span>
             </div>
             <div class="nav-section" style="padding-top: 12px; border-top: 1px solid var(--inv-divider); margin-top: 12px;">Availability</div>
-            <div style="padding: 4px 12px 10px 12px;">
+            <div class="inv-avail-wrap" style="padding: 4px 12px 10px 12px;">
                 <select id="invAvailabilitySelect" aria-label="Investor availability status" style="width:100%; padding:6px 8px; border-radius:6px; border:1px solid var(--inv-divider); background:var(--inv-surface-2); color:var(--inv-text-primary); font-size:0.75rem;">
                     ${['Actively investing', 'Reviewing opportunities', 'Not currently investing', 'Temporarily unavailable'].map(opt => `<option value="${opt}" ${(this.state.availabilityStatus || 'Actively investing') === opt ? 'selected' : ''}>${opt}</option>`).join('')}
                 </select>
