@@ -1126,7 +1126,7 @@ export default class extends AbstractView {
             <div class="founder-layout founder-dashboard">
                 <div class="founder-mobile-topbar">
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <a href="/" style="display:flex; align-items:center; text-decoration:none;">
+                        <a href="/dashboard/entrepreneur" data-link aria-label="Founder Dashboard Overview" style="display:flex; align-items:center; text-decoration:none;">
                             <img src="/images/logo-light.png" alt="Funding Easy" style="height:28px; width:auto; display:block;">
                         </a>
                         <div style="font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-weight:700;">Founder OS</div>
@@ -1140,7 +1140,7 @@ export default class extends AbstractView {
                 <!-- FounderSidebar Component -->
                 <aside class="founder-sidebar" id="founderSidebar">
                     <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin-bottom: 4px;">
-                        <a href="/" style="display:block; text-decoration:none;">
+                        <a href="/dashboard/entrepreneur" data-link aria-label="Founder Dashboard Overview" style="display:block; text-decoration:none;">
                             <img src="/images/logo-light.png" alt="Funding Easy" style="height:32px; width:auto; display:block;">
                         </a>
                         <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-weight: 700; padding-left:2px;">Founder OS</div>

@@ -28,6 +28,9 @@ export default function Navbar(options = {}) {
         `;
     }
 
+    const activeRole = typeof localStorage !== 'undefined' ? localStorage.getItem('userRole') : null;
+    const dashboardHref = activeRole ? `/dashboard/${activeRole}` : null;
+
     return `
         <nav class="navbar">
             <div class="container">
@@ -46,8 +49,12 @@ export default function Navbar(options = {}) {
                     <a href="/#security" class="nav-link nav-link-anchor" data-link>Security</a>
                     <a href="/pricing" class="nav-link" data-link>Pricing</a>
                     <a href="/faq" class="nav-link" data-link>FAQ</a>
-                    <a href="/login" class="nav-link" data-link>Log in</a>
-                    <a href="/signup" class="btn btn-nav-filled" data-link>Sign up</a>
+                    ${dashboardHref
+                        ? `<a href="${dashboardHref}" class="btn btn-nav-filled" data-link>Dashboard</a>
+                           <button type="button" class="nav-link" data-signout style="background:none;border:none;cursor:pointer;font-family:inherit;font-size:inherit;color:inherit;">Sign out</button>`
+                        : `<a href="/login" class="nav-link" data-link>Log in</a>
+                           <a href="/signup" class="btn btn-nav-filled" data-link>Sign up</a>`
+                    }
                 </div>
             </div>
         </nav>

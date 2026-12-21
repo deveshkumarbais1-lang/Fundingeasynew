@@ -343,7 +343,7 @@ export default class extends AbstractView {
                 <div class="adm-sidebar-backdrop" id="admSidebarBackdrop"></div>
                 <aside class="adm-sidebar" id="admSidebar">
                     <div class="adm-brand" style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;">
-                        <a href="/" style="display:block; text-decoration:none;"><img src="/images/logo-white.svg" alt="Funding Easy" style="height:30px; width:auto; display:block;"></a>
+                        <a href="/dashboard/admin" data-link aria-label="Admin Console Overview" style="display:block; text-decoration:none;"><img src="/images/logo-white.svg" alt="Funding Easy" style="height:30px; width:auto; display:block;"></a>
                         <div style="font-size:0.65rem; color:var(--adm-sidebar-text); text-transform:uppercase; letter-spacing:1px; padding-left:2px;">Admin Console</div>
                     </div>
                     

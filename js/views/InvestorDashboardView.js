@@ -632,7 +632,7 @@ export default class InvestorDashboardView extends AbstractView {
                 <aside class="inv-left-rail" id="invLeftRail">
                     <div class="sidebar-toggle" id="sidebarToggle" role="button" tabindex="0" aria-label="Toggle sidebar">≡</div>
                     <div style="padding: 0 2px 12px 2px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 14px;">
-                        <a href="/" style="display:block; text-decoration:none;"><img src="/images/logo-white.svg" alt="Funding Easy" style="height:28px; width:auto; display:block;"></a>
+                        <a href="/dashboard/investor" data-link aria-label="Investor Dashboard Overview" style="display:block; text-decoration:none;"><img src="/images/logo-white.svg" alt="Funding Easy" style="height:28px; width:auto; display:block;"></a>
                     </div>
                     <div class="account-identity">
                         <div class="flex justify-between items-start mb-4" style="gap: 12px;">
