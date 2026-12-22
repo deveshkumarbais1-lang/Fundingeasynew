@@ -1868,8 +1868,17 @@ export default class extends AbstractView {
         const totalDocs = this.state.documents.length;
         const approvedDocs = this.state.documents.filter(d => d.status === 'Approved').length;
         const sharedDocs = isLive ? this.state.documents.filter(d => Array.isArray(d.sharedWith) && d.sharedWith.length > 0).length : 0;
+        const activeFilter = this.docFilter || 'all';
+        const filteredDocs = this.state.documents.filter(d => {
+            if (activeFilter === 'all') return true;
+            if (activeFilter === 'Approved') return d.status === 'Approved';
+            if (activeFilter === 'Pending') return d.status !== 'Approved';
+            return (d.category || '').toLowerCase() === activeFilter.toLowerCase();
+        });
 
-        const rowsHtml = this.state.documents.map(d => {
+        const rowsHtml = filteredDocs.length === 0
+            ? `<tr><td colspan="6" style="padding: 28px 20px; text-align: center; font-size: 0.875rem; color: var(--text-muted);">No documents match the selected filter.</td></tr>`
+            : filteredDocs.map(d => {
             const statusBadge = d.status === 'Approved' ? 
                 `<span class="status-success">Approved</span>` : 
                 `<span class="status-warning">Pending Review</span>`;
@@ -1935,8 +1944,26 @@ export default class extends AbstractView {
                     <td style="padding: 16px 20px; font-size: 0.85rem; color: var(--text-secondary);">${this.escapeHtml(d.type)}</td>
                     <td style="padding: 16px 20px;">${statusBadge}</td>
                     <td style="padding: 16px 20px;">${dropdownMatrixHtml}</td>
+                    <td style="padding: 16px 20px; white-space: nowrap;">
+                        <div style="display:inline-flex; align-items:center; gap:6px;">
+                            <button type="button" class="btn btn-secondary doc-view-btn" data-doc-id="${d.id}" style="min-height:30px; padding:4px 10px; font-size:0.75rem;">View</button>
+                            ${sharedCount > 0 ? `<button type="button" class="btn btn-secondary doc-revoke-all-btn" data-doc-id="${d.id}" style="min-height:30px; padding:4px 10px; font-size:0.75rem; color:#b45309; border-color:rgba(180,83,9,0.3);">Revoke</button>` : ''}
+                            <button type="button" class="btn btn-secondary doc-delete-btn" data-doc-id="${d.id}" style="min-height:30px; padding:4px 10px; font-size:0.75rem; color:#b91c1c; border-color:rgba(185,28,28,0.28);">Delete</button>
+                        </div>
+                    </td>
                 </tr>
             `;
+        }).join('');
+
+        const filterPills = [
+            { id: 'all', label: `All (${totalDocs})` },
+            { id: 'Financials', label: 'Financials' },
+            { id: 'Governance', label: 'Governance' },
+            { id: 'Approved', label: `Approved (${approvedDocs})` },
+            { id: 'Pending', label: `Pending (${totalDocs - approvedDocs})` }
+        ].map(f => {
+            const isActive = activeFilter === f.id;
+            return `<button type="button" class="doc-filter-btn" data-filter="${f.id}" style="padding:6px 14px; border-radius:999px; font-size:0.78rem; font-weight:600; cursor:pointer; border:1px solid ${isActive ? 'var(--brand-secondary)' : 'var(--border-subtle)'}; background:${isActive ? 'var(--brand-secondary)' : 'var(--bg-surface)'}; color:${isActive ? '#fff' : 'var(--text-secondary)'}; transition:all 0.15s;">${f.label}</button>`;
         }).join('');
 
         return `
@@ -1965,8 +1992,13 @@ export default class extends AbstractView {
                 <button type="button" id="browseVaultBtn" class="btn btn-secondary" style="min-height: 36px; margin-top: 6px; padding: 7px 16px; font-size: 0.84rem;">Select File</button>
             </div>
 
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">${filterPills}</div>
+                <span style="font-size:0.78rem; color:var(--text-muted);">${filteredDocs.length} of ${totalDocs} document${totalDocs === 1 ? '' : 's'} shown</span>
+            </div>
+
             <div class="founder-table-wrap founder-card" style="padding: 0; overflow-x: auto; margin-bottom: 0;">
-                <table style="width: 100%; min-width: 640px; text-align: left; border-collapse: collapse;">
+                <table style="width: 100%; min-width: 760px; text-align: left; border-collapse: collapse;">
                     <thead>
                         <tr style="border-bottom: 1px solid var(--border-subtle); background: #edf3f0;">
                             <th style="padding: 14px 20px; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em;">Document</th>
@@ -1974,6 +2006,7 @@ export default class extends AbstractView {
                             <th style="padding: 14px 20px; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em;">Requirement</th>
                             <th style="padding: 14px 20px; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em;">Verification</th>
                             <th style="padding: 14px 20px; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em;">Investor Access</th>
+                            <th style="padding: 14px 20px; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -3501,6 +3534,77 @@ export default class extends AbstractView {
         }
 
         const shareToggles = document.querySelectorAll('.doc-share-toggle, .deal-share-toggle');
+        document.querySelectorAll('.doc-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                this.docFilter = btn.dataset.filter || 'all';
+                this.render();
+            });
+        });
+        document.querySelectorAll('.doc-view-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const doc = this.state.documents.find(d => d.id === btn.dataset.docId);
+                if (!doc) return;
+                const sharedList = Array.isArray(doc.sharedWith) && doc.sharedWith.length > 0
+                    ? doc.sharedWith.join(', ')
+                    : 'Private (not shared with any investors)';
+                const expiryText = doc.expiresAt ? new Date(doc.expiresAt).toLocaleDateString('en-IN') : 'No expiry';
+                const overlay = document.createElement('div');
+                overlay.id = 'vaultDocPreviewModal';
+                overlay.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;';
+                overlay.innerHTML = `
+                    <div style="background:#fff; border-radius:14px; max-width:480px; width:100%; padding:24px; box-shadow:0 24px 60px rgba(15,23,42,0.22); border:1px solid #e2e8f0;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                            <h3 style="margin:0; font-size:1.05rem; color:#0f172a;">Document Preview</h3>
+                            <button type="button" id="closeVaultDocPreview" style="border:1px solid #e2e8f0; background:#f8fafc; width:30px; height:30px; border-radius:8px; cursor:pointer; font-size:14px;">✕</button>
+                        </div>
+                        <div style="background:#f8faf9; border:1px solid #dce6e1; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:8px; font-size:0.85rem; color:#334155;">
+                            <div><strong style="color:#0f172a;">File:</strong> ${this.escapeHtml(doc.name)} (${this.escapeHtml(doc.size)})</div>
+                            <div><strong style="color:#0f172a;">Category:</strong> ${this.escapeHtml(doc.category)} · ${this.escapeHtml(doc.type)}</div>
+                            <div><strong style="color:#0f172a;">Status:</strong> ${this.escapeHtml(doc.status)}</div>
+                            <div><strong style="color:#0f172a;">Shared With:</strong> ${this.escapeHtml(sharedList)}</div>
+                            <div><strong style="color:#0f172a;">Access Expiry:</strong> ${expiryText}</div>
+                            <div><strong style="color:#0f172a;">Downloads:</strong> ${doc.allowDownload !== false ? 'Allowed' : 'View-only'}</div>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+                            <button type="button" id="closeVaultDocPreviewBtn" class="btn btn-secondary" style="min-height:36px; padding:6px 16px; font-size:0.84rem;">Close</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+                const close = () => overlay.remove();
+                overlay.querySelector('#closeVaultDocPreview').addEventListener('click', close);
+                overlay.querySelector('#closeVaultDocPreviewBtn').addEventListener('click', close);
+                overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+            });
+        });
+        document.querySelectorAll('.doc-revoke-all-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const doc = this.state.documents.find(d => d.id === btn.dataset.docId);
+                if (!doc) return;
+                doc.sharedWith = [];
+                await apiRequest('/api/founder/documents', {
+                    method: 'PATCH',
+                    body: { docId: doc.id, sharedWith: [] }
+                });
+                this.persistState();
+                this.showToast(`Revoked all investor access for ${doc.name}.`);
+                this.render();
+            });
+        });
+        document.querySelectorAll('.doc-delete-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const doc = this.state.documents.find(d => d.id === btn.dataset.docId);
+                if (!doc) return;
+                this.state.documents = this.state.documents.filter(d => d.id !== doc.id);
+                await apiRequest('/api/founder/documents', {
+                    method: 'DELETE',
+                    body: { docId: doc.id }
+                }).catch(() => {});
+                this.persistState();
+                this.showToast(`Removed ${doc.name} from the vault.`);
+                this.render();
+            });
+        });
         document.querySelectorAll('.doc-expiry-select').forEach(sel => {
             sel.addEventListener('change', async () => {
                 const docId = sel.dataset.docId;
