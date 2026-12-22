@@ -178,6 +178,37 @@ export default class extends AbstractView {
             usersFilterStatus: 'All',
             usersFilterRisk: 'All'
         };
+        this.loadAdminState();
+        window.addEventListener('beforeunload', () => this.saveAdminState());
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') this.saveAdminState();
+        });
+    }
+
+    loadAdminState() {
+        try {
+            const raw = localStorage.getItem('fe_admin_state_v1');
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            if (!saved || typeof saved !== 'object') return;
+            const keys = ['kycQueue', 'pitchQueue', 'riskFlags', 'users', 'emergencyLockdown'];
+            keys.forEach(k => {
+                if (saved[k] !== undefined) this.state[k] = saved[k];
+            });
+        } catch (_) {}
+    }
+
+    saveAdminState() {
+        try {
+            const snapshot = {
+                kycQueue: this.state.kycQueue,
+                pitchQueue: this.state.pitchQueue,
+                riskFlags: this.state.riskFlags,
+                users: this.state.users,
+                emergencyLockdown: this.state.emergencyLockdown
+            };
+            localStorage.setItem('fe_admin_state_v1', JSON.stringify(snapshot));
+        } catch (_) {}
     }
 
     async getHtml() {
