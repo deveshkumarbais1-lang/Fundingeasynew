@@ -3035,6 +3035,16 @@ export default class extends AbstractView {
                 previewModal.style.display = 'flex';
                 this.attachPreviewListeners();
             });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && previewModal.style.display === 'flex') {
+                    previewModal.style.display = 'none';
+                }
+            });
+        }
+        const browseVaultBtn = document.getElementById('browseVaultBtn');
+        const vaultDocUploader = document.getElementById('vaultDocUploader');
+        if (browseVaultBtn && vaultDocUploader) {
+            browseVaultBtn.addEventListener('click', () => vaultDocUploader.click());
         }
 
         const headerUploadPitchBtn = document.getElementById('headerUploadPitchBtn');

@@ -15,6 +15,9 @@ const investorFeedHandler = require('./_routes/investor/feed');
 const investorInterestHandler = require('./_routes/investor/interest');
 const reportsHandler = require('./_routes/reports');
 const docByIdHandler = require('./_routes/documents/id');
+const adminOverviewHandler = require('./_routes/admin/overview');
+const adminKycHandler = require('./_routes/admin/kyc');
+const adminUsersHandler = require('./_routes/admin/users');
 
 const EXACT_ROUTES = {
     '/api/health': healthHandler,
@@ -31,7 +34,10 @@ const EXACT_ROUTES = {
     '/api/founder/kyc': founderKycHandler,
     '/api/founder/documents': founderDocsHandler,
     '/api/investor/feed': investorFeedHandler,
-    '/api/investor/interest': investorInterestHandler
+    '/api/investor/interest': investorInterestHandler,
+    '/api/admin/overview': adminOverviewHandler,
+    '/api/admin/kyc': adminKycHandler,
+    '/api/admin/users': adminUsersHandler
 };
 
 module.exports = async function handler(req, res) {

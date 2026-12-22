@@ -5441,17 +5441,10 @@ export default class InvestorDashboardView extends AbstractView {
                     this.render();
                 } 
                 else if (action === 'open-diligence') {
-                    this.state.activeTab = 'discover';
-                    this.state.selectedDealId = dealId;
+                    this.state.activeTab = 'vdr';
+                    if (dealId) this.state.selectedVdrStartup = dealId;
                     this.saveStateToLocalStorage();
                     this.render();
-                    // Auto-toggle matching drilldown container open visually after tab load
-                    setTimeout(() => {
-                        const container = document.getElementById(`drilldown-${dealId}`);
-                        if (container) {
-                            container.style.display = 'block';
-                        }
-                    }, 50);
                 }
                 else if (action === 'request-zoom-link') {
                     const currentMeeting = this.state.meetings.find(x => x.id === meetingId);

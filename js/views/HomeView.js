@@ -710,7 +710,7 @@ export default class extends AbstractView {
                         <div class="fe-value-card fe-reveal">
                             <span class="fe-num-badge">04</span>
                             <h3>Mutual Growth</h3>
-                            <p>Aligned incentives with zero upfront onboarding fees for founders.</p>
+                            <p>Aligned incentives with 100% credit-back against your success fee upon closing.</p>
                         </div>
                     </div>
                 </section>
@@ -727,7 +727,7 @@ export default class extends AbstractView {
                             </div>
                             <div class="fe-bif-media">
                                 <img src="/images/card-entrepreneur.jpg" alt="Founder pitching on Funding Easy">
-                                <div class="fe-bif-pill">₹0 Upfront Onboarding</div>
+                                <div class="fe-bif-pill">100% Credit-Back on Close</div>
                             </div>
                         </div>
                         <div class="fe-bif-card investors fe-reveal">
@@ -929,10 +929,10 @@ export default class extends AbstractView {
                         <h2 class="fe-serif fe-section-title fe-reveal">Transparent, outcome-aligned access</h2>
                         <div class="fe-pricing-grid">
                             <div class="fe-price-card featured fe-reveal">
-                                <span class="fe-price-badge">₹0 Upfront</span>
+                                <span class="fe-price-badge">100% Credit-Back</span>
                                 <div>
                                     <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:6px;">Founder Access</h3>
-                                    <p style="font-size:0.85rem;color:var(--ink-secondary);">₹0 upfront onboarding. 5–7% success fee strictly upon closed capital.</p>
+                                    <p style="font-size:0.85rem;color:var(--ink-secondary);">₹4,999 one-time onboarding + ₹4,999/quarter (or ₹14,999/year). 2.5%–3.5% success fee strictly upon closed capital.</p>
                                     <ul class="fe-price-list">
                                         <li>✓ KYC &amp; readiness verification</li>
                                         <li>✓ 9:16 elevator pitch video hosting</li>
@@ -945,7 +945,7 @@ export default class extends AbstractView {
                             <div class="fe-price-card fe-reveal">
                                 <div>
                                     <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:6px;">Investor Access</h3>
-                                    <p style="font-size:0.85rem;color:var(--ink-secondary);">Complimentary initial mandate evaluation with Controlled Diligence Workspace access.</p>
+                                    <p style="font-size:0.85rem;color:var(--ink-secondary);">Paid verified tiers starting at ₹5,999/quarter (or ₹19,999/year) for Solo Angels and ₹24,999/quarter (or ₹79,999/year) for Institutions.</p>
                                     <ul class="fe-price-list">
                                         <li>✓ Verified startup pitch feed</li>
                                         <li>✓ Mandate-based filtering &amp; watchlist</li>

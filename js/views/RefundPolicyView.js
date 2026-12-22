@@ -17,11 +17,11 @@ export default class extends AbstractView {
                     <h1 style="font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; color: #0f172a;">Refund &amp; Cancellation Policy</h1>
                     <p style="font-size: 0.88rem; color: #64748b; margin: 0 0 28px 0;">Last updated: 3 June 2026 · Funding Easy Technologies Pvt Ltd</p>
 
-                    <h2 style="font-size: 1.2rem; color: #1c4b3d; margin: 24px 0 8px 0;">1. Founder Onboarding &amp; Success Fees</h2>
-                    <p style="color: #334155;">Founder registration, KYC verification, Readiness Center access, and pitch video uploads carry <strong>no upfront listing fee</strong>. A success-aligned facilitation fee applies strictly post-closing once committed capital clears. If a fundraising round does not close, no facilitation fee is charged.</p>
+                    <h2 style="font-size: 1.2rem; color: #1c4b3d; margin: 24px 0 8px 0;">1. Strict No Refund Policy</h2>
+                    <p style="color: #334155;">All onboarding, quarterly, and yearly subscription payments across Founder and Investor tiers are <strong>strictly non-refundable</strong>. Once paid, the amount will not be refunded under any circumstances. GST is applicable as per Indian tax regulations.</p>
 
-                    <h2 style="font-size: 1.2rem; color: #1c4b3d; margin: 24px 0 8px 0;">2. Controlled Diligence Workspace Subscriptions</h2>
-                    <p style="color: #334155;">Paid institutional workspace subscriptions may be cancelled at any time from Account Settings to prevent future billing cycles. Initial workspace activations are eligible for a full refund within <strong>7 calendar days</strong> of purchase provided no Virtual Data Room (VDR) diligence downloads or formal introduction handoffs have occurred.</p>
+                    <h2 style="font-size: 1.2rem; color: #1c4b3d; margin: 24px 0 8px 0;">2. Founder Onboarding, Subscription &amp; Credit-Back</h2>
+                    <p style="color: #334155;">Founders pay a one-time ₹4,999 onboarding fee plus ₹4,999/quarter (or ₹14,999/year). Upon closing of committed capital, <strong>100% of upfront onboarding and subscription fees are credited back</strong> against the 2.5%–3.5% post-closing success fee.</p>
 
                     <h2 style="font-size: 1.2rem; color: #1c4b3d; margin: 24px 0 8px 0;">3. Duplicate or Unauthorized Charges</h2>
                     <p style="color: #334155;">Any duplicate or erroneous charge will be refunded in full to the original payment method within <strong>5–7 business days</strong> upon verification.</p>

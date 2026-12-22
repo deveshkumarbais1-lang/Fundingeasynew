@@ -40,7 +40,7 @@ export default class extends AbstractView {
                     <!-- FAQ 4 -->
                     <div style="background: #ffffff; border: 1px solid rgba(17,24,39,0.09); border-radius: 12px; padding: 32px; box-shadow: 0 4px 16px rgba(17,24,39,0.04);">
                         <h3 style="font-size: 1.2rem; font-weight: 600; color: #111827; margin-bottom: 14px;">What are the fees associated with Funding Easy?</h3>
-                        <p style="font-size: 0.95rem; color: #374151; line-height: 1.6;">Founders pay zero upfront fees to be listed. We operate on a success-fee model strictly upon closed capital. Verified investors receive complimentary initial mandate evaluation, with Controlled Diligence Workspace tiers for active multi-seat deal rooms. <a href="/pricing" data-link style="color: #2e6b59; text-decoration: underline; font-weight: 600;">View Pricing</a></p>
+                        <p style="font-size: 0.95rem; color: #374151; line-height: 1.6;">Funding Easy is a 100% paid, verified platform. Founders pay a ₹4,999 one-time onboarding fee plus ₹4,999/quarter (or ₹14,999/year) and a 2.5%–3.5% post-closing success fee with 100% credit-back of upfront fees upon close. Investors choose between Solo Angel / Syndicate (₹5,999/quarter or ₹19,999/year) and Institutional / Family Office (₹24,999/quarter or ₹79,999/year). All fees are strictly non-refundable; GST applies. <a href="/pricing" data-link style="color: #2e6b59; text-decoration: underline; font-weight: 600;">View Pricing</a></p>
                     </div>
                 </div>
                 
