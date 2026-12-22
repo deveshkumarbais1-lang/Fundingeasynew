@@ -57,6 +57,7 @@ export default class extends AbstractView {
                     align-self: flex-start;
                     border-left: 1px solid rgba(45, 84, 70, 0.1);
                     padding-left: 16px;
+                    padding-right: 12px;
                 }
                 @media (min-width: 900px) {
                     .doc-sidebar {

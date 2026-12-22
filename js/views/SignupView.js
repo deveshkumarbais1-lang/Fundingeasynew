@@ -1,4 +1,5 @@
 import AbstractView from './AbstractView.js';
+import Footer from '../components/Footer.js';
 import Navbar from '../components/Navbar.js';
 import { registerDemoUser } from '../utils/auth.js';
 import { apiRequest } from '../utils/api.js';
@@ -238,6 +239,7 @@ export default class extends AbstractView {
                 </div>
             </main>
         </div>
+        ${Footer()}
         `;
     }
 
