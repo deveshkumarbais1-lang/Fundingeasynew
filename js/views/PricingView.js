@@ -1,6 +1,7 @@
 import AbstractView from './AbstractView.js';
 import Navbar from '../components/Navbar.js';
 import Footer from '../components/Footer.js';
+import { openMockPaymentModal } from '../utils/mockPayment.js';
 
 const PRICING_DATA = {
     founders: {
@@ -458,7 +459,7 @@ export default class extends AbstractView {
                                         ${f.features.map(item => `<li><span class="fe-check">✓</span><span>${item}</span></li>`).join('')}
                                     </ul>
                                 </div>
-                                <a href="${f.ctaHref}" data-link class="fe-cta-primary">${f.ctaLabel}</a>
+                                <button type="button" id="founderMockPayBtn" class="fe-cta-primary" style="width:100%; border:none; cursor:pointer;">${f.ctaLabel}</button>
                             </div>
                         </div>
                     </section>
@@ -499,7 +500,7 @@ export default class extends AbstractView {
                                                 ${tier.features.map(item => `<li><span class="fe-check">✓</span><span>${item}</span></li>`).join('')}
                                             </ul>
                                         </div>
-                                        <a href="${tier.ctaHref}" data-link class="${tier.recommended ? 'fe-cta-primary' : 'fe-cta-secondary'}">${tier.ctaLabel}</a>
+                                        <button type="button" class="${tier.recommended ? 'fe-cta-primary' : 'fe-cta-secondary'} investor-mock-pay-btn" data-tier-id="${tier.id}" style="width:100%; cursor:pointer;">${tier.ctaLabel}</button>
                                     </div>
                                 `;
                             }).join('')}
@@ -551,6 +552,37 @@ export default class extends AbstractView {
                     if (price) price.textContent = plan.price;
                     if (period) period.textContent = plan.period;
                     if (equiv) equiv.textContent = plan.monthlyEquiv;
+                });
+            });
+        });
+
+        const parseRupees = (str) => parseInt(String(str || '').replace(/[^\d]/g, ''), 10) || 0;
+        const founderPayBtn = document.getElementById('founderMockPayBtn');
+        if (founderPayBtn) {
+            founderPayBtn.addEventListener('click', () => {
+                const cycle = this.founderCycle === 'yearly' ? 'Yearly' : 'Quarterly';
+                const plan = PRICING_DATA.founders.plans[this.founderCycle];
+                openMockPaymentModal({
+                    planName: 'Founder Platform & VDR',
+                    billingCycle: cycle,
+                    amount: parseRupees(plan.price),
+                    onboardingFee: parseRupees(PRICING_DATA.founders.onboardingFee),
+                    role: 'founder'
+                });
+            });
+        }
+        document.querySelectorAll('.investor-mock-pay-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tier = PRICING_DATA.investors.tiers.find(t => t.id === btn.dataset.tierId);
+                if (!tier) return;
+                const cycle = this.investorCycle === 'yearly' ? 'Yearly' : 'Quarterly';
+                const plan = tier.plans[this.investorCycle];
+                openMockPaymentModal({
+                    planName: tier.name,
+                    billingCycle: cycle,
+                    amount: parseRupees(plan.price),
+                    onboardingFee: 0,
+                    role: 'investor'
                 });
             });
         });
