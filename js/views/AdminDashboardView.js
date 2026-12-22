@@ -1301,23 +1301,14 @@ export default class extends AbstractView {
                         </div>
                     </div>
 
-                    <!-- Interactive Video Pitch Player -->
-                    <div id="adminPitchVideoPlayer" data-duration="${selectedPitch.videoSeconds || 165}" style="position:relative; width:100%; height:200px; background:linear-gradient(160deg, #102a22 0%, #1c4b3d 58%, #0f172a 100%); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; padding:12px; color:#ffffff; cursor:pointer;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; z-index:2;">
-                            <span style="background:rgba(0,0,0,0.48); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:600;">▶ ${selectedPitch.videoFormat || '9:16 Pitch Video'}</span>
-                            <span id="adminPitchVideoStatus" style="background:rgba(110,231,183,0.18); border:1px solid rgba(110,231,183,0.35); color:#d1fae5; padding:3px 8px; border-radius:999px; font-size:10.5px; font-weight:600;">Ready · ${selectedPitch.videoDuration || '02:45'}</span>
+                    <!-- Native HTML5 Video Pitch Player -->
+                    <div id="adminPitchVideoPlayer" data-duration="${selectedPitch.videoSeconds || 165}" style="display:flex; flex-direction:column; gap:8px;">
+                        <div style="position:relative; width:100%; height:220px; border-radius:10px; overflow:hidden; background:#0f172a;">
+                            <video class="admin-pitch-video" ${selectedPitch.videoUrl ? `src="${selectedPitch.videoUrl}"` : ''} controls playsinline preload="metadata" poster="${selectedPitch.thumb || '/images/card-entrepreneur.jpg'}" style="width:100%; height:100%; object-fit:cover; display:block; background:#0f172a;"></video>
                         </div>
-                        <button type="button" id="adminPitchPlayBtn" aria-label="Play or pause pitch video" style="position:absolute; top:46%; left:50%; transform:translate(-50%, -50%); width:48px; height:48px; border-radius:50%; border:none; background:rgba(255,255,255,0.92); color:#1c4b3d; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700; box-shadow:0 8px 20px rgba(0,0,0,0.3); cursor:pointer; z-index:3;">▶</button>
-                        <div style="z-index:2;">
-                            <div style="font-size:11px; line-height:1.35; color:#f1f5f9; background:rgba(15,23,42,0.68); padding:6px 9px; border-radius:6px; margin-bottom:8px;">
-                                <strong>${selectedPitch.founder}:</strong> "${selectedPitch.pitchSummary || 'Founder elevator pitch video.'}"
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <div style="flex:1; height:4px; background:rgba(255,255,255,0.25); border-radius:999px; overflow:hidden;">
-                                    <div id="adminPitchProgressBar" style="width:0%; height:100%; background:#6ee7b7; transition:width 0.25s linear;"></div>
-                                </div>
-                                <span id="adminPitchTimeLabel" style="font-size:10.5px; font-weight:600; color:#e2e8f0; white-space:nowrap;">0:00 / ${selectedPitch.videoDuration || '02:45'}</span>
-                            </div>
+                        <div style="font-size:11.5px; line-height:1.4; color:var(--adm-text-muted); background:#f8faf9; border:1px solid var(--adm-border); padding:8px 10px; border-radius:8px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                            <span><strong style="color:var(--adm-text);">${selectedPitch.founder}:</strong> "${selectedPitch.pitchSummary || 'Founder elevator pitch video.'}"</span>
+                            <span style="white-space:nowrap; font-size:10.5px; font-weight:600; color:#1c4b3d; background:#ecfdf5; border:1px solid #a7f3d0; padding:2px 8px; border-radius:999px;">${selectedPitch.videoFormat || '9:16 Pitch Video'} · ${selectedPitch.videoDuration || '02:45'}</span>
                         </div>
                     </div>
 
