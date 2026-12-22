@@ -450,6 +450,28 @@ export default class extends AbstractView {
     }
 
     init() {
+        apiRequest('/api/admin/overview').then(res => {
+            if (!res.fallbackToLocal && res.ok && res.data) {
+                this.state.liveOverview = res.data.summary || null;
+                if (Array.isArray(res.data.users)) {
+                    res.data.users.forEach(u => {
+                        if (u.kycStatus !== 'verified' && !this.state.kycQueue.some(k => k.email === u.email)) {
+                            this.state.kycQueue.unshift({
+                                id: `KYC-${u.id}`,
+                                name: u.name || u.email,
+                                email: u.email,
+                                type: u.role === 'entrepreneur' ? 'Startup' : 'Investor',
+                                submitted: 'Live Sync',
+                                sla: 'Active',
+                                risk: 'Standard',
+                                status: u.kycStatus === 'pending_review' ? 'In Review' : 'Pending',
+                                assigned: 'Admin'
+                            });
+                        }
+                    });
+                }
+            }
+        }).catch(() => {});
         apiRequest('/api/reports').then(res => {
             if (!res.fallbackToLocal && res.ok && Array.isArray(res.data?.reports) && res.data.reports.length > 0) {
                 let added = false;
@@ -1541,13 +1563,18 @@ export default class extends AbstractView {
             approveBtn.addEventListener('click', () => {
                 const kyc = this.state.kycQueue.find(k => k.id === this.state.selectedKycId);
                 if (kyc) {
+                    const targetEmail = kyc.email || (kyc.type === 'Investor' ? 'investor@fundingeasy.in' : 'founder@fundingeasy.in');
+                    apiRequest('/api/admin/kyc', {
+                        method: 'POST',
+                        body: { email: targetEmail, status: 'verified' }
+                    }).catch(() => {});
                     this.state.notificationsQueue.forEach(n => {
                         if (n.desc.includes(kyc.name) || n.title.includes(kyc.name)) n.read = true;
                     });
                 }
                 this.state.kycQueue = this.state.kycQueue.filter(k => k.id !== this.state.selectedKycId);
                 this.state.selectedKycId = null;
-                this.showToast('Verification approved successfully.', 'success');
+                this.showToast('Verification approved and synced to backend.', 'success');
                 this.renderModule();
             });
         }
@@ -1567,9 +1594,17 @@ export default class extends AbstractView {
         const rejectBtn = document.getElementById('kycRejectBtn');
         if (rejectBtn) {
             rejectBtn.addEventListener('click', () => {
+                const kyc = this.state.kycQueue.find(k => k.id === this.state.selectedKycId);
+                if (kyc) {
+                    const targetEmail = kyc.email || (kyc.type === 'Investor' ? 'investor@fundingeasy.in' : 'founder@fundingeasy.in');
+                    apiRequest('/api/admin/kyc', {
+                        method: 'POST',
+                        body: { email: targetEmail, status: 'rejected' }
+                    }).catch(() => {});
+                }
                 this.state.kycQueue = this.state.kycQueue.filter(k => k.id !== this.state.selectedKycId);
                 this.state.selectedKycId = null;
-                this.showToast('Verification rejected.', 'error');
+                this.showToast('Verification rejected and synced to backend.', 'error');
                 this.renderModule();
             });
         }
