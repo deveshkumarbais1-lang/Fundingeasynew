@@ -57,41 +57,42 @@ export default class extends AbstractView {
                         <input type="hidden" id="roleInput" value="entrepreneur">
                         
                         <!-- Common Fields -->
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 16px 0;"><span style="color: #dc2626; font-weight: 700;">*</span> Required field</p>
                         <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <div style="margin-bottom: 24px;">
-                                <label for="signupNameInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Full Name</label>
+                                <label for="signupNameInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Full Name <span style="color: #dc2626;">*</span></label>
                                 <input id="signupNameInput" type="text" name="name" autocomplete="name" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
                             </div>
                             <div style="margin-bottom: 24px;">
-                                <label for="signupPhoneInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Phone Number</label>
+                                <label for="signupPhoneInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Phone Number <span style="color: #dc2626;">*</span></label>
                                 <input id="signupPhoneInput" type="tel" name="phone" autocomplete="tel" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
                             </div>
                         </div>
 
                         <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <div style="margin-bottom: 24px;">
-                                <label for="signupEmailInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Personal Email</label>
+                                <label for="signupEmailInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Personal Email <span style="color: #dc2626;">*</span></label>
                                 <input id="signupEmailInput" type="email" name="email" autocomplete="email" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required>
                             </div>
                             <div style="margin-bottom: 24px;">
-                                <label for="signupWorkEmailInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Official Email ID</label>
+                                <label for="signupWorkEmailInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Official Email ID <span style="color: var(--text-muted); font-weight: 400;">(Optional)</span></label>
                                 <input id="signupWorkEmailInput" type="email" name="work-email" autocomplete="email" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                             </div>
                         </div>
 
                         <div class="signup-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <div style="margin-bottom: 24px;">
-                                <label for="companyInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Company / Brand Name <span id="companyOptional" style="color: var(--text-muted); font-weight: 400; display: none;">(Optional)</span></label>
+                                <label for="companyInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Company / Brand Name <span style="color: #dc2626;">*</span> <span id="companyOptional" style="color: var(--text-muted); font-weight: 400; display: none;">(Optional)</span></label>
                                 <input type="text" name="company" autocomplete="organization" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);" required id="companyInput">
                             </div>
                             <div style="margin-bottom: 24px;">
-                                <label for="linkedinInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">LinkedIn Profile URL</label>
+                                <label for="linkedinInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">LinkedIn Profile URL <span style="color: var(--text-muted); font-weight: 400;">(Optional)</span></label>
                                 <input type="url" name="linkedinUrl" id="linkedinInput" placeholder="https://linkedin.com/in/your-profile" style="width: 100%; padding: 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
                             </div>
                         </div>
 
                         <div style="margin-bottom: 32px;">
-                            <label for="passwordInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Password</label>
+                            <label for="passwordInput" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Password <span style="color: #dc2626;">*</span></label>
                             <div style="position: relative;">
                                 <input id="passwordInput" type="password" name="password" autocomplete="new-password" style="width: 100%; padding: 12px 68px 12px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); outline: none;" required>
                                 <button type="button" id="toggleSignupPasswordBtn" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #1c4b3d; font-size: 0.8rem; font-weight: 600; cursor: pointer; padding: 4px 6px;">Show</button>
