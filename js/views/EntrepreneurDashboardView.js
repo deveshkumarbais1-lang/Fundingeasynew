@@ -1949,8 +1949,12 @@ export default class extends AbstractView {
 
         const filterPills = [
             { id: 'all', label: `All (${totalDocs})` },
-            { id: 'Financials', label: 'Financials' },
-            { id: 'Governance', label: 'Governance' },
+            { id: 'Company Registration', label: 'Registration' },
+            { id: 'Financial Documents', label: 'Financials' },
+            { id: 'Pitch Documents', label: 'Pitch Docs' },
+            { id: 'Business Operations', label: 'Operations' },
+            { id: 'Legal Documents', label: 'Legal' },
+            { id: 'Other', label: 'Other' },
             { id: 'Approved', label: `Approved (${approvedDocs})` },
             { id: 'Pending', label: `Pending (${totalDocs - approvedDocs})` }
         ].map(f => {
@@ -1979,9 +1983,20 @@ export default class extends AbstractView {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                 </div>
                 <h4 style="font-size:1rem; font-weight:600; color:var(--text-primary); margin:0;">Upload Diligence Documents</h4>
-                <p style="font-size:0.84rem; color:var(--text-secondary); margin:0; max-width: 460px;">Supported formats: PDF, XLSX, CSV, or ZIP up to 100MB.</p>
-                <input type="file" id="vaultDocUploader" style="display:none;" accept=".pdf,.xlsx,.csv,.zip" aria-label="Upload diligence vault document">
-                <button type="button" id="browseVaultBtn" class="btn btn-secondary" style="min-height: 36px; margin-top: 6px; padding: 7px 16px; font-size: 0.84rem;">Select File</button>
+                <p style="font-size:0.84rem; color:var(--text-secondary); margin:0; max-width: 460px;">Select a document category first. Supported formats: PDF, XLSX, CSV, or ZIP up to 100MB.</p>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; margin-top:8px;">
+                    <select id="vaultDocCategory" aria-label="Document category" style="min-height:36px; padding:6px 12px; border:1px solid var(--border-subtle); border-radius:8px; background:var(--bg-base); color:var(--text-primary); font-size:0.84rem;">
+                        <option value="">Select Category *</option>
+                        <option value="Company Registration">Company Registration</option>
+                        <option value="Financial Documents">Financial Documents</option>
+                        <option value="Pitch Documents">Pitch Documents</option>
+                        <option value="Business Operations">Business Operations</option>
+                        <option value="Legal Documents">Legal Documents</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <input type="file" id="vaultDocUploader" style="display:none;" accept=".pdf,.xlsx,.csv,.zip" aria-label="Upload diligence vault document">
+                    <button type="button" id="browseVaultBtn" class="btn btn-secondary" style="min-height: 36px; padding: 7px 16px; font-size: 0.84rem;">Select File</button>
+                </div>
             </div>
 
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">

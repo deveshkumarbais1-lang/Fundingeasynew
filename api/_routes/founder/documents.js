@@ -78,12 +78,26 @@ module.exports = async function handler(req, res) {
             return sendJson(res, 400, { ok: false, error: check.error });
         }
 
-        const categoryMap = { pdf: 'Financials', xlsx: 'Governance', csv: 'Financials', zip: 'Legal' };
+        const ALLOWED_CATEGORIES = [
+            'Company Registration',
+            'Financial Documents',
+            'Pitch Documents',
+            'Business Operations',
+            'Legal Documents',
+            'Other'
+        ];
+        const requestedCategory = sanitizeText(body.category, 60);
+        if (!requestedCategory || !ALLOWED_CATEGORIES.includes(requestedCategory)) {
+            return sendJson(res, 400, {
+                ok: false,
+                error: 'Valid document category is required.'
+            });
+        }
         const doc = {
             id: `doc-${crypto.randomBytes(4).toString('hex')}`,
             tenantId: session.tenantId,
             name: check.safeName,
-            category: categoryMap[check.ext] || 'General',
+            category: requestedCategory,
             type: 'Optional',
             status: 'Pending',
             size: Math.max(1, Math.round(Number(body.size) / 1024)) + 'KB',
