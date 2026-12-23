@@ -3537,7 +3537,7 @@ export default class extends AbstractView {
         document.querySelectorAll('.doc-filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 this.docFilter = btn.dataset.filter || 'all';
-                this.render();
+                this.renderAll();
             });
         });
         document.querySelectorAll('.doc-view-btn').forEach(btn => {
@@ -3588,7 +3588,7 @@ export default class extends AbstractView {
                 });
                 this.persistState();
                 this.showToast(`Revoked all investor access for ${doc.name}.`);
-                this.render();
+                this.renderAll();
             });
         });
         document.querySelectorAll('.doc-delete-btn').forEach(btn => {
@@ -3602,7 +3602,7 @@ export default class extends AbstractView {
                 }).catch(() => {});
                 this.persistState();
                 this.showToast(`Removed ${doc.name} from the vault.`);
-                this.render();
+                this.renderAll();
             });
         });
         document.querySelectorAll('.doc-expiry-select').forEach(sel => {
