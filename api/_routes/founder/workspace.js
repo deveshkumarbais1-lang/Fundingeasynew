@@ -37,7 +37,24 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'GET') {
-        return sendJson(res, 200, { ok: true, workspace: tenant });
+        const ownerUser = Object.values(store.users || {}).find(u => u.tenantId === tenantId && u.role === 'entrepreneur') || store.users[session.email] || null;
+        const founderProfile = ownerUser ? {
+            name: ownerUser.name || '',
+            email: ownerUser.email || '',
+            phone: ownerUser.phone || '',
+            legalEntityName: ownerUser.legalEntityName || '',
+            linkedinUrl: ownerUser.linkedinUrl || '',
+            kycStatus: ownerUser.kycStatus || 'pending',
+            kycReason: ownerUser.kycReason || null,
+            provenance: {
+                personal: 'registration',
+                identity: 'kyc_verification',
+                company: tenant.company && tenant.company.name ? 'entrepreneur_provided' : 'not_provided',
+                financials: tenant.financials && (tenant.financials.mrr || tenant.financials.burn || tenant.financials.traction) ? 'entrepreneur_provided' : 'not_provided',
+                raise: tenant.raise && (tenant.raise.target || tenant.raise.valuation) ? 'entrepreneur_provided' : 'not_provided'
+            }
+        } : null;
+        return sendJson(res, 200, { ok: true, workspace: tenant, founderProfile });
     }
 
     if (req.method === 'PUT') {
