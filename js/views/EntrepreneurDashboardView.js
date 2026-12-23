@@ -26,56 +26,48 @@ export default class extends AbstractView {
         const storedKyc = (typeof localStorage !== 'undefined' ? localStorage.getItem('kycStatus') : null);
         this.state = {
             activeTab: 'overview',
-            kycVerified: storedKyc !== null ? storedKyc === 'verified' : true,
+            kycVerified: storedKyc === 'verified',
             published: false,
             profileState: 'Draft', // Enum: 'Draft', 'Action Required', 'Under Review', 'Private Matching', 'Live', 'Paused'
 
-            
             company: {
-                name: 'Acme Corp',
-                hq: 'Bangalore, India',
-                tagline: 'Automating compliance workflows for SMEs.',
-                sector: 'FinTech',
-                stage: 'Seed',
-                story: 'We started Acme Corp to solve the manual, fragmented compliance processes that hold back growing SMEs. Having spent 5 years in business operations, we saw founders spending up to 20% of their time on compliance audits rather than scaling their business.',
-                usp: '10x faster verification through direct API integrations and unified dashboarding.',
-                competition: 'Legacy compliance consultants and single-point SaaS verification platforms.',
-                gtm: 'Direct outbound sales targeting Series A startups and strategic partnership channels with legal/accounting advisors.',
-                team: [
-                    { name: 'John Doe', role: 'CEO & Founder', bio: 'Former FinTech engineering lead.' },
-                    { name: 'Jane Smith', role: 'CTO & Co-founder', bio: 'AI systems researcher and ex-senior architect.' }
-                ]
+                name: '',
+                hq: '',
+                tagline: '',
+                sector: '',
+                stage: '',
+                story: '',
+                usp: '',
+                competition: '',
+                gtm: '',
+                team: []
             },
             
             financials: {
-                status: 'revenue',
-                mrr: '$12,500',
-                burn: '$8,000',
-                runway: 15,
-                traction: '12 active enterprise pilots, growing at 15% MoM, with a 95% pilot-to-paid conversion rate.'
+                status: '',
+                mrr: '',
+                burn: '',
+                runway: '',
+                traction: ''
             },
             
             raise: {
-                target: '$1,500,000',
-                roundType: 'Seed',
-                valuation: '$8,000,000',
-                equity: '15%',
-                useOfFunds: '40% Engineering, 40% GTM Expansion, 20% Regulatory Compliance operations.',
-                narrative: 'This round will fund the scaling of our automated compliance pipeline to reach $100K MRR and expand to South East Asian markets.'
+                target: '',
+                roundType: '',
+                valuation: '',
+                equity: '',
+                useOfFunds: '',
+                narrative: ''
             },
             
             pitch: {
                 videoFile: null,
-                thumbnail: 'mock_cover_1.jpg',
-                transcript: 'Hi, I am John, founder of Acme Corp. Compliance is a $20B headache that takes weeks. With Acme, it takes 15 minutes. We connect directly to registries and APIs to automate auditing for SMEs. We already have 12 paid pilots, growing 15% MoM. We are raising $1.5M to scale. Join us on our journey.',
-                scriptReviewed: true
+                thumbnail: '',
+                transcript: '',
+                scriptReviewed: false
             },
             
-            documents: [
-                { id: 'doc-1', name: 'Q1_Financials_Draft.pdf', category: 'Financials', type: 'Mandatory', status: 'Approved', size: '1.2MB', date: 'May 20, 2026', sharedWith: [] },
-                { id: 'doc-2', name: 'Articles_of_Incorporation.pdf', category: 'Governance', type: 'Mandatory', status: 'Approved', size: '2.4MB', date: 'May 18, 2026', sharedWith: [] },
-                { id: 'doc-3', name: 'Acme_Cap_Table_Seed.xlsx', category: 'Governance', type: 'Optional', status: 'Pending', size: '650KB', date: 'June 1, 2026', sharedWith: [] }
-            ],
+            documents: [],
             
             pipeline: [],
             meetings: [],

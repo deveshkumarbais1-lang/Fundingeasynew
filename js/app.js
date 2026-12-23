@@ -3,7 +3,7 @@ import LoginView from './views/LoginView.js';
 import ForgotPasswordView from './views/ForgotPasswordView.js';
 import SignupView from './views/SignupView.js';
 import OnboardingView from './views/OnboardingView.js';
-import EntrepreneurDashboardView from './views/EntrepreneurDashboardView.js?v=2';
+import EntrepreneurDashboardView from './views/EntrepreneurDashboardView.js?v=3';
 import InvestorDashboardView from './views/InvestorDashboardView.js?v=4';
 import AdminDashboardView from './views/AdminDashboardView.js';
 import PrivacyView from './views/PrivacyView.js';
