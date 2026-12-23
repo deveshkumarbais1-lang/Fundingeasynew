@@ -128,15 +128,20 @@ export default class extends AbstractView {
                         
                         <!-- PENDING STATE -->
                         <div id="pending-content" style="display: none; text-align: center; padding: 48px 0;">
-                            <div style="font-size: 3rem; margin-bottom: 24px;">⏳</div>
-                            <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 16px; color: var(--text-primary);">Verification in Progress</h3>
-                            <p style="font-size: 1rem; color: var(--text-secondary); line-height: 1.6; max-width: 400px; margin: 0 auto 32px auto;">
-                                Our compliance team is reviewing your documents. This usually takes between 24 and 48 hours.
+                            <div style="font-size: 3rem; margin-bottom: 20px;">⏳</div>
+                            <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 12px; color: var(--text-primary);">Verification in Progress</h3>
+                            <p style="font-size: 0.96rem; color: var(--text-secondary); line-height: 1.6; max-width: 440px; margin: 0 auto 28px auto;">
+                                Our compliance team is reviewing your documents (typically 24–48 hours). You can continue to your dashboard now to set up your company profile, pitch, and vault while verification is pending.
                             </p>
-                            <!-- Simulating approval for MVP purposes -->
-                            <button id="simulateApprovalBtn" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 8px 16px; border-radius: var(--radius-sm); font-size: 0.875rem; cursor: pointer;">
-                                [Dev Tool: Simulate Approval]
-                            </button>
+                            <div style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
+                                <a href="/dashboard/entrepreneur" data-link style="display: inline-block; background: #1c4b3d; color: #ffffff; text-decoration: none; padding: 12px 26px; border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 600;">
+                                    Continue to Dashboard (Verification Pending) &rarr;
+                                </a>
+                                <!-- Simulating approval for MVP purposes -->
+                                <button id="simulateApprovalBtn" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 7px 14px; border-radius: var(--radius-sm); font-size: 0.8rem; cursor: pointer;">
+                                    [Dev Tool: Simulate Approval]
+                                </button>
+                            </div>
                         </div>
 
                         <!-- DEFERRED KYC OPTION -->
