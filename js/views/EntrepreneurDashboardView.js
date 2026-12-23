@@ -3907,6 +3907,16 @@ export default class extends AbstractView {
         const wsRes = await apiRequest('/api/founder/workspace');
         if (!wsRes.fallbackToLocal && wsRes.ok && wsRes.data?.workspace) {
             this.applyWorkspacePayload(wsRes.data.workspace);
+            if (wsRes.data.founderProfile) {
+                const fp = wsRes.data.founderProfile;
+                this.state.founderProfile = fp;
+                if (fp.kycStatus === 'verified') {
+                    this.state.kycVerified = true;
+                }
+                if (!this.state.company.name && fp.legalEntityName) {
+                    this.state.company.name = fp.legalEntityName;
+                }
+            }
             this.renderAll();
         }
 
