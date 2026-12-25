@@ -272,25 +272,28 @@ class App {
         const requiresAuth = path.startsWith('/dashboard') || path === '/onboarding';
         let currentRole = localStorage.getItem('userRole');
 
-        if (requiresAuth) {
+        const isAuthPage = path === '/login' || path === '/signup' || path === '/forgot-password';
+        if (requiresAuth || isAuthPage) {
             const sessionCheck = await apiRequest('/api/auth/me');
             if (!sessionCheck.fallbackToLocal) {
                 if (!sessionCheck.ok || !sessionCheck.data?.authenticated) {
-                    if (!(this.isDemoSession() && currentRole)) {
-                        clearLocalAuthStorage();
-                        currentRole = null;
-                    }
+                    clearLocalAuthStorage();
+                    currentRole = null;
                 } else if (sessionCheck.data.user) {
                     currentRole = sessionCheck.data.user.role;
                     localStorage.setItem('userRole', sessionCheck.data.user.role);
-                    localStorage.setItem('kycStatus', sessionCheck.data.user.kycStatus || 'verified');
+                    localStorage.setItem('kycStatus', sessionCheck.data.user.kycStatus || 'pending');
                     if (sessionCheck.data.user.tenantId) localStorage.setItem('userTenantId', sessionCheck.data.user.tenantId);
                     if (sessionCheck.data.user.email) localStorage.setItem('userEmail', sessionCheck.data.user.email);
                 }
             }
         }
 
-        if (requiresAuth && !currentRole) {
+        if (isAuthPage && currentRole) {
+            const targetPath = `/dashboard/${currentRole}`;
+            history.replaceState(null, null, targetPath);
+            path = targetPath;
+        } else if (requiresAuth && !currentRole) {
             history.replaceState(null, null, '/login');
             path = '/login';
         } else if (path === '/dashboard' && currentRole) {
