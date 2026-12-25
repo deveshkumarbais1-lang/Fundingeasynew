@@ -481,6 +481,38 @@ export default class extends AbstractView {
     }
 
     init() {
+        apiRequest('/api/admin/users').then(res => {
+            if (!res.fallbackToLocal && res.ok && Array.isArray(res.data?.users)) {
+                res.data.users.forEach(u => {
+                    if (!u || !u.email) return;
+                    const existing = this.state.users.find(x => (x.email || '').toLowerCase() === u.email.toLowerCase());
+                    if (existing) {
+                        existing.kycStatus = u.kycStatus === 'verified' ? 'Cleared' : (u.kycStatus === 'rejected' ? 'Rejected' : 'Pending');
+                    } else {
+                        this.state.users.unshift({
+                            id: u.id || `usr-${u.email}`,
+                            name: u.name || u.email,
+                            email: u.email,
+                            phone: '—',
+                            location: '—',
+                            role: u.role === 'entrepreneur' ? 'Founder' : (u.role === 'investor' ? 'Investor' : 'Admin'),
+                            kycStatus: u.kycStatus === 'verified' ? 'Cleared' : (u.kycStatus === 'rejected' ? 'Rejected' : 'Pending'),
+                            verifiedAt: '—',
+                            status: 'Active',
+                            riskTier: 'Low',
+                            portfolioSummary: 'Live Account',
+                            accountType: u.role === 'entrepreneur' ? 'Founder' : (u.role === 'investor' ? 'Investor' : 'Admin'),
+                            committedAmount: 'N/A',
+                            dataRoomsAccessed: '0 VDRs',
+                            joined: 'Live',
+                            company: u.tenantId || '—',
+                            lastActive: 'Recent',
+                            notes: 'Synced from /api/admin/users.'
+                        });
+                    }
+                });
+            }
+        }).catch(() => {});
         apiRequest('/api/admin/overview').then(res => {
             if (!res.fallbackToLocal && res.ok && res.data) {
                 this.state.liveOverview = res.data.summary || null;
