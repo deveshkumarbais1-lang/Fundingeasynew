@@ -1861,11 +1861,20 @@ export default class extends AbstractView {
         const approvedDocs = this.state.documents.filter(d => d.status === 'Approved').length;
         const sharedDocs = isLive ? this.state.documents.filter(d => Array.isArray(d.sharedWith) && d.sharedWith.length > 0).length : 0;
         const activeFilter = this.docFilter || 'all';
+        const normalizeDocCategory = (cat) => {
+            const c = String(cat || '').trim().toLowerCase();
+            if (c === 'financials' || c === 'financial documents') return 'financial documents';
+            if (c === 'governance' || c === 'company registration' || c === 'company documents') return 'company registration';
+            if (c === 'legal' || c === 'legal documents') return 'legal documents';
+            if (c === 'pitch' || c === 'pitch documents') return 'pitch documents';
+            if (c === 'operations' || c === 'business operations') return 'business operations';
+            return c || 'other';
+        };
         const filteredDocs = this.state.documents.filter(d => {
             if (activeFilter === 'all') return true;
             if (activeFilter === 'Approved') return d.status === 'Approved';
             if (activeFilter === 'Pending') return d.status !== 'Approved';
-            return (d.category || '').toLowerCase() === activeFilter.toLowerCase();
+            return normalizeDocCategory(d.category) === normalizeDocCategory(activeFilter);
         });
 
         const rowsHtml = filteredDocs.length === 0
